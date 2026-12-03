@@ -111,21 +111,28 @@ def _resolve_asset_path(source: str, preset_file: Path | None, repo_root: Path |
         return p
 
     search_candidates: list[Path] = []
+    cleaned = source.replace("$HOME", "").replace("~", "").lstrip("/")
+    sub_variants = [source]
+    for prefix in (".config/fastfetch/", ".local/share/fastfetch/", "fastfetch/"):
+        if cleaned.startswith(prefix):
+            sub_variants.append(cleaned[len(prefix) :])
+    basename = Path(cleaned).name
+
+    # Prioritize files adjacent to the preset itself (critical for FastCat & per-theme folders)
     if preset_file:
-        search_candidates.append(preset_file.parent / source)
-        search_candidates.append(preset_file.parent.parent / source)
+        for sub in sub_variants:
+            search_candidates.append(preset_file.parent / sub)
+            search_candidates.append(preset_file.parent.parent / sub)
+        if basename and "." in basename:
+            search_candidates.append(preset_file.parent / basename)
+            search_candidates.append(preset_file.parent.parent / basename)
+
     if repo_root:
-        search_candidates.append(repo_root / source)
-        # Strip leading ~/.config/fastfetch/ or ~/.local/share/fastfetch/ prefixes
-        cleaned = source.replace("$HOME", "").replace("~", "").lstrip("/")
-        for prefix in (".config/fastfetch/", ".local/share/fastfetch/", "fastfetch/"):
-            if cleaned.startswith(prefix):
-                sub = cleaned[len(prefix) :]
-                search_candidates.append(repo_root / sub)
-                search_candidates.append(repo_root / "Configs/.config/fastfetch" / sub)
+        for sub in sub_variants:
+            search_candidates.append(repo_root / sub)
+            search_candidates.append(repo_root / "Configs/.config/fastfetch" / sub)
 
         # Fallback: match by basename inside repo
-        basename = Path(cleaned).name
         if basename and "." in basename:
             for root_dir, dirnames, filenames in os.walk(repo_root):
                 dirnames[:] = [d for d in dirnames if d != ".git"]

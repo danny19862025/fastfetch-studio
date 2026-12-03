@@ -94,6 +94,51 @@ COLLECTIONS: list[CollectionSpec] = [
             "Configs/.local/share/fastfetch",
         ),
     ),
+    CollectionSpec(
+        id="fastcat",
+        name="FastCat Theme Pack",
+        repo="m3tozz/FastCat",
+        url="https://github.com/m3tozz/FastCat.git",
+        badge="74 Themes",
+        description="Massive 398-star theme pack with 74 Large & Small Fastfetch themes, 48 custom ASCII artworks, and custom logos.",
+        accent="#fb923c",
+    ),
+    CollectionSpec(
+        id="janrex",
+        name="Double-Box & Color",
+        repo="jan-rex/my-fastfetch-config",
+        url="https://github.com/jan-rex/my-fastfetch-config.git",
+        badge="Double Box",
+        description="Bold double-box and colored-background Fastfetch configs with ANSI shadow and custom ASCII headers.",
+        accent="#facc15",
+    ),
+    CollectionSpec(
+        id="fetchlogos",
+        name="Distro Fetch Logos",
+        repo="HANCORE-linux/fetch-logos",
+        url="https://github.com/HANCORE-linux/fetch-logos.git",
+        badge="Arch / Nix / Cachy",
+        description="Opinionated Fastfetch presets paired with 24 crisp custom logos for Arch, CachyOS, NixOS, and Omarchy.",
+        accent="#38bdf8",
+    ),
+    CollectionSpec(
+        id="deckster",
+        name="Deckster's Lab",
+        repo="decksters-lab/fastfetch",
+        url="https://github.com/decksters-lab/fastfetch.git",
+        badge="46 Logos",
+        description="Popular 79-star Linux Fastfetch layout bundled with 46 custom aesthetic images and stickers.",
+        accent="#c084fc",
+    ),
+    CollectionSpec(
+        id="ffthemes",
+        name="FFThemes Gallery",
+        repo="CheikhNaro/ffthemes",
+        url="https://github.com/CheikhNaro/ffthemes.git",
+        badge="100+ Images",
+        description="Stylized Fastfetch themes (including Noctalia) plus 108 custom images and 14 ASCII art files.",
+        accent="#fb7185",
+    ),
 ]
 
 COLLECTIONS_BY_ID = {c.id: c for c in COLLECTIONS}
@@ -126,8 +171,17 @@ def _pretty_name(rel_path: Path, col_id: str) -> str:
         if parent == "examples" and stem.isdigit():
             return f"Example {stem}"
         return stem.replace("-", " ").replace("_", " ").title()
-    if stem.lower() in ("config", "fastfetch") and parent and parent not in (".", "fastfetch", "presets", "configs"):
-        return parent.replace("-", " ").replace("_", " ").title()
+    if stem.lower() in ("config", "fastfetch"):
+        skip = {"", ".", "fastfetch", "presets", "configs", "config", ".config", "themes"}
+        for ancestor in rel_path.parents:
+            aname = ancestor.name
+            if aname and aname.lower() not in skip:
+                label = aname.replace("-", " ").replace("_", " ")
+                # Include Small/Large prefix when a repo has both Small-Themes and Large-Themes
+                if ancestor.parent and ancestor.parent.name.lower().startswith(("small", "large")):
+                    size_tag = ancestor.parent.name.split("-")[0].title()
+                    return f"{label} ({size_tag})"
+                return label.title() if label.islower() else label
     label = stem.replace("-", " ").replace("_", " ")
     if len(label) <= 3:
         return label.upper()
@@ -399,11 +453,12 @@ def discover_logos() -> list[dict[str, Any]]:
                 elif lower.endswith((".txt", ".ascii", ".ans")) or (
                     "." not in fname and any(k in rel_dir for k in ("ascii", "art", "logo"))
                 ):
-                    if any(w in lower for w in ("readme", "license", "changelog", "todo", "requirements")):
+                    if any(w in lower for w in ("readme", "license", "changelog", "todo", "requirements", "credit", "note")):
                         continue
-                    if not any(k in rel_dir for k in ("ascii", "art", "logo", "banner")) and not lower.endswith(
-                        (".ascii", ".ans")
-                    ):
+                    has_sibling_config = (Path(dirpath) / "config.jsonc").is_file()
+                    if not has_sibling_config and not any(
+                        k in rel_dir for k in ("ascii", "art", "logo", "banner")
+                    ) and not lower.endswith((".ascii", ".ans")):
                         continue
                     try:
                         size = full.stat().st_size

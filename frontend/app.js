@@ -233,11 +233,17 @@ function renderSidebar() {
     list.appendChild(card);
   }
 
+  const remoteCount = s.collections.filter((c) => !c.builtin).length;
+  const colLabel = $("collections-nav-label");
+  if (colLabel) {
+    colLabel.textContent = `COLLECTIONS · ${String(s.collections.length).padStart(2, "0")}`;
+  }
+
   const syncAllBtn = $("btn-sync-all");
   syncAllBtn.classList.toggle("syncing", anySyncing);
   syncAllBtn.querySelector(".btn-label").textContent = anySyncing
     ? "Syncing GitHub Packs…"
-    : "Sync 4 GitHub Packs";
+    : `Sync ${remoteCount} GitHub Packs`;
 }
 
 function setView(view) {
@@ -613,9 +619,10 @@ async function triggerSync(collectionId) {
       method: "POST",
       body: JSON.stringify({ collection: collectionId }),
     });
+    const remoteCount = (state.appState?.collections || []).filter((c) => !c.builtin).length;
     showToast(
       collectionId === "all"
-        ? "Syncing all 4 GitHub config packs…"
+        ? `Syncing all ${remoteCount} GitHub config packs…`
         : `Syncing ${getCollection(collectionId)?.name || collectionId}…`,
       "info"
     );

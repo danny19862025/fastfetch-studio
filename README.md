@@ -8,18 +8,23 @@
   <a href="#installation-by-linux-distro">Installation Instructions</a>
 </p>
 
-A sleek, zero-dependency Linux desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for the top 5 Fastfetch community collections, custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
+A sleek, zero-dependency Linux desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for **10 curated Fastfetch collections** (160+ presets & 450+ logos/ASCII art), custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
 
 ---
 
 ## Features
 
-- **5 Curated Collections Built In**
+- **10 Curated Collections Built In**
   1. **[fastfetch-cli/fastfetch](https://github.com/fastfetch-cli/fastfetch/tree/dev/presets/examples)** *(Official Presets)* — Auto-discovered offline directly from `/usr/share/fastfetch/presets/`.
   2. **[LierB/fastfetch](https://github.com/LierB/fastfetch)** — Most starred community collection with rounded borders, Nerd Font icons, custom color accents, and optional image/ASCII logos.
-  3. **[Maheswara660/fastfetch](https://github.com/Maheswara660/fastfetch)** — 14 curated layouts + 250+ aesthetic anime, gaming, and tech logos/stickers.
+  3. **[Maheswara660/fastfetch](https://github.com/Maheswara660/fastfetch)** — 14 curated layouts + 250+ aesthetic anime, gaming, and tech logos/stickers (with automatic on-demand Git LFS downloading).
   4. **[iamanuclearwarhead/fastfetch-configs](https://github.com/iamanuclearwarhead/fastfetch-configs)** — Minimalist, clean boxed layouts (Catppuccin, Nord, Gruvbox, Tokyo Night, server, minimal).
   5. **[HyDE-Project/HyDE](https://github.com/HyDE-Project/HyDE)** — Wayland / Hyprland modular `.jsonc` presets (uses fast Git sparse-checkout so only fastfetch files are downloaded).
+  6. **[m3tozz/FastCat](https://github.com/m3tozz/FastCat)** — Massive 74-theme pack (Large & Small themes) with 48 custom ASCII artworks and logos.
+  7. **[jan-rex/my-fastfetch-config](https://github.com/jan-rex/my-fastfetch-config)** — Bold double-box and colored-background configs with ANSI shadow & ASCII art headers.
+  8. **[HANCORE-linux/fetch-logos](https://github.com/HANCORE-linux/fetch-logos)** — Opinionated presets and 24 crisp custom logos for Arch, CachyOS, NixOS, and Omarchy.
+  9. **[decksters-lab/fastfetch](https://github.com/decksters-lab/fastfetch)** — Popular Linux Fastfetch layout bundled with 46 custom aesthetic stickers.
+  10. **[CheikhNaro/ffthemes](https://github.com/CheikhNaro/ffthemes)** — Stylized themes (including Noctalia) plus 108 custom images and 14 ASCII art files.
 - **Real Live PTY Preview** — Executes your system's actual `fastfetch` binary inside a PTY with full 16 / 256 / TrueColor ANSI rendering, cursor alignment, Nerd Font icons, and 5 switchable terminal palettes (*Carbon*, *Catppuccin Mocha*, *Tokyo Night*, *Nord*, *Gruvbox*).
 - **Custom Photo / PNG / SVG Logo Upload & Live Resize** — Drag-and-drop or upload any PNG, SVG, JPG, WEBP, or GIF to replace your distro logo. Uploaded `.svg` files are automatically rasterized to crisp 512px transparent PNGs for full terminal compatibility. Resize width, height, aspect ratio lock, top padding, and image protocol (`auto`, `kitty`, `kitty-direct`, `chafa`, `sixel`) live before applying.
 - **One-Click Apply & Automatic Snapshots** — Writes `~/.config/fastfetch/config.jsonc`, copies any referenced repo/uploaded artwork to `~/.config/fastfetch/studio-assets/` so paths never break, and saves timestamped backups with one-click restore.
