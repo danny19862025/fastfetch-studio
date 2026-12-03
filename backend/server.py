@@ -21,8 +21,10 @@ from .collections import (
     discover_logos,
     discover_presets,
     get_collection_root,
+    sniff_image_mime,
 )
 from .fastfetch_runner import (
+    FASTFETCH_CONFIG_DIR,
     FASTFETCH_CONFIG_FILE,
     STUDIO_ASSETS_DIR,
     apply_preset,
@@ -103,12 +105,17 @@ def check_for_updates() -> dict[str, Any]:
 
 
 def _is_safe_asset(path: Path) -> bool:
-    """Only allow serving image assets inside repos, uploads, or studio assets dirs."""
+    """Only allow serving image assets inside repos, uploads, studio assets, or fastfetch config dirs."""
     try:
         resolved = path.resolve()
     except OSError:
         return False
-    allowed_roots = [REPOS_DIR.resolve(), UPLOADS_DIR.resolve(), STUDIO_ASSETS_DIR.resolve()]
+    allowed_roots = [
+        REPOS_DIR.resolve(),
+        UPLOADS_DIR.resolve(),
+        STUDIO_ASSETS_DIR.resolve(),
+        FASTFETCH_CONFIG_DIR.resolve(),
+    ]
     for root in allowed_roots:
         try:
             resolved.relative_to(root)
@@ -189,7 +196,9 @@ class StudioHandler(BaseHTTPRequestHandler):
         if not path.is_file():
             self.send_error(HTTPStatus.NOT_FOUND)
             return
-        mime, _ = mimetypes.guess_type(str(path))
+        mime = sniff_image_mime(path)
+        if not mime:
+            mime, _ = mimetypes.guess_type(str(path))
         data = path.read_bytes()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", mime or "application/octet-stream")

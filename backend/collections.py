@@ -192,6 +192,32 @@ def discover_presets(col_id: str) -> list[dict[str, Any]]:
     return presets
 
 
+def sniff_image_mime(path: Path) -> str | None:
+    """Inspect file magic bytes to verify a real browser-renderable image and return its true MIME type."""
+    try:
+        with path.open("rb") as f:
+            head = f.read(512)
+    except OSError:
+        return None
+    if not head:
+        return None
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if head.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image/webp"
+    if head.startswith(b"BM"):
+        return "image/bmp"
+    # Check SVG text header (ignore UTF-8 BOM / whitespace / XML prolog)
+    lower_txt = head.lstrip(b"\xef\xbb\xbf \t\r\n").lower()
+    if lower_txt.startswith(b"<svg") or (lower_txt.startswith(b"<?xml") and b"<svg" in lower_txt):
+        return "image/svg+xml"
+    return None
+
+
 def discover_logos() -> list[dict[str, Any]]:
     """Discover user-uploaded logos plus all image stickers and custom ASCII art across synced collections."""
     logos: list[dict[str, Any]] = []
@@ -211,6 +237,8 @@ def discover_logos() -> list[dict[str, Any]]:
                 continue
             # Hide original .svg if we already generated its rasterized .png counterpart
             if lower.endswith(".svg") and full.with_suffix(".png").is_file():
+                continue
+            if not sniff_image_mime(full):
                 continue
             logos.append(
                 {
@@ -264,6 +292,8 @@ def discover_logos() -> list[dict[str, Any]]:
                         continue
                     if size == 0 or size > 4 * 1024 * 1024:
                         continue
+                    if not sniff_image_mime(full):
+                        continue
                     category = rel.parent.name if rel.parent.name else spec.name
                     logos.append(
                         {
@@ -274,7 +304,7 @@ def discover_logos() -> list[dict[str, Any]]:
                             "name": rel.stem.replace("-", " ").replace("_", " ").title(),
                             "category": category.replace("-", " ").replace("_", " ").title(),
                             "relPath": rel.as_posix(),
-                            "filePath": str(full),
+                            "filePath": str(full.resolve()),
                         }
                     )
                 elif lower.endswith((".txt", ".ascii", ".ans")) or (

@@ -520,6 +520,9 @@ async function runLivePreview() {
     const logoSlot = $("terminal-logo-slot");
     const logoImg = $("terminal-logo-img");
     if (res.logoImagePath) {
+      logoImg.onerror = () => {
+        logoSlot.classList.add("hidden");
+      };
       logoImg.src = `/api/asset?path=${encodeURIComponent(res.logoImagePath)}`;
       logoSlot.classList.remove("hidden");
       applyLiveLogoPreviewSizing();
