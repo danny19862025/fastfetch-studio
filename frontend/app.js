@@ -7,6 +7,9 @@ const state = {
   presets: [],
   filteredPresets: [],
   logos: [],
+  distros: [],
+  distroScope: "popular", // 'popular' | 'all' | 'small'
+  distroColor: "auto",
   view: "all",
   tagFilter: "all",
   searchQuery: "",
@@ -134,15 +137,17 @@ function updateSoundToggleUI() {
 /* ================= STATE & DATA LOADING ================= */
 
 async function refreshAll(preserveSelection = true) {
-  const [appState, presetData, logoData] = await Promise.all([
+  const [appState, presetData, logoData, distroData] = await Promise.all([
     api("/api/state"),
     api("/api/presets?collection=all"),
     api("/api/logos"),
+    api("/api/distros"),
   ]);
 
   state.appState = appState;
   state.presets = presetData.presets || [];
   state.logos = logoData.logos || [];
+  state.distros = distroData.distros || [];
 
   renderSidebar();
   renderPresetList();
@@ -744,11 +749,13 @@ function updateLogoDrawerHeader() {
   const uploadCount = state.logos.filter((l) => l.collection === "uploads").length;
   const imgCount = state.logos.filter((l) => l.kind === "image" && l.collection !== "uploads").length;
   const asciiCount = state.logos.filter((l) => l.kind === "ascii").length;
+  const distroCount = state.distros.length;
   const parts = [];
+  if (distroCount) parts.push(`${distroCount} distros`);
   if (uploadCount) parts.push(`${uploadCount} uploaded`);
   if (imgCount) parts.push(`${imgCount} stickers`);
   if (asciiCount) parts.push(`${asciiCount} ASCII`);
-  $("logo-drawer-sub").textContent = parts.length ? parts.join(" · ") : "Upload PNG/SVG or sync sticker packs";
+  $("logo-drawer-sub").textContent = parts.length ? parts.join(" · ") : "Upload PNG/SVG or pick a distro logo";
 }
 
 function applyLiveLogoPreviewSizing() {
@@ -914,7 +921,62 @@ async function handleLogoFileUpload(file) {
 
 function renderLogoGrid() {
   const grid = $("logo-grid");
+  const distroControls = $("distro-controls");
+  const isDistroTab = state.logoKindFilter === "distros";
+  distroControls.classList.toggle("hidden", !isDistroTab);
+  grid.classList.toggle("distro-mode", isDistroTab);
   grid.innerHTML = "";
+
+  if (isDistroTab) {
+    let distros = state.distros;
+    const q = state.logoSearchQuery.trim().toLowerCase();
+    if (q) {
+      distros = distros.filter((d) =>
+        `${d.name} ${d.id} ${(d.aliases || []).join(" ")}`.toLowerCase().includes(q)
+      );
+    } else if (state.distroScope === "popular") {
+      distros = distros.filter((d) => d.popular);
+    } else if (state.distroScope === "small") {
+      distros = distros.filter((d) => d.isSmall);
+    }
+
+    if (distros.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1">
+          <h3>No matching distro logos</h3>
+          <p>Try searching for Arch, Fedora, Ubuntu, NixOS, CachyOS, Mint, Kali, Gentoo, or macOS.</p>
+        </div>
+      `;
+      return;
+    }
+
+    for (const d of distros.slice(0, 260)) {
+      const isSel = state.logoOverride?.mode === "distro" && state.logoOverride?.distro === d.id;
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = `distro-tile ${isSel ? "selected" : ""}`;
+      tile.title = `Use built-in ${d.name} logo (${d.id})`;
+      const subLabel = d.isSmall ? "small" : d.aliases?.length ? d.aliases[0] : "builtin";
+      tile.innerHTML = `
+        <span class="distro-dot" style="background:${d.accent}"></span>
+        <div class="distro-info">
+          <span class="distro-name">${escapeHtml(d.name)}</span>
+          <span class="distro-sub">${escapeHtml(subLabel)}</span>
+        </div>
+      `;
+      tile.addEventListener("click", () => {
+        audio?.select();
+        setLogoOverride({
+          mode: "distro",
+          distro: d.id,
+          color: state.distroColor,
+          label: `${d.name}${state.distroColor !== "auto" ? " · " + state.distroColor : ""}`,
+        });
+      });
+      grid.appendChild(tile);
+    }
+    return;
+  }
 
   let items = state.logos;
   if (state.logoKindFilter === "uploads") {
@@ -1205,6 +1267,31 @@ function bindEvents() {
     });
   });
 
+  // Built-in Distro scope pills & accent color swatches
+  document.querySelectorAll("[data-distro-scope]").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      state.distroScope = pill.dataset.distroScope;
+      document.querySelectorAll("[data-distro-scope]").forEach((p) => p.classList.toggle("active", p === pill));
+      renderLogoGrid();
+    });
+  });
+
+  $("distro-swatches").addEventListener("click", (e) => {
+    const sw = e.target.closest("[data-distro-color]");
+    if (!sw) return;
+    state.distroColor = sw.dataset.distroColor;
+    document.querySelectorAll("[data-distro-color]").forEach((b) => b.classList.toggle("active", b === sw));
+    if (state.logoOverride?.mode === "distro") {
+      const baseName = state.distros.find((d) => d.id === state.logoOverride.distro)?.name || state.logoOverride.distro;
+      setLogoOverride({
+        mode: "distro",
+        distro: state.logoOverride.distro,
+        color: state.distroColor,
+        label: `${baseName}${state.distroColor !== "auto" ? " · " + state.distroColor : ""}`,
+      });
+    }
+  });
+
   $("theme-switcher").addEventListener("click", (e) => {
     const dot = e.target.closest(".theme-dot");
     if (!dot) return;
@@ -1236,10 +1323,19 @@ function bindEvents() {
     if (e.target === $("backups-modal")) closeBackups();
   });
 
-  // About Modal
+  // About Modal (with replayable animated Fastfetch Studio logo)
+  const replayAboutLogo = () => {
+    const box = $("about-animated-logo");
+    if (!box) return;
+    const svg = box.querySelector("svg");
+    if (!svg) return;
+    const clone = svg.cloneNode(true);
+    svg.parentNode.replaceChild(clone, svg);
+  };
   const openAbout = () => {
     audio?.drawer(true);
     $("about-modal").classList.remove("hidden");
+    replayAboutLogo();
   };
   const closeAbout = () => {
     if (!$("about-modal").classList.contains("hidden")) {
@@ -1248,6 +1344,10 @@ function bindEvents() {
     }
   };
   $("btn-about").addEventListener("click", openAbout);
+  $("about-animated-logo").addEventListener("click", () => {
+    audio?.intro();
+    replayAboutLogo();
+  });
   $("btn-close-about").addEventListener("click", closeAbout);
   $("btn-close-about-x").addEventListener("click", closeAbout);
   $("about-modal").addEventListener("click", (e) => {

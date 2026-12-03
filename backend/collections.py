@@ -490,6 +490,107 @@ def discover_logos() -> list[dict[str, Any]]:
     return logos
 
 
+POPULAR_DISTROS: list[tuple[str, str]] = [
+    ("arch", "#1793d1"),
+    ("arch_small", "#1793d1"),
+    ("arch2", "#1793d1"),
+    ("arch3", "#1793d1"),
+    ("cachyos", "#00aa84"),
+    ("cachyos_small", "#00aa84"),
+    ("endeavouros", "#7f7fff"),
+    ("manjaro", "#35bf5c"),
+    ("garuda", "#f38ba8"),
+    ("archcraft", "#38bdf8"),
+    ("omarchy", "#ff5c35"),
+    ("fedora", "#51a2da"),
+    ("fedora_small", "#51a2da"),
+    ("ubuntu", "#e95420"),
+    ("ubuntu_small", "#e95420"),
+    ("debian", "#d70a53"),
+    ("nixos", "#5277c3"),
+    ("nixos_small", "#5277c3"),
+    ("linuxmint", "#87cf3e"),
+    ("pop", "#48b9c7"),
+    ("kali", "#557c94"),
+    ("gentoo", "#9370db"),
+    ("void", "#478061"),
+    ("opensuse", "#73ba25"),
+    ("alpine", "#0d597f"),
+    ("nobara", "#f97316"),
+    ("steamos", "#66c0f4"),
+    ("zorin", "#15a6f0"),
+    ("freebsd", "#ab2b28"),
+    ("macos", "#e5e7eb"),
+    ("apple", "#e5e7eb"),
+    ("windows 11", "#00a4ef"),
+    ("linux", "#fbbf24"),
+]
+
+_POPULAR_RANK = {name.lower(): idx for idx, (name, _) in enumerate(POPULAR_DISTROS)}
+_POPULAR_COLOR = {name.lower(): color for name, color in POPULAR_DISTROS}
+_DISTRO_CACHE: list[dict[str, Any]] | None = None
+
+
+def discover_distro_logos() -> list[dict[str, Any]]:
+    """Query `fastfetch --list-logos` and return all built-in distro logos (popular first)."""
+    global _DISTRO_CACHE
+    if _DISTRO_CACHE is not None:
+        return _DISTRO_CACHE
+
+    ff_bin = shutil.which("fastfetch")
+    if not ff_bin:
+        return []
+
+    try:
+        res = subprocess.run([ff_bin, "--list-logos"], capture_output=True, text=True, timeout=6)
+        lines = res.stdout.splitlines()
+    except Exception:
+        return []
+
+    items: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for line in lines:
+        matches = re.findall(r'"([^"]+)"', line)
+        if not matches:
+            continue
+        primary = matches[0].strip()
+        key = primary.lower()
+        if not primary or key in seen:
+            continue
+        seen.add(key)
+        aliases = [m.strip() for m in matches[1:] if m.strip()]
+        is_small = key.endswith("_small") or "small" in key
+        rank = _POPULAR_RANK.get(key)
+        accent = _POPULAR_COLOR.get(key)
+        if accent is None:
+            for al in aliases:
+                if al.lower() in _POPULAR_COLOR:
+                    accent = _POPULAR_COLOR[al.lower()]
+                    if rank is None:
+                        rank = _POPULAR_RANK[al.lower()]
+                    break
+
+        display = primary.replace("_small", " (Small)").replace("_old", " (Old)").replace("_", " ")
+        if display.islower():
+            display = display.title()
+
+        items.append(
+            {
+                "id": primary,
+                "name": display,
+                "aliases": aliases,
+                "isSmall": is_small,
+                "popular": rank is not None,
+                "rank": rank if rank is not None else 9999,
+                "accent": accent or "#94a3b8",
+            }
+        )
+
+    items.sort(key=lambda x: (x["rank"], x["name"].lower()))
+    _DISTRO_CACHE = items
+    return items
+
+
 @dataclass
 class SyncState:
     status: str = "idle"  # idle | running | done | error

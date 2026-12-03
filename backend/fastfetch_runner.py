@@ -347,6 +347,20 @@ def prepare_config(
                     "source": str(target_path),
                     "padding": {"top": 1, "right": 2},
                 }
+        elif mode == "distro":
+            distro_name = str(logo_override.get("distro", "") or "").strip()
+            if distro_name:
+                pad_top = max(0, min(12, int(logo_override.get("paddingTop", 1))))
+                pad_right = max(0, min(12, int(logo_override.get("paddingRight", 2))))
+                logo_cfg_d: dict[str, Any] = {
+                    "type": "builtin",
+                    "source": distro_name,
+                    "padding": {"top": pad_top, "right": pad_right},
+                }
+                color_accent = str(logo_override.get("color", "") or "").strip()
+                if color_accent and color_accent != "auto":
+                    logo_cfg_d["color"] = {"1": color_accent, "2": color_accent}
+                cfg["logo"] = logo_cfg_d
 
     # 2. Inspect and resolve logo paths inside config
     logo = cfg.get("logo")

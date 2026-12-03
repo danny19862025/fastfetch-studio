@@ -18,6 +18,7 @@ from .collections import (
     REPOS_DIR,
     UPLOADS_DIR,
     SyncManager,
+    discover_distro_logos,
     discover_logos,
     discover_presets,
     ensure_lfs_hydrated,
@@ -236,6 +237,11 @@ class StudioHandler(BaseHTTPRequestHandler):
         if path == "/api/logos":
             logos = discover_logos()
             self._send_json({"logos": logos, "count": len(logos)})
+            return
+
+        if path == "/api/distros":
+            distros = discover_distro_logos()
+            self._send_json({"distros": distros, "count": len(distros)})
             return
 
         if path == "/api/sync/status":

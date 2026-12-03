@@ -373,7 +373,7 @@ function spawnClickRipple(el, event) {
 
 function attachGlobalTactileFX(audio) {
   const INTERACTIVE_SEL =
-    "button, .preset-card, .col-card, .logo-tile, .theme-dot, .repo-link, .brand-emblem, .about-link-btn";
+    "button, .preset-card, .col-card, .logo-tile, .distro-tile, .theme-dot, .repo-link, .brand-emblem, .about-link-btn, .about-app-chip";
 
   let lastHoverTarget = null;
 
