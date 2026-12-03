@@ -1226,6 +1226,51 @@ function bindEvents() {
     if (e.target === $("backups-modal")) closeBackups();
   });
 
+  // About Modal
+  const openAbout = () => {
+    audio?.drawer(true);
+    $("about-modal").classList.remove("hidden");
+  };
+  const closeAbout = () => {
+    if (!$("about-modal").classList.contains("hidden")) {
+      audio?.drawer(false);
+      $("about-modal").classList.add("hidden");
+    }
+  };
+  $("btn-about").addEventListener("click", openAbout);
+  $("btn-close-about").addEventListener("click", closeAbout);
+  $("btn-close-about-x").addEventListener("click", closeAbout);
+  $("about-modal").addEventListener("click", (e) => {
+    if (e.target === $("about-modal")) closeAbout();
+  });
+
+  $("btn-check-updates").addEventListener("click", async () => {
+    const statusEl = $("about-update-status");
+    const btn = $("btn-check-updates");
+    btn.disabled = true;
+    statusEl.textContent = "Checking GitHub releases…";
+    try {
+      const res = await api("/api/check-updates");
+      if (res.ok) {
+        if (res.updateAvailable) {
+          audio?.sync();
+          statusEl.innerHTML = `<a href="${escapeHtml(res.url)}" target="_blank" rel="noopener" style="color:var(--green);text-decoration:underline">${escapeHtml(res.message)}</a>`;
+        } else {
+          audio?.toggle(true);
+          statusEl.textContent = res.message;
+        }
+      } else {
+        audio?.error();
+        statusEl.textContent = res.error || "Update check failed";
+      }
+    } catch (err) {
+      audio?.error();
+      statusEl.textContent = `Update check failed: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
     const typing = tag === "INPUT" || tag === "TEXTAREA";
@@ -1238,6 +1283,7 @@ function bindEvents() {
     }
     if (e.key === "Escape") {
       closeBackups();
+      closeAbout();
       if (typing) document.activeElement.blur();
       return;
     }

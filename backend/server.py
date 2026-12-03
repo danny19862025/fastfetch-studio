@@ -39,8 +39,67 @@ from .fastfetch_runner import (
 
 APP_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = APP_ROOT / "frontend"
+APP_VERSION = "1.0.0"
+REPO_URL = "https://github.com/danny19862025/fastfetch-studio"
+RELEASES_API_URL = "https://api.github.com/repos/danny19862025/fastfetch-studio/releases/latest"
 
 sync_manager = SyncManager()
+
+
+def check_for_updates() -> dict[str, Any]:
+    """Check GitHub Releases for a newer version of Fastfetch Studio."""
+    import urllib.error
+    import urllib.request
+
+    req = urllib.request.Request(
+        RELEASES_API_URL,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": f"FastfetchStudio/{APP_VERSION}",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        tag = str(data.get("tag_name", "")).lstrip("vV")
+        html_url = str(data.get("html_url") or f"{REPO_URL}/releases")
+        if not tag:
+            return {
+                "ok": True,
+                "currentVersion": APP_VERSION,
+                "latestVersion": APP_VERSION,
+                "updateAvailable": False,
+                "message": f"You are running v{APP_VERSION}.",
+                "url": REPO_URL,
+            }
+        cur_tuple = tuple(int(x) for x in APP_VERSION.split(".") if x.isdigit())
+        lat_tuple = tuple(int(x) for x in tag.split(".") if x.isdigit())
+        newer = lat_tuple > cur_tuple
+        return {
+            "ok": True,
+            "currentVersion": APP_VERSION,
+            "latestVersion": tag,
+            "updateAvailable": newer,
+            "message": (
+                f"Update available: v{tag} (installed: v{APP_VERSION})"
+                if newer
+                else f"Up to date (v{APP_VERSION})"
+            ),
+            "url": html_url,
+        }
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return {
+                "ok": True,
+                "currentVersion": APP_VERSION,
+                "latestVersion": APP_VERSION,
+                "updateAvailable": False,
+                "message": f"Up to date (v{APP_VERSION} · no tagged releases yet)",
+                "url": REPO_URL,
+            }
+        return {"ok": False, "error": f"GitHub returned HTTP {exc.code}", "url": REPO_URL}
+    except Exception as exc:
+        return {"ok": False, "error": f"Could not reach GitHub: {exc}", "url": REPO_URL}
 
 
 def _is_safe_asset(path: Path) -> bool:
@@ -146,6 +205,10 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if path == "/api/state":
             self._send_json(build_state_payload())
+            return
+
+        if path == "/api/check-updates":
+            self._send_json(check_for_updates())
             return
 
         if path == "/api/presets":

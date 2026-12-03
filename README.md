@@ -203,6 +203,18 @@ Or run as a headless local server on a fixed port:
 
 ---
 
+## About
+
+Created by **Danny Rudd**
+
+- **GitHub:** [danny19862025](https://github.com/danny19862025)
+- **Support:** [Buy Me a Coffee](https://buymeacoffee.com/danny1986)
+- **More Apps:** [ArchEasy](https://github.com/danny19862025/ArchEasy) · [Spotlight](https://github.com/danny19862025/spotlight) · [FileWheel](https://github.com/danny19862025/FileWheel) · [Easy File](https://github.com/danny19862025/easy-file) · [Easy Notch](https://github.com/danny19862025/easy-notch) · [Orbit File Manager](https://github.com/danny19862025/orbit-file-manager) · [Pulse](https://github.com/danny19862025/Pulse)
+
+The app also includes an in-app **About** dialog (bottom-left sidebar) with version info, GitHub & Buy Me a Coffee links, and **Check for Updates**.
+
+---
+
 ## License
 
 [MIT](LICENSE)
