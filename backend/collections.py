@@ -1,0 +1,469 @@
+"""Fastfetch config collection definitions, Git syncing, and preset/logo discovery."""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .jsonc import IMAGE_EXTENSIONS, analyze_preset, is_fastfetch_config, parse_jsonc
+
+DATA_DIR = Path(
+    os.environ.get("FASTFETCH_STUDIO_DATA_DIR")
+    or Path.home() / ".local" / "share" / "fastfetch-studio"
+)
+REPOS_DIR = DATA_DIR / "repos"
+BACKUPS_DIR = DATA_DIR / "backups"
+UPLOADS_DIR = DATA_DIR / "uploads"
+STATE_FILE = DATA_DIR / "state.json"
+
+SYSTEM_PRESET_CANDIDATES = [
+    Path("/usr/share/fastfetch/presets"),
+    Path("/usr/local/share/fastfetch/presets"),
+]
+
+
+@dataclass(frozen=True)
+class CollectionSpec:
+    id: str
+    name: str
+    repo: str
+    url: str
+    badge: str
+    description: str
+    accent: str
+    builtin: bool = False
+    sparse_paths: tuple[str, ...] = ()
+    # Optional friendly ordering / subtitles
+
+
+COLLECTIONS: list[CollectionSpec] = [
+    CollectionSpec(
+        id="official",
+        name="Official Presets",
+        repo="fastfetch-cli/fastfetch",
+        url="https://github.com/fastfetch-cli/fastfetch/tree/dev/presets/examples",
+        badge="Built-in",
+        description="Already installed on your machine — test 30+ official designs immediately without downloading anything.",
+        accent="#89b4fa",
+        builtin=True,
+    ),
+    CollectionSpec(
+        id="lierb",
+        name="LierB Collection",
+        repo="LierB/fastfetch",
+        url="https://github.com/LierB/fastfetch.git",
+        badge="Most Starred",
+        description="Sleek, modern JSONC presets with rounded borders, Nerd Font icons, custom color accents, and optional image logos.",
+        accent="#cba6f7",
+    ),
+    CollectionSpec(
+        id="maheswara",
+        name="Maheswara Suite",
+        repo="Maheswara660/fastfetch",
+        url="https://github.com/Maheswara660/fastfetch.git",
+        badge="250+ Logos",
+        description="All-in-one theme pack with 14 curated layouts and 250+ aesthetic anime, gaming, and tech logos/stickers.",
+        accent="#f38ba8",
+    ),
+    CollectionSpec(
+        id="nuclearwarhead",
+        name="Minimal & Clean",
+        repo="iamanuclearwarhead/fastfetch-configs",
+        url="https://github.com/iamanuclearwarhead/fastfetch-configs.git",
+        badge="Minimalist",
+        description="Distraction-free, structured layouts with Catppuccin, Nord, Gruvbox, and Tokyo Night styling.",
+        accent="#a6e3a1",
+    ),
+    CollectionSpec(
+        id="hyde",
+        name="HyDE Rice Presets",
+        repo="HyDE-Project/HyDE",
+        url="https://github.com/HyDE-Project/HyDE.git",
+        badge="Wayland / Hyprland",
+        description="Ultra-clean modular .jsonc presets built to pair with modern tiled desktops (fast sparse download).",
+        accent="#94e2d5",
+        sparse_paths=(
+            "Configs/.config/fastfetch",
+            "Configs/.local/share/fastfetch",
+        ),
+    ),
+]
+
+COLLECTIONS_BY_ID = {c.id: c for c in COLLECTIONS}
+
+IGNORED_DIRS = {".git", ".github", ".vscode", "node_modules", "__pycache__", "screenshots", "preview", "previews"}
+IGNORED_FILENAMES = {"package.json", "package-lock.json", "tsconfig.json", "manifest.json", "composer.json"}
+
+
+def get_collection_root(col_id: str) -> Path | None:
+    spec = COLLECTIONS_BY_ID.get(col_id)
+    if not spec:
+        return None
+    if spec.builtin:
+        for candidate in SYSTEM_PRESET_CANDIDATES:
+            if candidate.is_dir():
+                return candidate
+        return None
+    path = REPOS_DIR / col_id
+    return path if path.is_dir() else None
+
+
+def _natural_sort_key(text: str) -> list[Any]:
+    return [int(tok) if tok.isdigit() else tok.lower() for tok in re.split(r"(\d+)", text)]
+
+
+def _pretty_name(rel_path: Path, col_id: str) -> str:
+    stem = rel_path.stem
+    parent = rel_path.parent.name
+    if col_id == "official":
+        if parent == "examples" and stem.isdigit():
+            return f"Example {stem}"
+        return stem.replace("-", " ").replace("_", " ").title()
+    if stem.lower() in ("config", "fastfetch") and parent and parent not in (".", "fastfetch", "presets", "configs"):
+        return parent.replace("-", " ").replace("_", " ").title()
+    label = stem.replace("-", " ").replace("_", " ")
+    if len(label) <= 3:
+        return label.upper()
+    return label.title()
+
+
+def discover_presets(col_id: str) -> list[dict[str, Any]]:
+    """Scan a collection directory for valid Fastfetch .jsonc/.json presets."""
+    root = get_collection_root(col_id)
+    if not root or not root.is_dir():
+        return []
+
+    presets: list[dict[str, Any]] = []
+    seen_rel: set[str] = set()
+
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in IGNORED_DIRS and not d.startswith(".git")]
+        for fname in filenames:
+            lower = fname.lower()
+            if not (lower.endswith(".jsonc") or lower.endswith(".json")):
+                continue
+            if lower in IGNORED_FILENAMES or "schema" in lower:
+                continue
+
+            full = Path(dirpath) / fname
+            rel = full.relative_to(root)
+            rel_str = rel.as_posix()
+            if rel_str in seen_rel:
+                continue
+
+            try:
+                raw_text = full.read_text(encoding="utf-8", errors="replace")
+                parsed = parse_jsonc(raw_text)
+            except Exception:
+                # Some fastfetch presets may have unconventional comments; keep .jsonc if it mentions modules/logo
+                if lower.endswith(".jsonc") and ("modules" in raw_text or "logo" in raw_text):
+                    parsed = {}
+                else:
+                    continue
+
+            if parsed and not is_fastfetch_config(parsed):
+                continue
+
+            seen_rel.add(rel_str)
+            meta = analyze_preset(raw_text, parsed if isinstance(parsed, dict) else None)
+            preset_id = f"{col_id}:{rel_str}"
+
+            presets.append(
+                {
+                    "id": preset_id,
+                    "collection": col_id,
+                    "name": _pretty_name(rel, col_id),
+                    "relPath": rel_str,
+                    "filePath": str(full),
+                    "filename": fname,
+                    "group": rel.parent.as_posix() if rel.parent.as_posix() != "." else "Root",
+                    **meta,
+                }
+            )
+
+    presets.sort(key=lambda p: (0 if p["group"] == "Root" else 1, _natural_sort_key(p["relPath"])))
+    return presets
+
+
+def discover_logos() -> list[dict[str, Any]]:
+    """Discover user-uploaded logos plus all image stickers and custom ASCII art across synced collections."""
+    logos: list[dict[str, Any]] = []
+
+    # 1. User-uploaded photos / PNGs / SVGs first
+    if UPLOADS_DIR.is_dir():
+        uploaded_files = sorted(
+            UPLOADS_DIR.iterdir(),
+            key=lambda p: p.stat().st_mtime if p.is_file() else 0,
+            reverse=True,
+        )
+        for full in uploaded_files:
+            if not full.is_file():
+                continue
+            lower = full.name.lower()
+            if not any(lower.endswith(ext) for ext in IMAGE_EXTENSIONS):
+                continue
+            # Hide original .svg if we already generated its rasterized .png counterpart
+            if lower.endswith(".svg") and full.with_suffix(".png").is_file():
+                continue
+            logos.append(
+                {
+                    "id": f"uploads:{full.name}",
+                    "kind": "image",
+                    "collection": "uploads",
+                    "collectionName": "My Uploads",
+                    "name": full.stem.replace("-", " ").replace("_", " "),
+                    "category": "Uploaded",
+                    "relPath": full.name,
+                    "filePath": str(full.resolve()),
+                    "deletable": True,
+                }
+            )
+
+    # 2. Synced community collections
+    for spec in COLLECTIONS:
+        if spec.builtin:
+            continue
+        root = get_collection_root(spec.id)
+        if not root or not root.is_dir():
+            continue
+
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [
+                d
+                for d in dirnames
+                if d not in {".git", ".github", "node_modules", "__pycache__"}
+            ]
+            rel_dir = Path(dirpath).relative_to(root).as_posix().lower()
+            # Skip README preview/screenshot folders unless inside logo/asset/sticker/image dirs
+            is_screenshot_dir = any(
+                part in ("screenshots", "screenshot", "previews", "preview", "docs", "demo")
+                for part in Path(rel_dir).parts
+            )
+
+            for fname in filenames:
+                lower = fname.lower()
+                full = Path(dirpath) / fname
+                rel = full.relative_to(root)
+
+                if any(lower.endswith(ext) for ext in IMAGE_EXTENSIONS):
+                    if is_screenshot_dir:
+                        continue
+                    # Skip huge banner/screenshot files (> 4MB) or obvious README banners
+                    if any(w in lower for w in ("banner", "screenshot", "preview", "demo")):
+                        continue
+                    try:
+                        size = full.stat().st_size
+                    except OSError:
+                        continue
+                    if size == 0 or size > 4 * 1024 * 1024:
+                        continue
+                    category = rel.parent.name if rel.parent.name else spec.name
+                    logos.append(
+                        {
+                            "id": f"{spec.id}:{rel.as_posix()}",
+                            "kind": "image",
+                            "collection": spec.id,
+                            "collectionName": spec.name,
+                            "name": rel.stem.replace("-", " ").replace("_", " ").title(),
+                            "category": category.replace("-", " ").replace("_", " ").title(),
+                            "relPath": rel.as_posix(),
+                            "filePath": str(full),
+                        }
+                    )
+                elif lower.endswith((".txt", ".ascii", ".ans")) or (
+                    "." not in fname and any(k in rel_dir for k in ("ascii", "art", "logo"))
+                ):
+                    if any(w in lower for w in ("readme", "license", "changelog", "todo", "requirements")):
+                        continue
+                    if not any(k in rel_dir for k in ("ascii", "art", "logo", "banner")) and not lower.endswith(
+                        (".ascii", ".ans")
+                    ):
+                        continue
+                    try:
+                        size = full.stat().st_size
+                    except OSError:
+                        continue
+                    if size == 0 or size > 128 * 1024:
+                        continue
+                    logos.append(
+                        {
+                            "id": f"{spec.id}:{rel.as_posix()}",
+                            "kind": "ascii",
+                            "collection": spec.id,
+                            "collectionName": spec.name,
+                            "name": rel.stem.replace("-", " ").replace("_", " ").title(),
+                            "category": (rel.parent.name or "ASCII").title(),
+                            "relPath": rel.as_posix(),
+                            "filePath": str(full),
+                        }
+                    )
+
+    logos.sort(
+        key=lambda x: (
+            0 if x["collection"] == "uploads" else 1,
+            x["kind"] != "image",
+            x["collection"],
+            _natural_sort_key(x["relPath"]),
+        )
+    )
+    return logos
+
+
+@dataclass
+class SyncState:
+    status: str = "idle"  # idle | running | done | error
+    message: str = ""
+    updated_at: float = field(default_factory=time.time)
+
+
+class SyncManager:
+    """Thread-safe async Git cloner/updater for community Fastfetch collections."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._states: dict[str, SyncState] = {}
+
+    def get_statuses(self) -> dict[str, dict[str, Any]]:
+        with self._lock:
+            return {
+                cid: {
+                    "status": st.status,
+                    "message": st.message,
+                    "updatedAt": st.updated_at,
+                }
+                for cid, st in self._states.items()
+            }
+
+    def start_sync(self, target: str) -> dict[str, Any]:
+        targets = (
+            [c.id for c in COLLECTIONS if not c.builtin]
+            if target == "all"
+            else [target]
+        )
+        started: list[str] = []
+        for cid in targets:
+            spec = COLLECTIONS_BY_ID.get(cid)
+            if not spec or spec.builtin:
+                continue
+            with self._lock:
+                cur = self._states.get(cid)
+                if cur and cur.status == "running":
+                    continue
+                self._states[cid] = SyncState(status="running", message=f"Downloading {spec.repo}...")
+            started.append(cid)
+            t = threading.Thread(target=self._run_sync, args=(spec,), daemon=True)
+            t.start()
+        return {"started": started, "statuses": self.get_statuses()}
+
+    def _set(self, cid: str, status: str, message: str) -> None:
+        with self._lock:
+            self._states[cid] = SyncState(status=status, message=message, updated_at=time.time())
+
+    def _run_sync(self, spec: CollectionSpec) -> None:
+        REPOS_DIR.mkdir(parents=True, exist_ok=True)
+        dest = REPOS_DIR / spec.id
+        git_bin = shutil.which("git")
+        if not git_bin:
+            self._set(spec.id, "error", "git is not installed on this system.")
+            return
+
+        env = os.environ.copy()
+        env["GIT_TERMINAL_PROMPT"] = "0"
+
+        try:
+            if (dest / ".git").is_dir():
+                self._set(spec.id, "running", f"Updating {spec.repo}...")
+                res = subprocess.run(
+                    [git_bin, "-C", str(dest), "pull", "--ff-only"],
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                    env=env,
+                )
+                if res.returncode != 0:
+                    # Fallback: fetch + reset --hard FETCH_HEAD
+                    subprocess.run(
+                        [git_bin, "-C", str(dest), "fetch", "--depth", "1", "origin"],
+                        capture_output=True,
+                        text=True,
+                        timeout=120,
+                        env=env,
+                        check=True,
+                    )
+                    subprocess.run(
+                        [git_bin, "-C", str(dest), "reset", "--hard", "FETCH_HEAD"],
+                        capture_output=True,
+                        text=True,
+                        timeout=60,
+                        env=env,
+                        check=True,
+                    )
+            else:
+                if dest.exists():
+                    shutil.rmtree(dest, ignore_errors=True)
+
+                if spec.sparse_paths:
+                    self._set(spec.id, "running", f"Sparse-cloning fastfetch files from {spec.repo}...")
+                    subprocess.run(
+                        [
+                            git_bin,
+                            "clone",
+                            "--depth",
+                            "1",
+                            "--filter=blob:none",
+                            "--sparse",
+                            spec.url,
+                            str(dest),
+                        ],
+                        capture_output=True,
+                        text=True,
+                        timeout=180,
+                        env=env,
+                        check=True,
+                    )
+                    subprocess.run(
+                        [git_bin, "-C", str(dest), "sparse-checkout", "set", *spec.sparse_paths],
+                        capture_output=True,
+                        text=True,
+                        timeout=120,
+                        env=env,
+                        check=True,
+                    )
+                    # If sparse paths yielded no jsonc files, broaden to any *fastfetch* path
+                    if not discover_presets(spec.id):
+                        subprocess.run(
+                            [git_bin, "-C", str(dest), "sparse-checkout", "set", "--no-cone", "*fastfetch*"],
+                            capture_output=True,
+                            text=True,
+                            timeout=120,
+                            env=env,
+                            check=True,
+                        )
+                else:
+                    self._set(spec.id, "running", f"Cloning {spec.repo}...")
+                    subprocess.run(
+                        [git_bin, "clone", "--depth", "1", spec.url, str(dest)],
+                        capture_output=True,
+                        text=True,
+                        timeout=180,
+                        env=env,
+                        check=True,
+                    )
+
+            count = len(discover_presets(spec.id))
+            self._set(spec.id, "done", f"Synced {count} preset{'s' if count != 1 else ''} from {spec.repo}")
+        except subprocess.CalledProcessError as exc:
+            err = (exc.stderr or exc.stdout or str(exc)).strip().splitlines()
+            short_err = err[-1] if err else str(exc)
+            self._set(spec.id, "error", f"Git error: {short_err}")
+        except subprocess.TimeoutExpired:
+            self._set(spec.id, "error", f"Timed out while syncing {spec.repo}")
+        except Exception as exc:
+            self._set(spec.id, "error", str(exc))

@@ -1,0 +1,1 @@
+"""Fastfetch Studio backend package."""

@@ -1,0 +1,208 @@
+# Fastfetch Studio
+
+A sleek, zero-dependency Linux desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for the top 5 Fastfetch community collections, custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
+
+---
+
+## Features
+
+- **5 Curated Collections Built In**
+  1. **[fastfetch-cli/fastfetch](https://github.com/fastfetch-cli/fastfetch/tree/dev/presets/examples)** *(Official Presets)* — Auto-discovered offline directly from `/usr/share/fastfetch/presets/`.
+  2. **[LierB/fastfetch](https://github.com/LierB/fastfetch)** — Most starred community collection with rounded borders, Nerd Font icons, custom color accents, and optional image/ASCII logos.
+  3. **[Maheswara660/fastfetch](https://github.com/Maheswara660/fastfetch)** — 14 curated layouts + 250+ aesthetic anime, gaming, and tech logos/stickers.
+  4. **[iamanuclearwarhead/fastfetch-configs](https://github.com/iamanuclearwarhead/fastfetch-configs)** — Minimalist, clean boxed layouts (Catppuccin, Nord, Gruvbox, Tokyo Night, server, minimal).
+  5. **[HyDE-Project/HyDE](https://github.com/HyDE-Project/HyDE)** — Wayland / Hyprland modular `.jsonc` presets (uses fast Git sparse-checkout so only fastfetch files are downloaded).
+- **Real Live PTY Preview** — Executes your system's actual `fastfetch` binary inside a PTY with full 16 / 256 / TrueColor ANSI rendering, cursor alignment, Nerd Font icons, and 5 switchable terminal palettes (*Carbon*, *Catppuccin Mocha*, *Tokyo Night*, *Nord*, *Gruvbox*).
+- **Custom Photo / PNG / SVG Logo Upload & Live Resize** — Drag-and-drop or upload any PNG, SVG, JPG, WEBP, or GIF to replace your distro logo. Uploaded `.svg` files are automatically rasterized to crisp 512px transparent PNGs for full terminal compatibility. Resize width, height, aspect ratio lock, top padding, and image protocol (`auto`, `kitty`, `kitty-direct`, `chafa`, `sixel`) live before applying.
+- **One-Click Apply & Automatic Snapshots** — Writes `~/.config/fastfetch/config.jsonc`, copies any referenced repo/uploaded artwork to `~/.config/fastfetch/studio-assets/` so paths never break, and saves timestamped backups with one-click restore.
+- **Live JSONC Editor & Native Terminal Tester** — Inspect or tweak raw `.jsonc` live, or test any preset natively inside **Kitty**, **Alacritty**, **Konsole**, **WezTerm**, **Ghostty**, or **Foot**.
+- **Zero pip / npm Build Dependencies** — Pure Python 3 standard library backend + vanilla HTML/CSS/JS frontend + optional native GTK4 / WebKit6 Wayland window with frameless startup animation and tactile Web Audio SFX.
+
+---
+
+## Dependencies
+
+| Dependency | Purpose | Required? |
+|---|---|---|
+| `python3` (3.10+) | Runs the local backend & desktop launcher | **Required** |
+| `fastfetch` | Generates live previews and runs your applied config | **Required** |
+| `git` | Clones/updates the 4 GitHub preset collections | **Required** |
+| `gtk4`, `webkitgtk-6.0`, `python-gobject` (`PyGObject`), `libadwaita` | Native desktop window + frameless startup splash | Optional *(falls back to `--browser` mode if omitted)* |
+| `librsvg` (`rsvg-convert`) or `imagemagick` | Rasterizes uploaded `.svg` logos to crisp PNGs for Fastfetch | Recommended *(falls back to GdkPixbuf)* |
+| **Nerd Font** (e.g. `JetBrainsMono Nerd Font`) | Renders icons & glyphs inside presets cleanly | Recommended |
+| `kitty` / `wezterm` / `ghostty` / `chafa` | Displays PNG/photo logos directly in your terminal | Optional *(for image logos)* |
+
+---
+
+## Installation by Linux Distro
+
+### Arch Linux / EndeavourOS / CachyOS / Manjaro
+
+```bash
+# 1. Install dependencies (native GTK4/WebKit6 desktop window + SVG support + Nerd Font)
+sudo pacman -S --needed fastfetch git python python-gobject gtk4 libadwaita webkitgtk-6.0 librsvg ttf-jetbrains-mono-nerd
+
+# 2. Clone and run
+git clone https://github.com/danny19862025/fastfetch-studio.git
+cd fastfetch-studio
+./launch.sh
+
+# 3. (Optional) Add "Fastfetch Studio" to your desktop Application Launcher
+./install-desktop.sh
+```
+
+---
+
+### Fedora / Nobara / RHEL-based
+
+```bash
+# 1. Install dependencies
+sudo dnf install fastfetch git python3 python3-gobject gtk4 libadwaita webkitgtk6.0 librsvg2-tools
+
+# (Optional) Install JetBrainsMono Nerd Font if you don't have a Nerd Font yet
+mkdir -p ~/.local/share/fonts && curl -fLo /tmp/JetBrainsMono.tar.xz \
+  https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz && \
+  tar -xf /tmp/JetBrainsMono.tar.xz -C ~/.local/share/fonts && fc-cache -fv
+
+# 2. Clone and run
+git clone https://github.com/danny19862025/fastfetch-studio.git
+cd fastfetch-studio
+./launch.sh
+
+# 3. (Optional) Add to Application Menu
+./install-desktop.sh
+```
+
+---
+
+### Ubuntu / Debian / Pop!_OS / Linux Mint
+
+```bash
+# 1. Install dependencies (Ubuntu 24.04+ / Debian 13+ Trixie)
+sudo apt update
+sudo apt install -y fastfetch git python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-webkit-6.0 librsvg2-bin
+
+# 2. Clone and run
+git clone https://github.com/danny19862025/fastfetch-studio.git
+cd fastfetch-studio
+./launch.sh
+
+# 3. (Optional) Add to Application Menu
+./install-desktop.sh
+```
+
+> **Note for Ubuntu 22.04 / Debian 12 (Bookworm):**
+> - If `fastfetch` is not in your default apt repo, install the official `.deb` from [fastfetch-cli/fastfetch Releases](https://github.com/fastfetch-cli/fastfetch/releases) or use the PPA:
+>   ```bash
+>   sudo add-apt-repository ppa:zhangsongcui3371/fastfetch
+>   sudo apt update && sudo apt install -y fastfetch
+>   ```
+> - If `gir1.2-webkit-6.0` isn't available on older releases, skip the GTK packages and run in browser mode: `./launch.sh --browser`.
+
+---
+
+### openSUSE Tumbleweed / Slowroll
+
+```bash
+# 1. Install dependencies
+sudo zypper install fastfetch git python3 python3-gobject python3-gobject-Gdk gtk4 typelib-1_0-Adw-1 typelib-1_0-WebKit-6_0 rsvg-convert
+
+# 2. Clone and run
+git clone https://github.com/danny19862025/fastfetch-studio.git
+cd fastfetch-studio
+./launch.sh
+
+# 3. (Optional) Add to Application Menu
+./install-desktop.sh
+```
+
+---
+
+### Void Linux
+
+```bash
+# 1. Install dependencies
+sudo xbps-install -S fastfetch git python3 python3-gobject gtk4 libadwaita webkit2gtk60 librsvg-utils
+
+# 2. Clone and run
+git clone https://github.com/danny19862025/fastfetch-studio.git
+cd fastfetch-studio
+./launch.sh
+
+# 3. (Optional) Add to Application Menu
+./install-desktop.sh
+```
+
+---
+
+### NixOS
+
+Run directly in an isolated shell with all dependencies provided:
+
+```bash
+git clone https://github.com/danny19862025/fastfetch-studio.git
+cd fastfetch-studio
+
+nix-shell -p fastfetch git python3 python3Packages.pygobject3 gtk4 libadwaita webkitgtk_6_0 gobject-introspection librsvg --run "./launch.sh"
+```
+
+Or add those packages to `environment.systemPackages` in `/etc/nixos/configuration.nix` (and `wrapGAppsHook4` if packaging as a derivation).
+
+---
+
+### Minimal / Browser-Only Install (Any Linux Distro)
+
+Don't want to install GTK4 or WebKit6? Fastfetch Studio runs cleanly in any browser with **only `python3`, `fastfetch`, and `git`**:
+
+```bash
+git clone https://github.com/danny19862025/fastfetch-studio.git
+cd fastfetch-studio
+./launch.sh --browser
+```
+
+Or run as a headless local server on a fixed port:
+
+```bash
+./launch.sh --server --port 8765
+# Open http://127.0.0.1:8765 in your browser
+```
+
+---
+
+## Usage & Shortcuts
+
+| Action | How |
+|---|---|
+| **Sync community packs** | Click **Sync 4 GitHub Packs** (or **GET** on any individual pack) |
+| **Preview presets rapidly** | Click any card or press `↑` / `↓` arrow keys |
+| **One-click apply** | Click **USE** on a card, **Apply Config**, double-click a card, or press `Enter` |
+| **Search presets** | Press `/` to focus the search bar |
+| **Upload & resize custom logo** | Click **Logo** → upload or drag & drop any PNG / SVG / JPG / WEBP (you can also drop an image directly onto the terminal preview) |
+| **Toggle hover/click sound** | Click the **SFX / MUTE** button in the top toolbar |
+| **Replay startup animation** | Click the top-left emblem in the sidebar |
+| **Restore previous config** | Click **Backups & Restore** at the bottom-left |
+
+---
+
+## File Locations
+
+- **Applied Fastfetch Config:** `~/.config/fastfetch/config.jsonc`
+- **Copied Active Logo Assets:** `~/.config/fastfetch/studio-assets/`
+- **Synced GitHub Collections:** `~/.local/share/fastfetch-studio/repos/`
+- **User Uploaded Logos:** `~/.local/share/fastfetch-studio/uploads/`
+- **Automatic Config Backups:** `~/.local/share/fastfetch-studio/backups/`
+- **App State & Favorites:** `~/.local/share/fastfetch-studio/state.json`
+
+---
+
+## Troubleshooting
+
+- **Icons look like missing squares (`□`):** Install a Nerd Font (such as `JetBrainsMono Nerd Font`) and set it as your terminal's font.
+- **Custom photo/PNG logo doesn't render in Alacritty or Konsole:** Alacritty doesn't support the Kitty graphics protocol natively. Open the **Logo** drawer and change **Renderer** to **`Chafa (Any Term)`** (install `chafa` if needed), or use **Kitty**, **Ghostty**, or **WezTerm**.
+- **Native window fails to open on a headless/minimal setup:** Run `./launch.sh --browser` to use your web browser instead of GTK4/WebKit6.
+
+---
+
+## License
+
+[MIT](LICENSE)

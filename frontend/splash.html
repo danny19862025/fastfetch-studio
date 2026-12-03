@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fastfetch Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      cursor: pointer;
+      font-family: "JetBrainsMono Nerd Font", "JetBrainsMono NF", "JetBrains Mono", monospace;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 20px;
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.leaving {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 112px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-svg {
+      width: 112px;
+      height: 82px;
+      overflow: visible;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.82)) drop-shadow(0 1px 4px rgba(0, 0, 0, 0.9));
+    }
+
+    .echo-chevron {
+      stroke-dasharray: 84;
+      stroke-dashoffset: 84;
+      animation: draw 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+    }
+
+    .main-chevron {
+      stroke-dasharray: 96;
+      stroke-dashoffset: 96;
+      animation: draw 0.46s cubic-bezier(0.2, 0.9, 0.25, 1) 0.18s forwards;
+    }
+
+    .cursor-bar {
+      stroke-dasharray: 44;
+      stroke-dashoffset: 44;
+      animation: draw 0.32s cubic-bezier(0.2, 0.9, 0.25, 1) 0.42s forwards;
+    }
+
+    .ember-dot {
+      opacity: 0;
+      transform-origin: 96px 20px;
+      transform: scale(0.15);
+      animation: ignite 0.34s cubic-bezier(0.2, 1.45, 0.35, 1) 0.62s forwards;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      font-size: 16px;
+      letter-spacing: 0.28em;
+      opacity: 0;
+      transform: translateY(7px);
+      animation: riseIn 0.44s cubic-bezier(0.2, 0.9, 0.25, 1) 0.48s forwards;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.92), 0 1px 3px rgba(0, 0, 0, 0.95);
+    }
+
+    .wm-main {
+      color: #f4f6f8;
+      font-weight: 700;
+    }
+
+    .wm-slash {
+      color: #ff5c35;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .wm-sub {
+      color: #d1d8e3;
+      font-weight: 500;
+    }
+
+    .sweep-track {
+      width: 190px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 2px;
+      overflow: hidden;
+      opacity: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      animation: fadeIn 0.25s ease 0.56s forwards;
+    }
+
+    .sweep-fill {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: #ff5c35;
+      animation: sweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.6s forwards;
+    }
+
+    @keyframes draw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes ignite {
+      0% { opacity: 0; transform: scale(0.15); }
+      65% { opacity: 1; transform: scale(1.4); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes riseIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes sweep {
+      to { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="stage">
+    <div class="logo-wrap">
+      <svg class="logo-svg" viewBox="0 0 112 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Trailing speed chevron (no window box) -->
+        <path
+          class="echo-chevron"
+          d="M12 16 L36 41 L12 66"
+          stroke="rgba(244,246,248,0.34)"
+          stroke-width="6.5"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+        />
+        <!-- Primary crisp architectural chevron -->
+        <path
+          class="main-chevron"
+          d="M32 16 L58 41 L32 66"
+          stroke="#f4f6f8"
+          stroke-width="7.5"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+        />
+        <!-- Signal vermilion cursor bar -->
+        <line
+          class="cursor-bar"
+          x1="64" y1="64" x2="100" y2="64"
+          stroke="#ff5c35"
+          stroke-width="7.5"
+          stroke-linecap="square"
+        />
+        <!-- Precision hardware ember dot -->
+        <circle class="ember-dot" cx="96" cy="20" r="4.5" fill="#ff5c35" />
+      </svg>
+    </div>
+
+    <div class="wordmark">
+      <span class="wm-main">FASTFETCH</span>
+      <span class="wm-slash">//</span>
+      <span class="wm-sub">STUDIO</span>
+    </div>
+
+    <div class="sweep-track"><span class="sweep-fill"></span></div>
+  </div>
+
+  <script src="/sound.js"></script>
+  <script>
+    let finished = false;
+    function done() {
+      if (finished) return;
+      finished = true;
+      const stage = document.getElementById("stage");
+      stage.classList.add("leaving");
+      setTimeout(() => {
+        window.location.href = "fastfetch://ready";
+      }, 320);
+    }
+
+    window.StudioAudio?.intro();
+    const timer = setTimeout(done, 1450);
+
+    document.addEventListener("click", () => {
+      clearTimeout(timer);
+      window.StudioAudio?.click();
+      done();
+    });
+    document.addEventListener("keydown", () => {
+      clearTimeout(timer);
+      window.StudioAudio?.click();
+      done();
+    });
+  </script>
+</body>
+</html>
