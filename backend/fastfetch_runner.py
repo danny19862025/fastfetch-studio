@@ -147,6 +147,103 @@ def _is_image_file(path: Path | None, source: str = "") -> bool:
     return any(source.lower().endswith(ext) for ext in IMAGE_EXTENSIONS)
 
 
+SHELL_BUILTINS = {
+    "echo", "printf", "if", "then", "else", "elif", "fi", "for", "in", "do", "done",
+    "while", "until", "case", "esac", "test", "[", "[[", "true", "false", "export",
+    "local", "readonly", "set", "unset", "read", "cd", "pwd", "exit", "return",
+    "eval", "exec", "command", "type", "shift", "source", ".", "sh", "bash", "zsh",
+    "env", "let", "break", "continue", "trap", "wait", "umask", "ulimit", "hash",
+}
+
+HYPRLAND_ONLY_CMDS = {"hyprctl", "hyprpm", "hyprpaper", "hyprlock", "hypridle"}
+
+
+def _extract_shell_commands(cmd_text: str) -> list[str]:
+    """Extract executable names invoked at command positions in a shell snippet."""
+    import re
+    import shlex
+
+    # Strip arithmetic expansions $(( ... )) and single-quoted strings so regex '|' or math vars aren't misread as commands
+    scrubbed = re.sub(r"\$\(\(.*?\)\)", "0", cmd_text, flags=re.S)
+    scrubbed = re.sub(r"'[^']*'", "''", scrubbed)
+
+    commands: list[str] = []
+    # Split on shell control operators & command substitution $( / backticks
+    segments = re.split(r"(?:\|\||&&|[;|`]|\$\(|\n)", scrubbed)
+    for seg in segments:
+        seg = seg.strip().lstrip("(").strip()
+        if not seg or seg.startswith("#"):
+            continue
+        try:
+            tokens = shlex.split(seg, comments=False, posix=True)
+        except ValueError:
+            tokens = seg.split()
+
+        for tok in tokens:
+            if not tok:
+                continue
+            # Skip leading env var assignments like LANG=C or birth_install=
+            if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tok):
+                continue
+            cleaned = tok.strip("()\"'")
+            if not cleaned or cleaned.isdigit() or cleaned.startswith(("-", "$", ">", "<", "2>", "&", "''")):
+                break
+            commands.append(cleaned)
+            break
+
+    return commands
+
+
+def _find_missing_command(cmd_text: str) -> str | None:
+    """Return the first unavailable executable referenced by a command module, or None."""
+    import re
+
+    for cmd in _extract_shell_commands(cmd_text):
+        base = Path(cmd).name if "/" in cmd else cmd
+        if base in SHELL_BUILTINS:
+            continue
+        # Only check plausible command names / paths
+        if not re.match(r"^[A-Za-z0-9_./+-]+$", cmd):
+            continue
+        # Hyprland tools fail outside an active Hyprland session even if installed
+        if base in HYPRLAND_ONLY_CMDS:
+            if not shutil.which(cmd) or not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+                return base
+            continue
+        if "/" in cmd:
+            expanded = os.path.expandvars(os.path.expanduser(cmd))
+            if not (os.path.isfile(expanded) and os.access(expanded, os.X_OK)):
+                return base
+        elif not shutil.which(cmd):
+            return base
+    return None
+
+
+def _sanitize_command_modules(cfg: dict[str, Any]) -> tuple[bool, list[str]]:
+    """Filter out Fastfetch 'command' modules whose binaries are unavailable on this system."""
+    modules = cfg.get("modules")
+    if not isinstance(modules, list):
+        return False, []
+
+    kept: list[Any] = []
+    skipped_cmds: list[str] = []
+
+    for mod in modules:
+        if isinstance(mod, dict) and str(mod.get("type", "")).lower() == "command":
+            text = mod.get("text")
+            if isinstance(text, str) and text.strip():
+                missing = _find_missing_command(text)
+                if missing:
+                    skipped_cmds.append(missing)
+                    continue
+        kept.append(mod)
+
+    if skipped_cmds:
+        cfg["modules"] = kept
+        return True, skipped_cmds
+    return False, []
+
+
 def prepare_config(
     raw_text: str,
     preset_file: Path | None = None,
@@ -282,6 +379,17 @@ def prepare_config(
         if for_preview and info["logoImagePath"]:
             cfg["logo"] = {"type": "none"}
             mutated = True
+
+    # 3. Remove broken 'command' modules whose tools aren't available (e.g. hyprctl on KDE/GNOME)
+    cmd_mutated, skipped_cmds = _sanitize_command_modules(cfg)
+    if cmd_mutated:
+        mutated = True
+        unique_missing = ", ".join(dict.fromkeys(skipped_cmds))
+        cmd_note = f"Auto-skipped unavailable command module(s): {unique_missing}"
+        if info["logoNotice"]:
+            info["logoNotice"] = f"{info['logoNotice']} · {cmd_note}"
+        else:
+            info["logoNotice"] = cmd_note
 
     info["mutated"] = mutated
     if not mutated:
