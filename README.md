@@ -1,5 +1,13 @@
 # Fastfetch Studio
 
+<p>
+  <strong><a href="https://danny19862025.github.io/fastfetch-studio/">🌐 Visit the Fastfetch Studio Website</a></strong>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/danny19862025/fastfetch-studio/archive/refs/heads/main.tar.gz">Download Source (.tar.gz)</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#installation-by-linux-distro">Installation Instructions</a>
+</p>
+
 A sleek, zero-dependency Linux desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for the top 5 Fastfetch community collections, custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
 
 ---

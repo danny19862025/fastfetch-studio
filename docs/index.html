@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fastfetch Studio — One-Click Fastfetch Config Switcher</title>
+  <meta
+    name="description"
+    content="Fastfetch Studio — one-click Linux desktop app to live-preview, customize, and apply Fastfetch presets from 5 top collections, upload & resize custom PNG/SVG logos, and manage automatic config backups."
+  />
+  <meta property="og:title" content="Fastfetch Studio — One-Click Fastfetch Config Switcher" />
+  <meta
+    property="og:description"
+    content="Preview 70+ Fastfetch presets live in a real PTY, sync 5 top community collections, upload & resize PNG/SVG distro logos, and apply in one click with automatic backups."
+  />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#090a0c" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auto-slide top progress bar -->
+  <div class="autoslide-bar" aria-hidden="true">
+    <div class="autoslide-fill" id="autoSlideFill"></div>
+  </div>
+
+  <!-- Subtle architectural dot-grid backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-glow"></div>
+  </div>
+
+  <!-- Floating Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="brand-btn" id="brandHomeBtn" type="button" title="Go to Overview (1)">
+        <img src="assets/icon.svg" alt="" width="24" height="24" class="brand-icon" />
+        <span class="brand-name">Fastfetch Studio</span>
+        <span class="version-pill">v1.0.0</span>
+      </button>
+    </div>
+
+    <div class="topbar-center">
+      <span class="slide-kicker-pill" id="topbarSlideLabel">01 / 07 · Overview</span>
+    </div>
+
+    <div class="topbar-right">
+      <a
+        href="https://github.com/danny19862025/fastfetch-studio/archive/refs/heads/main.tar.gz"
+        class="btn btn-primary btn-sm topbar-download-btn"
+        title="Download Fastfetch Studio source archive (.tar.gz)"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"></path>
+        </svg>
+        <span>Download</span>
+      </a>
+
+      <button class="icon-btn" id="topbarInstallBtn" type="button" title="Install Commands (I)" aria-label="Jump to Install">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 17 10 11 4 5"></polyline>
+          <line x1="12" y1="19" x2="20" y2="19"></line>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="soundToggleBtn" type="button" title="Toggle tactile sound" aria-label="Toggle tactile sound" aria-pressed="true">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="overviewToggleBtn" type="button" title="Slide Overview (O)" aria-label="Toggle slide overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="themeToggle" type="button" title="Toggle Dark/Light Theme (T)" aria-label="Toggle theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="fullscreenBtn" type="button" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+      </button>
+
+      <a
+        href="https://github.com/danny19862025/fastfetch-studio"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-ghost btn-sm topbar-gh-btn"
+        title="View Fastfetch Studio on GitHub"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Reveal Deck -->
+  <main class="reveal-deck" id="revealDeck" aria-live="polite">
+
+    <!-- ================================================================
+         SLIDE 1: Hero + Easy Install CLI
+         ================================================================ -->
+    <section class="slide active" data-title="Overview &amp; Quickstart" data-index="0">
+      <div class="slide-inner slide-hero">
+        <div class="hero-emblem reveal-item" style="--d: 0ms" aria-hidden="true">
+          <svg width="88" height="66" viewBox="0 0 112 82" fill="none">
+            <path d="M12 16 L36 41 L12 66" stroke="rgba(244,246,248,0.34)" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"/>
+            <path d="M32 16 L58 41 L32 66" stroke="currentColor" stroke-width="7.5" stroke-linecap="square" stroke-linejoin="miter"/>
+            <line x1="64" y1="64" x2="100" y2="64" stroke="#ff5c35" stroke-width="7.5" stroke-linecap="square"/>
+            <circle cx="96" cy="20" r="4.5" fill="#ff5c35"/>
+          </svg>
+        </div>
+
+        <div class="hero-badge reveal-item" style="--d: 60ms">
+          <span class="pulse-dot"></span>
+          <span>Python 3 + GTK4 / WebKit6 &middot; Zero pip / npm Dependencies</span>
+        </div>
+
+        <h1 class="hero-title reveal-item" style="--d: 120ms">
+          Every Fastfetch config.<br />
+          <span class="signal-text">One click away.</span>
+        </h1>
+
+        <p class="hero-subtitle reveal-item" style="--d: 180ms">
+          Live-preview presets from <strong>5 top Fastfetch collections</strong> inside a real PTY,
+          upload &amp; resize your own <strong>PNG / SVG / photo distro logo</strong>, tweak JSONC live,
+          and apply to <code>~/.config/fastfetch/config.jsonc</code> with automatic backups.
+        </p>
+
+        <div class="hero-cta reveal-item" style="--d: 240ms">
+          <a
+            href="https://github.com/danny19862025/fastfetch-studio/archive/refs/heads/main.tar.gz"
+            class="btn btn-primary btn-lg"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"></path>
+            </svg>
+            Download Source (.tar.gz)
+          </a>
+          <button class="btn btn-secondary btn-lg" type="button" data-goto-slide="2">
+            Try Interactive Preview
+          </button>
+          <button class="btn btn-ghost btn-lg" type="button" data-goto-slide="5">
+            All Linux Distros &rarr;
+          </button>
+        </div>
+
+        <div class="hero-install-card reveal-item" style="--d: 310ms">
+          <div class="hero-install-head">
+            <div class="hero-install-tabs" role="tablist" aria-label="Quick install options">
+              <span class="cli-badge">QUICK INSTALL</span>
+              <button class="mini-tab active" type="button" role="tab" aria-selected="true" data-quick-install="arch">Arch</button>
+              <button class="mini-tab" type="button" role="tab" aria-selected="false" data-quick-install="fedora">Fedora</button>
+              <button class="mini-tab" type="button" role="tab" aria-selected="false" data-quick-install="ubuntu">Ubuntu / Debian</button>
+              <button class="mini-tab" type="button" role="tab" aria-selected="false" data-quick-install="browser">Browser Only</button>
+            </div>
+            <button class="copy-btn" type="button" id="heroCopyBtn">Copy</button>
+          </div>
+          <pre class="hero-install-code" id="heroInstallCode"><code>sudo pacman -S --needed fastfetch git python python-gobject gtk4 libadwaita webkitgtk-6.0 librsvg ttf-jetbrains-mono-nerd &amp;&amp; git clone https://github.com/danny19862025/fastfetch-studio.git &amp;&amp; cd fastfetch-studio &amp;&amp; ./launch.sh</code></pre>
+          <div class="hero-install-foot">
+            <span id="heroInstallHint">Installs native GTK4 + WebKit6 dependencies, clones Fastfetch Studio, and launches immediately.</span>
+            <button class="text-link-btn" type="button" data-goto-slide="5">Full distro matrix &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 2: 5 Curated Collections Built In
+         ================================================================ -->
+    <section class="slide" data-title="5 Curated Collections" data-index="1">
+      <div class="slide-inner">
+        <div class="slide-header reveal-item" style="--d: 0ms">
+          <span class="eyebrow">02 &middot; Built-In Packs</span>
+          <h2>5 top Fastfetch collections, synced in one click</h2>
+          <p>Official presets work offline right out of the box; sync all 4 community GitHub repositories with a single button.</p>
+        </div>
+
+        <div class="collections-grid">
+          <article class="pack-card reveal-item" style="--d: 70ms; --pack-accent: #79b8ff">
+            <div class="pack-top">
+              <span class="pack-dot"></span>
+              <span class="pack-badge">Built-in · Offline</span>
+            </div>
+            <h3>Official Presets</h3>
+            <code class="pack-repo">fastfetch-cli/fastfetch</code>
+            <p>37+ official examples auto-discovered straight from <code>/usr/share/fastfetch/presets/</code> with zero download required.</p>
+            <a class="pack-link" href="https://github.com/fastfetch-cli/fastfetch/tree/dev/presets/examples" target="_blank" rel="noopener noreferrer">Browse upstream &nearr;</a>
+          </article>
+
+          <article class="pack-card reveal-item" style="--d: 120ms; --pack-accent: #d2a8ff">
+            <div class="pack-top">
+              <span class="pack-dot"></span>
+              <span class="pack-badge">Most Starred</span>
+            </div>
+            <h3>LierB Collection</h3>
+            <code class="pack-repo">LierB/fastfetch</code>
+            <p>Sleek r/unixporn JSONC presets featuring rounded borders, Nerd Font glyphs, custom accents, and optional image/ASCII logos.</p>
+            <a class="pack-link" href="https://github.com/LierB/fastfetch" target="_blank" rel="noopener noreferrer">Browse upstream &nearr;</a>
+          </article>
+
+          <article class="pack-card reveal-item" style="--d: 170ms; --pack-accent: #ff7b72">
+            <div class="pack-top">
+              <span class="pack-dot"></span>
+              <span class="pack-badge">250+ Logos</span>
+            </div>
+            <h3>Maheswara Suite</h3>
+            <code class="pack-repo">Maheswara660/fastfetch</code>
+            <p>14 curated layouts plus 250+ anime, gaming, and tech logos/stickers — all browsable visually inside the built-in Logo Bank.</p>
+            <a class="pack-link" href="https://github.com/Maheswara660/fastfetch" target="_blank" rel="noopener noreferrer">Browse upstream &nearr;</a>
+          </article>
+
+          <article class="pack-card reveal-item" style="--d: 220ms; --pack-accent: #7ee787">
+            <div class="pack-top">
+              <span class="pack-dot"></span>
+              <span class="pack-badge">Minimalist</span>
+            </div>
+            <h3>Minimal &amp; Clean</h3>
+            <code class="pack-repo">iamanuclearwarhead/fastfetch-configs</code>
+            <p>Distraction-free, crisp structured layouts inspired by Catppuccin, Nord, Gruvbox, Tokyo Night, and clean SSH/server setups.</p>
+            <a class="pack-link" href="https://github.com/iamanuclearwarhead/fastfetch-configs" target="_blank" rel="noopener noreferrer">Browse upstream &nearr;</a>
+          </article>
+
+          <article class="pack-card pack-card-wide reveal-item" style="--d: 270ms; --pack-accent: #6dd5ed">
+            <div class="pack-top">
+              <span class="pack-dot"></span>
+              <span class="pack-badge">Wayland / Hyprland · Fast Sparse Clone</span>
+            </div>
+            <h3>HyDE Rice Presets</h3>
+            <code class="pack-repo">HyDE-Project/HyDE</code>
+            <p>Ultra-clean modular <code>.jsonc</code> presets built for tiled desktops. Fastfetch Studio automatically runs a Git sparse-checkout so only HyDE's fastfetch folder is downloaded in seconds — never gigabytes of unrelated dotfiles.</p>
+            <a class="pack-link" href="https://github.com/HyDE-Project/HyDE" target="_blank" rel="noopener noreferrer">Browse upstream &nearr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 3: Interactive Live Fastfetch Preset Playground
+         ================================================================ -->
+    <section class="slide" data-title="Interactive Preview" data-index="2">
+      <div class="slide-inner">
+        <div class="slide-header reveal-item" style="--d: 0ms">
+          <span class="eyebrow">03 &middot; Live PTY Engine</span>
+          <h2>Preview every layout before touching your config</h2>
+          <p>Try switching presets and ANSI color palettes below — in the app, your real <code>fastfetch</code> binary runs live inside a PTY.</p>
+        </div>
+
+        <div class="playground-shell reveal-item" style="--d: 90ms">
+          <div class="playground-sidebar">
+            <div class="pg-label">SAMPLE PRESETS</div>
+            <button class="pg-preset active" type="button" data-pg-preset="official">
+              <span class="pg-dot" style="background:#79b8ff"></span>
+              <div>
+                <strong>Official Example 10</strong>
+                <span>Boxed · Nerd Fonts</span>
+              </div>
+            </button>
+            <button class="pg-preset" type="button" data-pg-preset="lierb">
+              <span class="pg-dot" style="background:#d2a8ff"></span>
+              <div>
+                <strong>LierB Groups</strong>
+                <span>Rounded · Grouped</span>
+              </div>
+            </button>
+            <button class="pg-preset" type="button" data-pg-preset="minimal">
+              <span class="pg-dot" style="background:#7ee787"></span>
+              <div>
+                <strong>Catppuccin Minimal</strong>
+                <span>Clean · Compact</span>
+              </div>
+            </button>
+            <button class="pg-preset" type="button" data-pg-preset="hyde">
+              <span class="pg-dot" style="background:#6dd5ed"></span>
+              <div>
+                <strong>HyDE Wayland</strong>
+                <span>Modular · Tiled Rice</span>
+              </div>
+            </button>
+
+            <div class="pg-label" style="margin-top:12px">ANSI PALETTE</div>
+            <div class="pg-palettes">
+              <button class="pg-swatch active" type="button" data-pg-theme="carbon" title="Carbon" style="--sw:#f1f3f5"></button>
+              <button class="pg-swatch" type="button" data-pg-theme="mocha" title="Catppuccin Mocha" style="--sw:#cba6f7"></button>
+              <button class="pg-swatch" type="button" data-pg-theme="tokyo" title="Tokyo Night" style="--sw:#7aa2f7"></button>
+              <button class="pg-swatch" type="button" data-pg-theme="nord" title="Nord" style="--sw:#88c0d0"></button>
+              <button class="pg-swatch" type="button" data-pg-theme="gruvbox" title="Gruvbox" style="--sw:#fabd2f"></button>
+            </div>
+          </div>
+
+          <div class="pg-terminal" id="pgTerminal" data-pg-theme="carbon">
+            <div class="pg-term-chrome">
+              <span class="pg-led"></span>
+              <span id="pgTermCmd">fastfetch --config examples/10.jsonc</span>
+              <span class="pg-apply-badge" id="pgApplyFeedback">READY</span>
+            </div>
+            <pre class="pg-term-body" id="pgTermBody"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 4: Custom PNG / SVG / Photo Upload & Live Resize Demo
+         ================================================================ -->
+    <section class="slide" data-title="Custom Logo &amp; Resize" data-index="3">
+      <div class="slide-inner">
+        <div class="slide-header reveal-item" style="--d: 0ms">
+          <span class="eyebrow">04 &middot; Custom Artwork</span>
+          <h2>Replace your distro logo with any PNG, SVG, or photo</h2>
+          <p>Drag &amp; drop your own artwork or pick from 250+ stickers. SVGs auto-rasterize to 512px transparent PNGs for every terminal.</p>
+        </div>
+
+        <div class="resize-showcase reveal-item" style="--d: 90ms">
+          <div class="resize-controls-card">
+            <div class="rc-head">
+              <span>LIVE RESIZE DEMO</span>
+              <div class="rc-presets">
+                <button type="button" class="rc-chip" data-demo-w="18">S</button>
+                <button type="button" class="rc-chip active" data-demo-w="28">M</button>
+                <button type="button" class="rc-chip" data-demo-w="40">L</button>
+              </div>
+            </div>
+
+            <div class="rc-slider">
+              <div class="rc-row">
+                <label for="demoWidthSlider">Width</label>
+                <span id="demoWidthVal">28 cols</span>
+              </div>
+              <input id="demoWidthSlider" type="range" min="12" max="44" value="28" />
+            </div>
+
+            <div class="rc-slider">
+              <div class="rc-row">
+                <label for="demoPadSlider">Top Padding</label>
+                <span id="demoPadVal">1 row</span>
+              </div>
+              <input id="demoPadSlider" type="range" min="0" max="6" value="1" />
+            </div>
+
+            <div class="rc-row" style="margin-top:4px">
+              <span class="rc-meta">Renderer Protocol</span>
+              <div class="rc-proto-pills">
+                <button type="button" class="rc-chip active" data-demo-proto="auto">Auto</button>
+                <button type="button" class="rc-chip" data-demo-proto="kitty">Kitty</button>
+                <button type="button" class="rc-chip" data-demo-proto="chafa">Chafa</button>
+                <button type="button" class="rc-chip" data-demo-proto="sixel">Sixel</button>
+              </div>
+            </div>
+
+            <pre class="rc-json-preview" id="demoJsonOut"></pre>
+          </div>
+
+          <div class="resize-preview-card">
+            <div class="rp-stage">
+              <div class="rp-logo-box" id="demoLogoBox">
+                <img src="assets/icon.svg" alt="Custom uploaded logo preview" id="demoLogoImg" />
+              </div>
+              <pre class="rp-info"><span class="c-acc">danny</span>@<span class="c-acc">arch-studio</span>
+─────────────────────────
+<span class="c-key">OS</span>       Arch Linux x86_64
+<span class="c-key">Kernel</span>   Linux 6.x
+<span class="c-key">DE / WM</span>  KDE Plasma (Wayland)
+<span class="c-key">Shell</span>    zsh + Nerd Fonts
+<span class="c-key">Logo</span>     studio-assets/custom.png</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 5: Architecture & Tactile Craft
+         ================================================================ -->
+    <section class="slide" data-title="Architecture &amp; Safety" data-index="4">
+      <div class="slide-inner">
+        <div class="slide-header reveal-item" style="--d: 0ms">
+          <span class="eyebrow">05 &middot; Engineered Cleanly</span>
+          <h2>Zero bloat. Automatic safety. Tactile polish.</h2>
+          <p>Built to feel like a native precision tool — not a heavy Electron bundle.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feat-card reveal-item" style="--d: 60ms">
+            <div class="feat-num">01</div>
+            <h3>Automatic Config Backups</h3>
+            <p>Every one-click Apply timestamps a backup of <code>~/.config/fastfetch/config.jsonc</code> before writing, with instant one-click Restore.</p>
+          </article>
+
+          <article class="feat-card reveal-item" style="--d: 100ms">
+            <div class="feat-num">02</div>
+            <h3>Resilient Asset Copying</h3>
+            <p>Referenced repo images, uploaded PNGs, and rasterized SVGs are copied into <code>studio-assets/</code> so configs never break if caches move.</p>
+          </article>
+
+          <article class="feat-card reveal-item" style="--d: 140ms">
+            <div class="feat-num">03</div>
+            <h3>Zero pip / npm Installs</h3>
+            <p>Pure Python 3 standard-library backend and vanilla HTML/CSS/JS frontend. Clone and run <code>./launch.sh</code> in under 3 seconds.</p>
+          </article>
+
+          <article class="feat-card reveal-item" style="--d: 180ms">
+            <div class="feat-num">04</div>
+            <h3>Frameless Floating Splash</h3>
+            <p>On GTK4/WebKit6, the animated geometric emblem floats transparently over your desktop while the main studio pre-loads behind it.</p>
+          </article>
+
+          <article class="feat-card reveal-item" style="--d: 220ms">
+            <div class="feat-num">05</div>
+            <h3>Procedural Tactile Audio</h3>
+            <p>Real-time Web Audio synthesizer generates subtle mechanical hover detents, switch clicks, and apply chimes — with one-click SFX mute.</p>
+          </article>
+
+          <article class="feat-card reveal-item" style="--d: 260ms">
+            <div class="feat-num">06</div>
+            <h3>Live JSONC &amp; Terminal Test</h3>
+            <p>Edit any preset's JSONC live with instant re-preview, or spawn Kitty, Alacritty, Konsole, WezTerm, or Ghostty to verify native output.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 6: Install Step-by-Step (All Linux Distros)
+         ================================================================ -->
+    <section class="slide" data-title="Install on Any Distro" data-index="5">
+      <div class="slide-inner">
+        <div class="slide-header reveal-item" style="--d: 0ms">
+          <span class="eyebrow">06 &middot; Installation</span>
+          <h2>Install Fastfetch Studio on your distro</h2>
+          <p>Choose your Linux distribution below, or run the minimal browser-only mode anywhere Python 3 and Fastfetch exist.</p>
+        </div>
+
+        <div class="install-box reveal-item" style="--d: 80ms">
+          <div class="distro-tabs" role="tablist" aria-label="Linux distribution install guides">
+            <button class="distro-tab active" type="button" data-distro="arch">Arch</button>
+            <button class="distro-tab" type="button" data-distro="fedora">Fedora</button>
+            <button class="distro-tab" type="button" data-distro="ubuntu">Ubuntu / Debian</button>
+            <button class="distro-tab" type="button" data-distro="opensuse">openSUSE</button>
+            <button class="distro-tab" type="button" data-distro="void">Void</button>
+            <button class="distro-tab" type="button" data-distro="nixos">NixOS</button>
+            <button class="distro-tab" type="button" data-distro="browser">Browser Only</button>
+          </div>
+
+          <div class="distro-panel" id="distroPanel">
+            <div class="code-block">
+              <button class="copy-btn" type="button" id="distroCopyBtn">Copy</button>
+              <pre id="distroCode"></pre>
+            </div>
+            <p class="distro-note" id="distroNote"></p>
+          </div>
+        </div>
+
+        <footer class="slide-footer reveal-item" style="--d: 160ms">
+          <div class="footer-brand">
+            <img src="assets/icon.svg" alt="" width="20" height="20" />
+            <span>Created by <strong>Danny Rudd</strong> &middot; MIT License</span>
+          </div>
+          <div class="footer-links">
+            <a href="https://github.com/danny19862025/fastfetch-studio" target="_blank" rel="noopener noreferrer">Repository</a>
+            <a href="https://github.com/danny19862025/fastfetch-studio/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+            <a href="https://github.com/danny19862025" target="_blank" rel="noopener noreferrer">@danny19862025</a>
+            <a href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener noreferrer" class="footer-coffee">Buy Me a Coffee</a>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 7: More Apps by Danny
+         ================================================================ -->
+    <section class="slide" data-title="More Apps" data-index="6">
+      <div class="slide-inner">
+        <div class="slide-header reveal-item" style="--d: 0ms">
+          <span class="eyebrow">07 &middot; More by Danny</span>
+          <h2>Find more apps I built</h2>
+          <p>Free, open-source Linux &amp; Windows apps with their own websites &mdash; built by Danny Rudd.</p>
+        </div>
+
+        <div class="dma-group reveal-item" style="--d: 60ms">
+          <div class="dma-group-head">
+            <span class="dma-group-label"><span class="dma-related-dot" aria-hidden="true"></span>Related &middot; Linux &amp; GTK 4 Companions</span>
+            <span class="dma-group-sub">Native Linux tools that pair seamlessly with Fastfetch Studio</span>
+          </div>
+          <div class="dma-grid">
+            <article class="dma-card is-related reveal-item" style="--d: 90ms">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-sky" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+                <span class="dma-badge is-related">Related</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener noreferrer">ArchEasy</a></h3>
+                <p>Rust + GTK 4 software centre and system workbench for Arch Linux: Pacman, AUR, Flatpak, backups, presets, and gaming/dev setup.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Arch Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/ArchEasy" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card is-related reveal-item" style="--d: 120ms">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-violet" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></div>
+                <span class="dma-badge is-related">Related</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener noreferrer">Spotlight</a></h3>
+                <p>Fast native Rust + GTK 4 Linux launcher for apps, files, calculations, clipboard pins, and local AI from one shortcut.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/spotlight" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card is-related reveal-item" style="--d: 150ms">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-emerald" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6"/><path d="M19.8 16.5l-5.2-3"/><path d="M4.2 16.5l5.2-3"/></svg></div>
+                <span class="dma-badge is-related">Related</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener noreferrer">FileWheel</a></h3>
+                <p>Native Rust + GTK 4 radial drag-and-drop file converter and tool wheel for images, audio, video, docs, and archives.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Linux</span><span class="dma-chip">Windows</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/FileWheel" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="dma-group reveal-item" style="--d: 140ms">
+          <div class="dma-group-head">
+            <span class="dma-group-label">More Apps &amp; Websites</span>
+            <span class="dma-group-sub">File managers, desktop widgets, music, and telemetry utilities</span>
+          </div>
+          <div class="dma-grid">
+            <article class="dma-card reveal-item" style="--d: 170ms">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-sky" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+                <span class="dma-badge">Files</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/easy-file/" target="_blank" rel="noopener noreferrer">Easy File</a></h3>
+                <p>High-performance Rust + Tauri v2 Linux file manager with split panes, 9 themes, embedded PTY terminal, and cloud sync.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/easy-file" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card reveal-item" style="--d: 195ms">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-violet" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+                <span class="dma-badge">Files</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener noreferrer">Orbit File Manager</a></h3>
+                <p>Modern cross-platform file manager with tabs, fuzzy search, quick preview, themes, and locked folders.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Windows</span><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/orbit-file-manager" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card reveal-item" style="--d: 220ms">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-amber" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+                <span class="dma-badge">Telemetry</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/prism-monitor/" target="_blank" rel="noopener noreferrer">Prism Monitor</a></h3>
+                <p>Always-on-top quiet telemetry widget showing game FPS, CPU &amp; GPU temps, fan speeds, and Bluetooth batteries.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Windows</span><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/prism-monitor" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card reveal-item" style="--d: 245ms">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-sky" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v2a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V4"/></svg></div>
+                <span class="dma-badge">Notch</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener noreferrer">Easy Notch</a></h3>
+                <p>Dynamic Island-style desktop notch for clock, weather, music, focus timer, notes, clipboard, and volume mixer.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Windows</span><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/easy-notch" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card reveal-item" style="--d: 270ms">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-emerald" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+                <span class="dma-badge">Music</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://danny19862025.github.io/Pulse/" target="_blank" rel="noopener noreferrer">Pulse</a></h3>
+                <p>Standalone desktop music player for YouTube Music, Spotify, Apple Music, and SoundCloud with a live 10-band EQ.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Windows</span><span class="dma-chip">Linux</span></div>
+                <div class="dma-links">
+                  <a class="dma-repo-link" href="https://github.com/danny19862025/Pulse" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <span class="dma-visit" aria-hidden="true">Website &nearr;</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="dma-card dma-card-all reveal-item" style="--d: 295ms">
+              <div class="dma-card-top">
+                <div class="dma-icon tone-sky" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.48A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg></div>
+                <span class="dma-badge">@danny19862025</span>
+              </div>
+              <div class="dma-card-body">
+                <h3><a class="dma-primary-link" href="https://github.com/danny19862025" target="_blank" rel="noopener noreferrer">All Projects on GitHub</a></h3>
+                <p>Explore every repository, release, and open-source Linux &amp; Windows tool on Danny Rudd's GitHub profile.</p>
+              </div>
+              <div class="dma-card-foot">
+                <div class="dma-chips"><span class="dma-chip">Open Source</span></div>
+                <div class="dma-links">
+                  <span class="dma-visit" aria-hidden="true">Explore &nearr;</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Dock -->
+  <nav class="deck-dock" aria-label="Slide navigation and auto-slide controls">
+    <div class="dock-group">
+      <button class="dock-btn" id="prevSlideBtn" type="button" title="Previous slide (←)" aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div class="slide-dots" id="slideDots" role="tablist" aria-label="Slides"></div>
+      <button class="dock-btn" id="nextSlideBtn" type="button" title="Next slide (→)" aria-label="Next slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <div class="dock-group dock-quick-actions">
+      <a class="dock-action-pill primary" href="https://github.com/danny19862025/fastfetch-studio/archive/refs/heads/main.tar.gz" title="Download source (.tar.gz)">
+        <span>.tar.gz</span>
+      </a>
+      <button class="dock-action-pill" id="dockInstallBtn" type="button" title="Install Commands (I)">
+        <span>Install</span>
+      </button>
+      <a class="dock-action-pill" href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener noreferrer" title="Buy Me a Coffee">
+        <span>Support</span>
+      </a>
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <div class="dock-group">
+      <button class="dock-play-btn" id="autoPlayToggleBtn" type="button" title="Toggle Auto-Slide (Space)" aria-pressed="true">
+        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+        <span id="autoPlayLabel">Auto</span>
+      </button>
+      <button class="dock-speed-btn" id="speedCycleBtn" type="button" title="Cycle auto-slide interval">
+        <span id="speedLabel">8s</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Slide Overview Modal (Press O) -->
+  <div class="overview-modal" id="overviewModal" hidden aria-modal="true" role="dialog" aria-label="Slide overview">
+    <div class="overview-backdrop" id="overviewBackdrop"></div>
+    <div class="overview-content">
+      <div class="overview-head">
+        <h3>Slide Overview <span class="kbd-hint">Press 1–7 or click a slide</span></h3>
+        <button class="icon-btn" id="overviewCloseBtn" type="button" aria-label="Close overview">&times;</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
