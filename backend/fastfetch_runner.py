@@ -27,6 +27,7 @@ from .collections import (
     STATE_FILE,
     UPLOADS_DIR,
     discover_presets,
+    ensure_lfs_hydrated,
     get_collection_root,
 )
 from .jsonc import IMAGE_EXTENSIONS, IMAGE_LOGO_TYPES, parse_jsonc
@@ -286,6 +287,7 @@ def prepare_config(
         elif mode == "image":
             img_path = Path(str(logo_override.get("path", "")))
             if img_path.is_file():
+                ensure_lfs_hydrated(img_path)
                 target_path = img_path
                 if copy_assets_for_apply:
                     target_path = _copy_asset_to_studio(img_path)
@@ -349,6 +351,7 @@ def prepare_config(
             resolved = _resolve_asset_path(src, preset_file, repo_root)
             if resolved:
                 if _is_image_file(resolved, src):
+                    ensure_lfs_hydrated(resolved)
                     info["logoImagePath"] = str(resolved)
                 if copy_assets_for_apply:
                     copied = _copy_asset_to_studio(resolved)

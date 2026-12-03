@@ -20,7 +20,9 @@ from .collections import (
     SyncManager,
     discover_logos,
     discover_presets,
+    ensure_lfs_hydrated,
     get_collection_root,
+    is_git_lfs_pointer,
     sniff_image_mime,
 )
 from .fastfetch_runner import (
@@ -246,6 +248,10 @@ class StudioHandler(BaseHTTPRequestHandler):
             if not _is_safe_asset(asset_path):
                 self.send_error(HTTPStatus.FORBIDDEN, "Asset path not allowed")
                 return
+            if is_git_lfs_pointer(asset_path):
+                if not ensure_lfs_hydrated(asset_path):
+                    self.send_error(HTTPStatus.BAD_GATEWAY, "Could not fetch Git LFS image")
+                    return
             self._serve_file(asset_path)
             return
 

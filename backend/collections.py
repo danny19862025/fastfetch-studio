@@ -192,6 +192,95 @@ def discover_presets(col_id: str) -> list[dict[str, Any]]:
     return presets
 
 
+_lfs_locks_guard = threading.Lock()
+_lfs_locks: dict[str, threading.Lock] = {}
+
+
+def is_git_lfs_pointer(path: Path) -> bool:
+    """Return True if path is a Git LFS pointer text stub."""
+    try:
+        st = path.stat()
+        if st.st_size == 0 or st.st_size > 1024:
+            return False
+        with path.open("rb") as f:
+            head = f.read(64)
+        return head.startswith(b"version https://git-lfs.github.com/spec/v1")
+    except OSError:
+        return False
+
+
+def _repo_branch(repo_root: Path) -> str:
+    head_file = repo_root / ".git" / "HEAD"
+    try:
+        txt = head_file.read_text(encoding="utf-8", errors="replace").strip()
+        if txt.startswith("ref: refs/heads/"):
+            return txt[len("ref: refs/heads/") :].strip() or "main"
+    except OSError:
+        pass
+    return "main"
+
+
+def ensure_lfs_hydrated(path: Path) -> bool:
+    """Transparently download a Git LFS image blob from GitHub on first access (zero git-lfs needed)."""
+    try:
+        resolved = path.resolve()
+    except OSError:
+        return False
+
+    if not is_git_lfs_pointer(resolved):
+        return resolved.is_file()
+
+    key = str(resolved)
+    with _lfs_locks_guard:
+        lock = _lfs_locks.setdefault(key, threading.Lock())
+
+    with lock:
+        if not is_git_lfs_pointer(resolved):
+            return resolved.is_file()
+
+        try:
+            rel_to_repos = resolved.relative_to(REPOS_DIR.resolve())
+        except ValueError:
+            return False
+
+        parts = rel_to_repos.parts
+        if len(parts) < 2:
+            return False
+
+        col_id = parts[0]
+        spec = COLLECTIONS_BY_ID.get(col_id)
+        if not spec or not spec.repo:
+            return False
+
+        import urllib.parse
+        import urllib.request
+
+        repo_root = REPOS_DIR.resolve() / col_id
+        branch = _repo_branch(repo_root)
+        rel_posix = "/".join(urllib.parse.quote(p) for p in parts[1:])
+        media_url = f"https://media.githubusercontent.com/media/{spec.repo}/{branch}/{rel_posix}"
+
+        try:
+            req = urllib.request.Request(
+                media_url,
+                headers={"User-Agent": "FastfetchStudio/1.0"},
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = resp.read(12 * 1024 * 1024)
+            if not data or data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+                return False
+            # Verify downloaded bytes are a real image
+            tmp = resolved.with_suffix(resolved.suffix + ".lfs.tmp")
+            tmp.write_bytes(data)
+            if not sniff_image_mime(tmp):
+                tmp.unlink(missing_ok=True)
+                return False
+            tmp.replace(resolved)
+            return True
+        except Exception:
+            return False
+
+
 def sniff_image_mime(path: Path) -> str | None:
     """Inspect file magic bytes to verify a real browser-renderable image and return its true MIME type."""
     try:
@@ -292,7 +381,7 @@ def discover_logos() -> list[dict[str, Any]]:
                         continue
                     if size == 0 or size > 4 * 1024 * 1024:
                         continue
-                    if not sniff_image_mime(full):
+                    if not sniff_image_mime(full) and not is_git_lfs_pointer(full):
                         continue
                     category = rel.parent.name if rel.parent.name else spec.name
                     logos.append(
