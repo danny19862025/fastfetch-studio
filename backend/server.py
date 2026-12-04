@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .collections import (
+    BUILTIN_LOGOS_DIR,
     COLLECTIONS,
     REPOS_DIR,
     UPLOADS_DIR,
@@ -108,7 +109,7 @@ def check_for_updates() -> dict[str, Any]:
 
 
 def _is_safe_asset(path: Path) -> bool:
-    """Only allow serving image assets inside repos, uploads, studio assets, or fastfetch config dirs."""
+    """Only allow serving image assets inside repos, uploads, built-in logos, studio assets, or fastfetch config dirs."""
     try:
         resolved = path.resolve()
     except OSError:
@@ -116,6 +117,7 @@ def _is_safe_asset(path: Path) -> bool:
     allowed_roots = [
         REPOS_DIR.resolve(),
         UPLOADS_DIR.resolve(),
+        BUILTIN_LOGOS_DIR.resolve(),
         STUDIO_ASSETS_DIR.resolve(),
         FASTFETCH_CONFIG_DIR.resolve(),
     ]
@@ -131,6 +133,11 @@ def _is_safe_asset(path: Path) -> bool:
 def build_state_payload() -> dict[str, Any]:
     state = load_state()
     sync_statuses = sync_manager.get_statuses()
+    all_logos = discover_logos()
+    logo_counts: dict[str, int] = {}
+    for item in all_logos:
+        cid = item.get("collection", "")
+        logo_counts[cid] = logo_counts.get(cid, 0) + 1
 
     collections_info = []
     total_presets = 0
@@ -139,6 +146,7 @@ def build_state_payload() -> dict[str, Any]:
         presets = discover_presets(spec.id) if root else []
         total_presets += len(presets)
         st = sync_statuses.get(spec.id, {"status": "idle", "message": ""})
+        col_logos = logo_counts.get(spec.id, 0)
         collections_info.append(
             {
                 "id": spec.id,
@@ -149,8 +157,10 @@ def build_state_payload() -> dict[str, Any]:
                 "description": spec.description,
                 "accent": spec.accent,
                 "builtin": spec.builtin,
-                "synced": bool(root and (spec.builtin or (root / ".git").is_dir() or len(presets) > 0)),
+                "logoOnly": spec.logo_only,
+                "synced": bool(root and (spec.builtin or (root / ".git").is_dir() or len(presets) > 0 or col_logos > 0)),
                 "presetCount": len(presets),
+                "logoCount": col_logos,
                 "syncStatus": st["status"],
                 "syncMessage": st["message"],
             }
@@ -160,6 +170,7 @@ def build_state_payload() -> dict[str, Any]:
         "system": get_system_info(),
         "collections": collections_info,
         "totalPresets": total_presets,
+        "totalLogos": len(all_logos),
         "activePresetId": state.get("activePresetId"),
         "activePresetName": state.get("activePresetName"),
         "appliedAt": state.get("appliedAt"),

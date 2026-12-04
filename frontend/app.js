@@ -18,7 +18,10 @@ const state = {
   customJsonc: null,
   originalJsonc: "",
   logoKindFilter: "all",
+  logoPackFilter: "all",
   logoSearchQuery: "",
+  logoDisplayLimit: 96,
+  distroDisplayLimit: 180,
   logoSizing: {
     width: 28,
     height: 0, // 0 = auto
@@ -208,7 +211,8 @@ function renderSidebar() {
     } else if (isRunning) {
       syncBtnHtml = `<button class="col-sync-btn running" data-sync="${col.id}">SYNC…</button>`;
     } else if (col.synced) {
-      syncBtnHtml = `<button class="col-sync-btn synced" data-sync="${col.id}" title="Update from GitHub">${col.presetCount} ↻</button>`;
+      const badgeNum = col.logoOnly && col.presetCount === 0 ? col.logoCount || 0 : col.presetCount;
+      syncBtnHtml = `<button class="col-sync-btn synced" data-sync="${col.id}" title="Update from GitHub">${badgeNum} ↻</button>`;
     } else {
       syncBtnHtml = `<button class="col-sync-btn" data-sync="${col.id}" title="Download from GitHub">GET</button>`;
     }
@@ -368,6 +372,34 @@ function renderPresetList() {
     listEl.appendChild(empty);
     const btn = empty.querySelector("#btn-empty-sync");
     if (btn) btn.addEventListener("click", () => triggerSync(viewingCol.id));
+    return;
+  }
+
+  if (viewingCol && viewingCol.synced && viewingCol.logoOnly && items.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    const count = viewingCol.logoCount || 0;
+    empty.innerHTML = `
+      <div class="empty-state-svg">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>
+      </div>
+      <h3>${count} Logos Ready to Use</h3>
+      <p>This collection is a dedicated logo pack. Open the Logo Bank filtered to ${escapeHtml(viewingCol.name)} to pair any logo with your current preset.</p>
+      <button class="btn-primary" id="btn-open-pack-logos" type="button">
+        Browse ${count} Logos in Logo Bank
+      </button>
+    `;
+    listEl.appendChild(empty);
+    const btn = empty.querySelector("#btn-open-pack-logos");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        openLogoBankForPack(viewingCol.id);
+      });
+    }
     return;
   }
 
@@ -745,6 +777,31 @@ async function openBackupsModal() {
 
 /* ================= LOGO & STICKER PICKER + UPLOAD + RESIZE ================= */
 
+function openLogoBankForPack(packId) {
+  state.logoKindFilter = "all";
+  state.logoPackFilter = packId;
+  state.logoSearchQuery = "";
+  state.logoDisplayLimit = 96;
+  $("logo-search-input").value = "";
+  document.querySelectorAll(".logo-kind-tabs .pill").forEach((p) => {
+    p.classList.toggle("active", p.dataset.logoKind === "all");
+  });
+  const packSel = $("logo-pack-filter");
+  if (packSel) packSel.value = packId;
+
+  const logoDrawer = $("logo-drawer");
+  if (logoDrawer.classList.contains("hidden")) {
+    logoDrawer.classList.remove("hidden");
+    $("editor-drawer").classList.add("hidden");
+    $("btn-toggle-logos").classList.add("active");
+    $("btn-toggle-editor").classList.remove("active");
+    audio?.drawer(true);
+  } else {
+    audio?.select();
+  }
+  renderLogoGrid();
+}
+
 function updateLogoDrawerHeader() {
   const uploadCount = state.logos.filter((l) => l.collection === "uploads").length;
   const imgCount = state.logos.filter((l) => l.kind === "image" && l.collection !== "uploads").length;
@@ -753,9 +810,48 @@ function updateLogoDrawerHeader() {
   const parts = [];
   if (distroCount) parts.push(`${distroCount} distros`);
   if (uploadCount) parts.push(`${uploadCount} uploaded`);
-  if (imgCount) parts.push(`${imgCount} stickers`);
+  if (imgCount) parts.push(`${imgCount} logos`);
   if (asciiCount) parts.push(`${asciiCount} ASCII`);
   $("logo-drawer-sub").textContent = parts.length ? parts.join(" · ") : "Upload PNG/SVG or pick a distro logo";
+
+  // Populate pack filter dropdown dynamically
+  const packSel = $("logo-pack-filter");
+  if (packSel) {
+    const counts = new Map();
+    const names = new Map();
+    for (const l of state.logos) {
+      counts.set(l.collection, (counts.get(l.collection) || 0) + 1);
+      if (!names.has(l.collection)) names.set(l.collection, l.collectionName || l.collection);
+    }
+
+    const ordered = [];
+    if (counts.has("uploads")) ordered.push(["uploads", `My Uploads (${counts.get("uploads")})`]);
+    if (counts.has("studio")) ordered.push(["studio", `Studio Built-in (${counts.get("studio")})`]);
+    for (const col of state.appState?.collections || []) {
+      if (counts.has(col.id)) {
+        ordered.push([col.id, `${col.name} (${counts.get(col.id)})`]);
+      }
+    }
+    for (const [cid, cnt] of counts.entries()) {
+      if (cid !== "uploads" && cid !== "studio" && !ordered.some(([id]) => id === cid)) {
+        ordered.push([cid, `${names.get(cid)} (${cnt})`]);
+      }
+    }
+
+    const prevVal = state.logoPackFilter;
+    packSel.innerHTML = `<option value="all">All Packs (${state.logos.length})</option>` +
+      ordered.map(([id, label]) => `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`).join("");
+    if (prevVal !== "all" && !counts.has(prevVal)) {
+      state.logoPackFilter = "all";
+    }
+    packSel.value = state.logoPackFilter;
+  }
+
+  // Update "All Distros" pill count dynamically
+  const allDistrosPill = document.querySelector('[data-distro-scope="all"]');
+  if (allDistrosPill && distroCount) {
+    allDistrosPill.textContent = `All ${distroCount}`;
+  }
 }
 
 function applyLiveLogoPreviewSizing() {
@@ -921,11 +1017,18 @@ async function handleLogoFileUpload(file) {
 
 function renderLogoGrid() {
   const grid = $("logo-grid");
+  const loadMoreBox = $("logo-load-more");
   const distroControls = $("distro-controls");
+  const packSel = $("logo-pack-filter");
   const isDistroTab = state.logoKindFilter === "distros";
   distroControls.classList.toggle("hidden", !isDistroTab);
+  if (packSel) packSel.classList.toggle("hidden", isDistroTab);
   grid.classList.toggle("distro-mode", isDistroTab);
   grid.innerHTML = "";
+  if (loadMoreBox) {
+    loadMoreBox.innerHTML = "";
+    loadMoreBox.classList.add("hidden");
+  }
 
   if (isDistroTab) {
     let distros = state.distros;
@@ -950,7 +1053,8 @@ function renderLogoGrid() {
       return;
     }
 
-    for (const d of distros.slice(0, 260)) {
+    const visibleDistros = distros.slice(0, state.distroDisplayLimit);
+    for (const d of visibleDistros) {
       const isSel = state.logoOverride?.mode === "distro" && state.logoOverride?.distro === d.id;
       const tile = document.createElement("button");
       tile.type = "button";
@@ -975,10 +1079,28 @@ function renderLogoGrid() {
       });
       grid.appendChild(tile);
     }
+
+    if (loadMoreBox && distros.length > visibleDistros.length) {
+      const remaining = distros.length - visibleDistros.length;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "load-more-logos-btn";
+      btn.textContent = `Load More Distros (+180 · ${remaining} remaining)`;
+      btn.addEventListener("click", () => {
+        audio?.click();
+        state.distroDisplayLimit += 180;
+        renderLogoGrid();
+      });
+      loadMoreBox.appendChild(btn);
+      loadMoreBox.classList.remove("hidden");
+    }
     return;
   }
 
   let items = state.logos;
+  if (state.logoPackFilter !== "all") {
+    items = items.filter((l) => l.collection === state.logoPackFilter);
+  }
   if (state.logoKindFilter === "uploads") {
     items = items.filter((l) => l.collection === "uploads");
   } else if (state.logoKindFilter === "image") {
@@ -1002,14 +1124,14 @@ function renderLogoGrid() {
             <path d="M21 15l-5-5L5 21"/>
           </svg>
         </div>
-        <h3>No logos here yet</h3>
-        <p>Upload your own PNG/SVG above, or sync Maheswara660 &amp; LierB for 250+ stickers.</p>
+        <h3>No logos match this filter</h3>
+        <p>Upload your own PNG/SVG above, switch packs, or sync all GitHub packs for 700+ logos.</p>
       </div>
     `;
     return;
   }
 
-  const slice = items.slice(0, 180);
+  const slice = items.slice(0, state.logoDisplayLimit);
   for (const logo of slice) {
     const isSel = state.logoOverride?.path === logo.filePath;
     const tile = document.createElement("div");
@@ -1029,10 +1151,11 @@ function renderLogoGrid() {
         <div class="logo-tile-name">${escapeHtml(logo.name)}</div>
       `;
     } else {
+      const thumbInner = logo.preview
+        ? `<pre class="logo-ascii-preview">${escapeHtml(logo.preview)}</pre>`
+        : `<span class="logo-ascii-badge">ASCII<br/>${escapeHtml(logo.category)}</span>`;
       tile.innerHTML = `
-        <div class="logo-thumb-box">
-          <span class="logo-ascii-badge">ASCII<br/>${escapeHtml(logo.category)}</span>
-        </div>
+        <div class="logo-thumb-box">${thumbInner}</div>
         <div class="logo-tile-name">${escapeHtml(logo.name)}</div>
       `;
     }
@@ -1068,6 +1191,21 @@ function renderLogoGrid() {
       });
     });
     grid.appendChild(tile);
+  }
+
+  if (loadMoreBox && items.length > slice.length) {
+    const remaining = items.length - slice.length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "load-more-logos-btn";
+    btn.textContent = `Load More Logos (+96 · ${remaining} remaining)`;
+    btn.addEventListener("click", () => {
+      audio?.click();
+      state.logoDisplayLimit += 96;
+      renderLogoGrid();
+    });
+    loadMoreBox.appendChild(btn);
+    loadMoreBox.classList.remove("hidden");
   }
 }
 
@@ -1256,12 +1394,23 @@ function bindEvents() {
 
   $("logo-search-input").addEventListener("input", (e) => {
     state.logoSearchQuery = e.target.value;
+    state.logoDisplayLimit = 96;
+    state.distroDisplayLimit = 180;
+    renderLogoGrid();
+  });
+
+  $("logo-pack-filter")?.addEventListener("change", (e) => {
+    audio?.click();
+    state.logoPackFilter = e.target.value;
+    state.logoDisplayLimit = 96;
     renderLogoGrid();
   });
 
   document.querySelectorAll(".logo-kind-tabs .pill").forEach((pill) => {
     pill.addEventListener("click", () => {
       state.logoKindFilter = pill.dataset.logoKind;
+      state.logoDisplayLimit = 96;
+      state.distroDisplayLimit = 180;
       document.querySelectorAll(".logo-kind-tabs .pill").forEach((p) => p.classList.toggle("active", p === pill));
       renderLogoGrid();
     });
@@ -1271,6 +1420,7 @@ function bindEvents() {
   document.querySelectorAll("[data-distro-scope]").forEach((pill) => {
     pill.addEventListener("click", () => {
       state.distroScope = pill.dataset.distroScope;
+      state.distroDisplayLimit = 180;
       document.querySelectorAll("[data-distro-scope]").forEach((p) => p.classList.toggle("active", p === pill));
       renderLogoGrid();
     });

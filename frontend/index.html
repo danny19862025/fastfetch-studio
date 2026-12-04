@@ -110,7 +110,7 @@
       </div>
 
       <div class="nav-section collections-section">
-        <div class="nav-label" id="collections-nav-label">COLLECTIONS · 10</div>
+        <div class="nav-label" id="collections-nav-label">COLLECTIONS · 14</div>
         <div id="collections-list" class="collections-list"></div>
       </div>
 
@@ -217,7 +217,7 @@
             <span class="sound-label">SFX</span>
           </button>
 
-          <button id="btn-toggle-logos" class="btn-secondary" title="Pick from 250+ stickers, custom ASCII, or OS logo">
+          <button id="btn-toggle-logos" class="btn-secondary" title="Pick from 700+ stickers, Studio logos, custom ASCII, or 544 distro logos">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <rect x="3" y="3" width="18" height="18" rx="2"/>
               <circle cx="8.5" cy="8.5" r="1.5"/>
@@ -396,7 +396,12 @@
           </div>
 
           <div class="drawer-search-row">
-            <input type="search" id="logo-search-input" placeholder="Search 546 distros, uploads, stickers &amp; ASCII…" />
+            <div class="drawer-search-controls">
+              <input type="search" id="logo-search-input" placeholder="Search 544 distros, Studio pack, stickers &amp; ASCII…" />
+              <select id="logo-pack-filter" class="logo-pack-select" title="Filter logos by pack">
+                <option value="all">All Packs</option>
+              </select>
+            </div>
             <div class="logo-kind-tabs">
               <button class="pill active" data-logo-kind="all">All</button>
               <button class="pill" data-logo-kind="distros">Distros</button>
@@ -410,7 +415,7 @@
           <div id="distro-controls" class="distro-controls hidden">
             <div class="distro-sub-tabs">
               <button type="button" class="pill active" data-distro-scope="popular">Popular</button>
-              <button type="button" class="pill" data-distro-scope="all">All 546</button>
+              <button type="button" class="pill" data-distro-scope="all">All Distros</button>
               <button type="button" class="pill" data-distro-scope="small">Small Only</button>
             </div>
             <div class="distro-color-row">
@@ -429,6 +434,7 @@
           </div>
 
           <div id="logo-grid" class="logo-grid"></div>
+          <div id="logo-load-more" class="logo-load-more hidden"></div>
         </aside>
 
         <!-- JSONC Live Editor Drawer -->
@@ -498,14 +504,14 @@
           </button>
           <div class="about-identity">
             <div class="about-app-name">FASTFETCH <span class="about-slash">//</span> STUDIO</div>
-            <div class="about-version">Version 1.0.0 · 10 Collections · 546 Built-in Distro Logos</div>
+            <div class="about-version">Version 1.0.0 · 14 Collections · 700+ Logos &amp; 544 Built-in Distros</div>
             <div class="about-author">Created by Danny Rudd</div>
           </div>
         </div>
 
         <div class="about-overview">
           <p class="about-desc">
-            One-click Fastfetch configuration studio for Linux. Live-preview 150+ presets inside a real PTY, switch between 546 built-in distro logos, upload &amp; resize custom PNG/SVG/photo artwork, edit JSONC live, and restore automatic backups anytime.
+            One-click Fastfetch configuration studio for Linux. Live-preview 175+ presets inside a real PTY, browse 700+ custom logos, stickers &amp; ASCII art plus 544 built-in distro logos, upload &amp; resize your own PNG/SVG/photo artwork, edit JSONC live, and restore automatic backups anytime.
           </p>
 
           <div class="about-links">

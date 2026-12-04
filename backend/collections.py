@@ -14,6 +14,9 @@ from typing import Any
 
 from .jsonc import IMAGE_EXTENSIONS, analyze_preset, is_fastfetch_config, parse_jsonc
 
+APP_ROOT = Path(__file__).resolve().parent.parent
+BUILTIN_LOGOS_DIR = APP_ROOT / "assets" / "builtin-logos"
+
 DATA_DIR = Path(
     os.environ.get("FASTFETCH_STUDIO_DATA_DIR")
     or Path.home() / ".local" / "share" / "fastfetch-studio"
@@ -40,6 +43,7 @@ class CollectionSpec:
     accent: str
     builtin: bool = False
     sparse_paths: tuple[str, ...] = ()
+    logo_only: bool = False
     # Optional friendly ordering / subtitles
 
 
@@ -138,6 +142,46 @@ COLLECTIONS: list[CollectionSpec] = [
         badge="100+ Images",
         description="Stylized Fastfetch themes (including Noctalia) plus 108 custom images and 14 ASCII art files.",
         accent="#fb7185",
+    ),
+    CollectionSpec(
+        id="endeavour_logos",
+        name="EndeavourOS Logos",
+        repo="Noodly-EnOS/EndeavourOS-Fastfetch-Logos",
+        url="https://github.com/Noodly-EnOS/EndeavourOS-Fastfetch-Logos.git",
+        badge="96 Logos",
+        description="Curated bank of 96 custom PNG logos designed for Fastfetch — swap onto any preset from the Logo Bank.",
+        accent="#a78bfa",
+        logo_only=True,
+    ),
+    CollectionSpec(
+        id="nixos_logos",
+        name="NixOS Profile Logos",
+        repo="Botchi24/nixos-assets",
+        url="https://github.com/Botchi24/nixos-assets.git",
+        badge="31 Logos",
+        description="31 crisp NixOS & Linux Fastfetch profile PNG badges (fast sparse checkout, skips wallpapers).",
+        accent="#60a5fa",
+        sparse_paths=("fastfetch-profiles",),
+        logo_only=True,
+    ),
+    CollectionSpec(
+        id="halo_logos",
+        name="Halo & ASCII Art Pack",
+        repo="Millennium-Robotics-Lab/blue-archive-halo-fastfetch-logos",
+        url="https://github.com/Millennium-Robotics-Lab/blue-archive-halo-fastfetch-logos.git",
+        badge="108 Logos",
+        description="108 custom emblems, PNG/SVG halo logos, and ASCII/block artworks ready to pair with any preset.",
+        accent="#22d3ee",
+        logo_only=True,
+    ),
+    CollectionSpec(
+        id="sofijacom",
+        name="Sofija Arch & Linux Logos",
+        repo="sofijacom/dotfiles-fastfetch",
+        url="https://github.com/sofijacom/dotfiles-fastfetch.git",
+        badge="46 Stars",
+        description="Popular 46-star Arch/Linux Fastfetch setup with 11 crisp distro PNG logos and 4 custom ASCII artworks.",
+        accent="#34d399",
     ),
 ]
 
@@ -361,8 +405,42 @@ def sniff_image_mime(path: Path) -> str | None:
     return None
 
 
+_ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
+
+
+def _ascii_preview(path: Path, max_lines: int = 9, max_cols: int = 34) -> str:
+    """Return a clean dedented miniature text snippet for an ASCII/ANSI art file."""
+    try:
+        raw = path.read_bytes()[:8192].decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+    cleaned = _ANSI_RE.sub("", raw).replace("\r\n", "\n").replace("\r", "\n")
+    # Strip Fastfetch $1..$9 color placeholders
+    cleaned = re.sub(r"\$[0-9]", "", cleaned)
+    lines = [ln.rstrip() for ln in cleaned.split("\n")]
+    non_empty = [ln for ln in lines if ln.strip()]
+    if not non_empty:
+        return ""
+    min_indent = min(len(ln) - len(ln.lstrip(" ")) for ln in non_empty)
+    snippet = [ln[min_indent:][:max_cols] for ln in non_empty[:max_lines]]
+    return "\n".join(snippet)
+
+
+def _has_logos_in(root: Path) -> bool:
+    """Quick check whether a synced repo directory already contains image or ASCII logo files."""
+    if not root.is_dir():
+        return False
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in {".git", ".github", "node_modules", "__pycache__"}]
+        for fname in filenames:
+            lower = fname.lower()
+            if any(lower.endswith(ext) for ext in IMAGE_EXTENSIONS) or lower.endswith((".ascii", ".ans")):
+                return True
+    return False
+
+
 def discover_logos() -> list[dict[str, Any]]:
-    """Discover user-uploaded logos plus all image stickers and custom ASCII art across synced collections."""
+    """Discover user-uploaded logos, built-in Studio logos, plus image stickers and ASCII art across synced collections."""
     logos: list[dict[str, Any]] = []
 
     # 1. User-uploaded photos / PNGs / SVGs first
@@ -397,7 +475,51 @@ def discover_logos() -> list[dict[str, Any]]:
                 }
             )
 
-    # 2. Synced community collections
+    # 2. Built-in offline Studio Logo Pack (images + custom ASCII art)
+    builtin_img_dir = BUILTIN_LOGOS_DIR / "images"
+    if builtin_img_dir.is_dir():
+        for full in sorted(builtin_img_dir.iterdir(), key=lambda p: _natural_sort_key(p.name)):
+            if not full.is_file():
+                continue
+            lower = full.name.lower()
+            if not any(lower.endswith(ext) for ext in IMAGE_EXTENSIONS):
+                continue
+            if not sniff_image_mime(full):
+                continue
+            logos.append(
+                {
+                    "id": f"studio:images/{full.name}",
+                    "kind": "image",
+                    "collection": "studio",
+                    "collectionName": "Studio Built-in",
+                    "name": full.stem.replace("-", " ").replace("_", " ").title(),
+                    "category": "Studio Pack",
+                    "relPath": f"images/{full.name}",
+                    "filePath": str(full.resolve()),
+                }
+            )
+
+    builtin_ascii_dir = BUILTIN_LOGOS_DIR / "ascii"
+    if builtin_ascii_dir.is_dir():
+        for full in sorted(builtin_ascii_dir.iterdir(), key=lambda p: _natural_sort_key(p.name)):
+            if not full.is_file() or not full.name.lower().endswith((".txt", ".ascii", ".ans")):
+                continue
+            logos.append(
+                {
+                    "id": f"studio:ascii/{full.name}",
+                    "kind": "ascii",
+                    "collection": "studio",
+                    "collectionName": "Studio Built-in",
+                    "name": full.stem.replace("-", " ").replace("_", " ").title(),
+                    "category": "Studio ASCII",
+                    "relPath": f"ascii/{full.name}",
+                    "filePath": str(full.resolve()),
+                    "preview": _ascii_preview(full),
+                }
+            )
+
+    # 3. Synced community collections
+    ascii_dir_hints = ("ascii", "art", "logo", "banner", "halo", "block", "braille", "chafa", "txt", "text")
     for spec in COLLECTIONS:
         if spec.builtin:
             continue
@@ -453,12 +575,17 @@ def discover_logos() -> list[dict[str, Any]]:
                 elif lower.endswith((".txt", ".ascii", ".ans")) or (
                     "." not in fname and any(k in rel_dir for k in ("ascii", "art", "logo"))
                 ):
-                    if any(w in lower for w in ("readme", "license", "changelog", "todo", "requirements", "credit", "note")):
+                    if any(w in lower for w in ("readme", "license", "changelog", "todo", "requirements", "credit", "note", "install", "copying")):
                         continue
-                    has_sibling_config = (Path(dirpath) / "config.jsonc").is_file()
-                    if not has_sibling_config and not any(
-                        k in rel_dir for k in ("ascii", "art", "logo", "banner")
-                    ) and not lower.endswith((".ascii", ".ans")):
+                    has_sibling_config = (
+                        (Path(dirpath) / "config.jsonc").is_file()
+                        or any(f.lower().endswith(".jsonc") for f in filenames)
+                    )
+                    if (
+                        not has_sibling_config
+                        and not any(k in rel_dir for k in ascii_dir_hints)
+                        and not lower.endswith((".ascii", ".ans"))
+                    ):
                         continue
                     try:
                         size = full.stat().st_size
@@ -475,13 +602,21 @@ def discover_logos() -> list[dict[str, Any]]:
                             "name": rel.stem.replace("-", " ").replace("_", " ").title(),
                             "category": (rel.parent.name or "ASCII").title(),
                             "relPath": rel.as_posix(),
-                            "filePath": str(full),
+                            "filePath": str(full.resolve()),
+                            "preview": _ascii_preview(full),
                         }
                     )
 
+    def _pack_rank(col_id: str) -> int:
+        if col_id == "uploads":
+            return 0
+        if col_id == "studio":
+            return 1
+        return 2
+
     logos.sort(
         key=lambda x: (
-            0 if x["collection"] == "uploads" else 1,
+            _pack_rank(x["collection"]),
             x["kind"] != "image",
             x["collection"],
             _natural_sort_key(x["relPath"]),
@@ -711,8 +846,8 @@ class SyncManager:
                         env=env,
                         check=True,
                     )
-                    # If sparse paths yielded no jsonc files, broaden to any *fastfetch* path
-                    if not discover_presets(spec.id):
+                    # If sparse paths yielded neither presets nor logos, broaden to any *fastfetch* path
+                    if not discover_presets(spec.id) and not _has_logos_in(dest):
                         subprocess.run(
                             [git_bin, "-C", str(dest), "sparse-checkout", "set", "--no-cone", "*fastfetch*"],
                             capture_output=True,
@@ -732,8 +867,15 @@ class SyncManager:
                         check=True,
                     )
 
-            count = len(discover_presets(spec.id))
-            self._set(spec.id, "done", f"Synced {count} preset{'s' if count != 1 else ''} from {spec.repo}")
+            preset_count = len(discover_presets(spec.id))
+            logo_count = sum(1 for item in discover_logos() if item["collection"] == spec.id)
+            if preset_count > 0 and logo_count > 0:
+                msg = f"Synced {preset_count} preset{'s' if preset_count != 1 else ''} & {logo_count} logos from {spec.repo}"
+            elif logo_count > 0:
+                msg = f"Synced {logo_count} logo{'s' if logo_count != 1 else ''} from {spec.repo}"
+            else:
+                msg = f"Synced {preset_count} preset{'s' if preset_count != 1 else ''} from {spec.repo}"
+            self._set(spec.id, "done", msg)
         except subprocess.CalledProcessError as exc:
             err = (exc.stderr or exc.stdout or str(exc)).strip().splitlines()
             short_err = err[-1] if err else str(exc)
