@@ -205,5 +205,39 @@ class TestFastfetchRunnerCrossPlatform(unittest.TestCase):
         self.assertEqual(info["logoImagePath"], str(img))
 
 
+class TestDesktopAppCrossPlatform(unittest.TestCase):
+    def test_find_windows_app_browser_prefers_edge_or_chrome(self) -> None:
+        import desktop_app
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_edge = Path(tmp) / "Microsoft" / "Edge" / "Application" / "msedge.exe"
+            fake_edge.parent.mkdir(parents=True, exist_ok=True)
+            fake_edge.write_bytes(b"")
+
+            with mock.patch("desktop_app.shutil.which", return_value=None), \
+                 mock.patch.dict(os.environ, {"ProgramFiles(x86)": tmp, "ProgramFiles": tmp, "LOCALAPPDATA": tmp}, clear=False):
+                found = desktop_app.find_windows_app_browser()
+
+            self.assertEqual(found, str(fake_edge))
+
+    def test_launch_windows_app_window_passes_app_url_and_profile(self) -> None:
+        import desktop_app
+
+        fake_proc = mock.Mock()
+        fake_proc.wait.return_value = 0
+
+        with mock.patch("desktop_app.find_windows_app_browser", return_value=r"C:\Edge\msedge.exe"), \
+             mock.patch("desktop_app.subprocess.Popen", return_value=fake_proc) as mock_popen:
+            launched = desktop_app.launch_windows_app_window("http://127.0.0.1:8765")
+
+        self.assertTrue(launched)
+        cmd = mock_popen.call_args.args[0]
+        self.assertEqual(cmd[0], r"C:\Edge\msedge.exe")
+        self.assertIn("--app=http://127.0.0.1:8765", cmd)
+        self.assertIn("--window-size=1380,860", cmd)
+        self.assertTrue(any(arg.startswith("--user-data-dir=") for arg in cmd))
+        fake_proc.wait.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()

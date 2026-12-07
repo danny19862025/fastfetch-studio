@@ -4,6 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import os
+import shutil
+import subprocess
 import sys
 import webbrowser
 from pathlib import Path
@@ -12,11 +15,72 @@ APP_ROOT = Path(__file__).resolve().parent
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 
+from backend.collections import DATA_DIR, IS_WINDOWS
 from backend.server import start_server_in_thread
 
 
+def find_windows_app_browser() -> str | None:
+    """Locate Microsoft Edge or Google Chrome on Windows for chromeless --app= window mode."""
+    prog_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+    prog = os.environ.get("ProgramFiles", r"C:\Program Files")
+    local_app = os.environ.get("LOCALAPPDATA", "")
+
+    candidates: list[str | Path | None] = [
+        shutil.which("msedge"),
+        Path(prog_x86) / "Microsoft" / "Edge" / "Application" / "msedge.exe",
+        Path(prog) / "Microsoft" / "Edge" / "Application" / "msedge.exe",
+        shutil.which("chrome"),
+        Path(prog) / "Google" / "Chrome" / "Application" / "chrome.exe",
+        Path(prog_x86) / "Google" / "Chrome" / "Application" / "chrome.exe",
+    ]
+    if local_app:
+        candidates.append(Path(local_app) / "Google" / "Chrome" / "Application" / "chrome.exe")
+
+    for cand in candidates:
+        if cand and Path(cand).is_file():
+            return str(cand)
+    return None
+
+
+def launch_windows_app_window(url: str) -> bool:
+    """Launch Fastfetch Studio in a dedicated chromeless Edge/Chrome desktop window on Windows."""
+    browser = find_windows_app_browser()
+    if not browser:
+        return False
+
+    profile_dir = DATA_DIR / "webview-profile"
+    try:
+        profile_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+
+    cmd = [
+        browser,
+        f"--app={url}",
+        "--window-size=1380,860",
+        f"--user-data-dir={profile_dir}",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-extensions",
+    ]
+    try:
+        proc = subprocess.Popen(cmd)
+        proc.wait()
+        return True
+    except KeyboardInterrupt:
+        try:
+            proc.terminate()
+        except Exception:
+            pass
+        return True
+    except Exception:
+        return False
+
+
 def launch_native_window(url: str) -> bool:
-    """Open a frameless transparent animated logo splash, then the main Fastfetch Studio window."""
+    """Open a native desktop window (Edge/Chrome app window on Windows, GTK4/WebKit6 splash + window on Linux)."""
+    if IS_WINDOWS:
+        return launch_windows_app_window(url)
     try:
         import gi
 
@@ -179,8 +243,14 @@ def main() -> None:
     print(f"Opening Fastfetch Studio at {url}", flush=True)
     webbrowser.open(url)
     try:
-        input("Fastfetch Studio is running in your browser. Press Enter or Ctrl+C to quit...\n")
-    except (KeyboardInterrupt, EOFError):
+        if sys.stdin is None or not sys.stdin.isatty():
+            import time
+
+            while True:
+                time.sleep(3600)
+        else:
+            input("Fastfetch Studio is running in your browser. Press Enter or Ctrl+C to quit...\n")
+    except (KeyboardInterrupt, EOFError, RuntimeError):
         pass
     finally:
         httpd.shutdown()
