@@ -86,5 +86,124 @@ class TestCollectionsCrossPlatform(unittest.TestCase):
             self.assertIn(sibling_presets, cands)
 
 
+class TestFastfetchRunnerCrossPlatform(unittest.TestCase):
+    def test_fastfetch_runner_imports_on_windows(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        self.assertTrue(hasattr(runner, "run_fastfetch_pty"))
+        self.assertTrue(hasattr(runner, "build_terminal_command"))
+
+    def test_run_fastfetch_windows_utf8_and_pipe_false(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        captured: dict[str, object] = {}
+
+        def fake_run(cmd, **kwargs):
+            captured["cmd"] = cmd
+            captured["kwargs"] = kwargs
+            # Confirm temporary config file exists while fastfetch runs
+            cfg_idx = cmd.index("--config") + 1
+            captured["cfg_path"] = cmd[cfg_idx]
+            captured["cfg_exists_during_run"] = Path(cmd[cfg_idx]).is_file()
+            return mock.Mock(returncode=0, stdout="\x1b[32m╭─ Windows 11 ─╮\x1b[0m\n", stderr="")
+
+        with mock.patch("backend.fastfetch_runner.IS_WINDOWS", True), \
+             mock.patch("backend.fastfetch_runner.shutil.which", return_value=r"C:\fastfetch\fastfetch.exe"), \
+             mock.patch("backend.fastfetch_runner.subprocess.run", side_effect=fake_run):
+            out, err, code = runner.run_fastfetch_pty('{"logo": {"type": "none"}}')
+
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("╭─ Windows 11 ─╮", out)
+        self.assertIn("--pipe", captured["cmd"])
+        self.assertIn("false", captured["cmd"])
+        self.assertEqual(captured["kwargs"]["encoding"], "utf-8")
+        self.assertEqual(captured["kwargs"]["errors"], "replace")
+        self.assertIn("creationflags", captured["kwargs"])
+        self.assertTrue(captured["cfg_exists_during_run"])
+        self.assertFalse(Path(str(captured["cfg_path"])).exists())
+
+    def test_find_missing_command_filters_posix_on_windows(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        with mock.patch("backend.fastfetch_runner.IS_WINDOWS", True):
+            self.assertIsNotNone(
+                runner._find_missing_command("birth_install=$(stat -c %W /); echo $birth_install")
+            )
+            self.assertIsNotNone(runner._find_missing_command("hyprctl activewindow"))
+            self.assertIsNotNone(runner._find_missing_command("cat /etc/os-release"))
+
+    def test_convert_svg_to_png_skips_windows_convert_exe(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        def fake_which(name: str):
+            if name == "convert":
+                return r"C:\Windows\System32\convert.exe"
+            return None
+
+        with tempfile.TemporaryDirectory() as tmp:
+            svg = Path(tmp) / "logo.svg"
+            png = Path(tmp) / "logo.png"
+            svg.write_text("<svg xmlns='http://www.w3.org/2000/svg'></svg>", encoding="utf-8")
+
+            with mock.patch("backend.fastfetch_runner.IS_WINDOWS", True), \
+                 mock.patch("backend.fastfetch_runner.shutil.which", side_effect=fake_which), \
+                 mock.patch("backend.fastfetch_runner.subprocess.run") as mock_run:
+                runner._convert_svg_to_png(svg, png)
+
+            for call in mock_run.call_args_list:
+                cmd = call.args[0]
+                self.assertNotIn("convert.exe", str(cmd[0]).lower())
+
+    def test_build_terminal_command_linux_unchanged(self) -> None:
+        from pathlib import PurePosixPath
+        import backend.fastfetch_runner as runner
+
+        cfg = PurePosixPath("/tmp/terminal_preview.jsonc")
+        kitty_cmd = runner.build_terminal_command("kitty", cfg, platform="linux")
+        self.assertEqual(kitty_cmd[:4], ["kitty", "--title", "Fastfetch Studio Preview", "sh"])
+        self.assertEqual(kitty_cmd[4], "-c")
+        self.assertIn('fastfetch --config "/tmp/terminal_preview.jsonc"', kitty_cmd[5])
+
+        alac_cmd = runner.build_terminal_command("alacritty", cfg, platform="linux")
+        self.assertEqual(alac_cmd[:5], ["alacritty", "--title", "Fastfetch Studio Preview", "-e", "sh"])
+
+    def test_build_terminal_command_windows_quotes_spaces(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        cfg = Path(r"C:\Users\Danny Rudd\AppData\Local\fastfetch-studio\tmp\terminal_preview.jsonc")
+        wt_cmd = runner.build_terminal_command("wt", cfg, platform="win32")
+        self.assertEqual(wt_cmd[0], "wt")
+        self.assertIn(str(cfg), " ".join(wt_cmd))
+
+        pwsh_cmd = runner.build_terminal_command("pwsh", cfg, platform="win32")
+        self.assertEqual(pwsh_cmd[0], "pwsh")
+        self.assertIn(str(cfg), " ".join(pwsh_cmd))
+
+        cmd_cmd = runner.build_terminal_command("cmd", cfg, platform="win32")
+        self.assertEqual(cmd_cmd[0], "cmd")
+        self.assertIn(str(cfg), " ".join(cmd_cmd))
+
+    def test_prepare_config_windows_backslash_path_jsonc(self) -> None:
+        import backend.fastfetch_runner as runner
+        from backend.jsonc import parse_jsonc
+
+        with tempfile.TemporaryDirectory() as tmp:
+            img = Path(tmp) / "My Logo Folder" / "badge.png"
+            img.parent.mkdir(parents=True, exist_ok=True)
+            img.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 16)
+
+            prepared, info = runner.prepare_config(
+                raw_text='{"modules": ["os", "kernel"]}',
+                logo_override={"mode": "image", "path": str(img), "width": 28},
+                for_preview=False,
+                copy_assets_for_apply=False,
+            )
+
+        parsed = parse_jsonc(prepared)
+        self.assertEqual(parsed["logo"]["source"], str(img))
+        self.assertEqual(info["logoImagePath"], str(img))
+
+
 if __name__ == "__main__":
     unittest.main()

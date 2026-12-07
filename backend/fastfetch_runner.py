@@ -3,16 +3,13 @@
 from __future__ import annotations
 
 import copy
-import fcntl
 import json
 import os
-import pty
-import select
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
-import termios
 import time
 from datetime import datetime
 from pathlib import Path
@@ -23,14 +20,22 @@ from .collections import (
     BACKUPS_DIR,
     COLLECTIONS,
     DATA_DIR,
+    IS_WINDOWS,
     REPOS_DIR,
     STATE_FILE,
     UPLOADS_DIR,
     discover_presets,
     ensure_lfs_hydrated,
     get_collection_root,
+    subprocess_kwargs,
 )
 from .jsonc import IMAGE_EXTENSIONS, IMAGE_LOGO_TYPES, parse_jsonc
+
+if not IS_WINDOWS:
+    import fcntl
+    import pty
+    import select
+    import termios
 
 FASTFETCH_CONFIG_DIR = Path(
     os.environ.get("FASTFETCH_CONFIG_DIR") or Path.home() / ".config" / "fastfetch"
@@ -57,30 +62,95 @@ def save_state(state: dict[str, Any]) -> None:
     tmp.replace(STATE_FILE)
 
 
+def _detect_windows_nerd_font() -> bool:
+    """Check standard Windows Fonts folders and Registry for any installed Nerd Font."""
+    font_dirs: list[Path] = []
+    windir = os.environ.get("WINDIR")
+    if windir:
+        font_dirs.append(Path(windir) / "Fonts")
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        font_dirs.append(Path(local_app_data) / "Microsoft" / "Windows" / "Fonts")
+
+    for fdir in font_dirs:
+        if not fdir.is_dir():
+            continue
+        try:
+            for entry in fdir.iterdir():
+                low = entry.name.lower()
+                if "nerd" in low or "nf-" in low or "nf." in low or "nerdfont" in low:
+                    return True
+        except OSError:
+            continue
+
+    try:
+        import winreg
+
+        reg_path = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+        for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+            try:
+                with winreg.OpenKey(hive, reg_path) as key:
+                    idx = 0
+                    while True:
+                        name, val, _ = winreg.EnumValue(key, idx)
+                        low = f"{name} {val}".lower()
+                        if "nerd" in low or "nerdfont" in low:
+                            return True
+                        idx += 1
+            except OSError:
+                continue
+    except Exception:
+        pass
+    return False
+
+
 def get_system_info() -> dict[str, Any]:
     ff_bin = shutil.which("fastfetch")
     version = "Not installed"
     if ff_bin:
         try:
-            out = subprocess.run([ff_bin, "--version"], capture_output=True, text=True, timeout=3)
+            out = subprocess.run(
+                [ff_bin, "--version"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=3,
+                **subprocess_kwargs(),
+            )
             version = out.stdout.strip().splitlines()[0] if out.stdout.strip() else "Installed"
         except Exception:
             version = "Installed"
 
     terminals = []
-    for term in ("kitty", "alacritty", "wezterm", "ghostty", "konsole", "foot", "gnome-terminal"):
+    if IS_WINDOWS:
+        term_candidates = ("wt", "wezterm", "alacritty", "pwsh", "powershell", "cmd")
+    else:
+        term_candidates = ("kitty", "alacritty", "wezterm", "ghostty", "konsole", "foot", "gnome-terminal")
+    for term in term_candidates:
         if shutil.which(term):
             terminals.append(term)
 
     has_nerd_font = False
-    if shutil.which("fc-list"):
+    if IS_WINDOWS:
+        has_nerd_font = _detect_windows_nerd_font()
+    elif shutil.which("fc-list"):
         try:
-            out = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True, timeout=3)
+            out = subprocess.run(
+                ["fc-list", ":", "family"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=3,
+            )
             has_nerd_font = "nerd" in out.stdout.lower()
         except Exception:
             pass
 
     return {
+        "platform": sys.platform,
+        "isWindows": IS_WINDOWS,
         "fastfetchInstalled": bool(ff_bin),
         "fastfetchVersion": version,
         "configPath": str(FASTFETCH_CONFIG_FILE),
@@ -202,9 +272,43 @@ def _extract_shell_commands(cmd_text: str) -> list[str]:
     return commands
 
 
+WINDOWS_CMD_BUILTINS = {"echo", "ver", "set", "dir", "type", "for", "if", "cd", "cls", "title", "color"}
+POSIX_ONLY_TOKENS = {
+    "stat", "uname", "pacman", "dpkg", "rpm", "flatpak", "snap", "xbps-query",
+    "nix-store", "hyprctl", "swaymsg", "wmctrl", "xrandr", "lspci", "lsblk",
+    "lscpu", "uptime", "free", "df", "du", "cat", "date", "printf", "readlink",
+    "realpath", "systemctl", "loginctl", "xdg-open", "awk", "sed", "grep",
+    "cut", "tr", "wc", "head", "tail", "sort", "uniq", "bash", "zsh", "sh",
+}
+
+
 def _find_missing_command(cmd_text: str) -> str | None:
     """Return the first unavailable executable referenced by a command module, or None."""
     import re
+
+    if IS_WINDOWS:
+        # On Windows, Fastfetch executes command modules through cmd.exe by default,
+        # so POSIX bash one-liners (e.g. $(stat -c %W /), /etc/os-release, var=...) fail.
+        if re.search(r"\$\(|\[\[|\b(?:elif|fi|done|esac)\b", cmd_text):
+            return "posix-shell"
+        if re.search(r"(?:^|[\s\"'])/(?:etc|proc|sys|usr|var|bin|dev|home)/", cmd_text):
+            return "posix-path"
+        if re.match(r"^\s*[A-Za-z_][A-Za-z0-9_]*=", cmd_text):
+            return "posix-shell"
+        for cmd in _extract_shell_commands(cmd_text):
+            base = Path(cmd).name if ("/" in cmd or "\\" in cmd) else cmd
+            low = base.lower()
+            if low in WINDOWS_CMD_BUILTINS:
+                continue
+            if low in POSIX_ONLY_TOKENS or low in HYPRLAND_ONLY_CMDS:
+                return base
+            if not re.match(r"^[A-Za-z0-9_.:/\\+-]+$", cmd):
+                continue
+            if "/" in cmd and not re.match(r"^[A-Za-z]:", cmd):
+                return base
+            if not shutil.which(cmd):
+                return base
+        return None
 
     for cmd in _extract_shell_commands(cmd_text):
         base = Path(cmd).name if "/" in cmd else cmd
@@ -434,8 +538,52 @@ def _copy_asset_to_studio(src: Path) -> Path:
     return dest
 
 
+def _run_fastfetch_windows(
+    ff_bin: str,
+    tmp_path: str,
+    cols: int = 132,
+    rows: int = 50,
+    timeout: float = 8.0,
+) -> tuple[str, str, int]:
+    """Execute fastfetch on Windows with --pipe false to capture full UTF-8 ANSI output."""
+    env = os.environ.copy()
+    env["TERM"] = "xterm-256color"
+    env["COLORTERM"] = "truecolor"
+    env["COLUMNS"] = str(cols)
+    env["LINES"] = str(rows)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env.pop("KITTY_WINDOW_ID", None)
+    env.pop("WEZTERM_PANE", None)
+
+    try:
+        res = subprocess.run(
+            [ff_bin, "--config", tmp_path, "--pipe", "false"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            env=env,
+            **subprocess_kwargs("win32"),
+        )
+        raw_output = res.stdout or ""
+        err_output = (res.stderr or "").strip()
+        if not raw_output and err_output:
+            raw_output = err_output
+        return raw_output, err_output if res.returncode != 0 else "", res.returncode
+    except subprocess.TimeoutExpired:
+        return "", "fastfetch timed out while generating preview.", 124
+    except Exception as exc:
+        return "", str(exc), 1
+    finally:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+
+
 def run_fastfetch_pty(config_text: str, cols: int = 132, rows: int = 50, timeout: float = 8.0) -> tuple[str, str, int]:
-    """Execute fastfetch inside a PTY to capture authentic ANSI colored output."""
+    """Execute fastfetch inside a PTY (Unix) or UTF-8 pipe-false subprocess (Windows) for ANSI output."""
     ff_bin = shutil.which("fastfetch")
     if not ff_bin:
         return "", "fastfetch is not installed on this system.", 127
@@ -443,6 +591,9 @@ def run_fastfetch_pty(config_text: str, cols: int = 132, rows: int = 50, timeout
     with tempfile.NamedTemporaryFile(mode="w", suffix=".jsonc", delete=False, encoding="utf-8") as tmp:
         tmp.write(config_text)
         tmp_path = tmp.name
+
+    if IS_WINDOWS:
+        return _run_fastfetch_windows(ff_bin, tmp_path, cols=cols, rows=rows, timeout=timeout)
 
     master_fd, slave_fd = pty.openpty()
     try:
@@ -575,8 +726,29 @@ def preview_preset(
     }
 
 
+def _find_windows_chromium() -> str | None:
+    """Locate Edge or Chrome on Windows for headless SVG rasterization fallback."""
+    candidates = [
+        shutil.which("msedge"),
+        shutil.which("chrome"),
+        Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"))
+        / "Microsoft" / "Edge" / "Application" / "msedge.exe",
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+        / "Microsoft" / "Edge" / "Application" / "msedge.exe",
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+        / "Google" / "Chrome" / "Application" / "chrome.exe",
+        Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"))
+        / "Google" / "Chrome" / "Application" / "chrome.exe",
+    ]
+    for cand in candidates:
+        if cand and Path(cand).is_file():
+            return str(cand)
+    return None
+
+
 def _convert_svg_to_png(svg_path: Path, png_path: Path, size: int = 512) -> bool:
     """Rasterize an SVG to a crisp transparent PNG so Fastfetch renders it cleanly in all terminals."""
+    sub_kw = subprocess_kwargs()
     rsvg = shutil.which("rsvg-convert")
     if rsvg:
         try:
@@ -585,13 +757,15 @@ def _convert_svg_to_png(svg_path: Path, png_path: Path, size: int = 512) -> bool
                 check=True,
                 capture_output=True,
                 timeout=15,
+                **sub_kw,
             )
             if png_path.is_file() and png_path.stat().st_size > 0:
                 return True
         except Exception:
             pass
 
-    magick = shutil.which("magick") or shutil.which("convert")
+    # On Windows, never look up 'convert' because C:\Windows\System32\convert.exe is a disk utility.
+    magick = shutil.which("magick") or (None if IS_WINDOWS else shutil.which("convert"))
     if magick:
         try:
             subprocess.run(
@@ -599,11 +773,38 @@ def _convert_svg_to_png(svg_path: Path, png_path: Path, size: int = 512) -> bool
                 check=True,
                 capture_output=True,
                 timeout=15,
+                **sub_kw,
             )
             if png_path.is_file() and png_path.stat().st_size > 0:
                 return True
         except Exception:
             pass
+
+    if IS_WINDOWS:
+        browser = _find_windows_chromium()
+        if browser:
+            try:
+                subprocess.run(
+                    [
+                        browser,
+                        "--headless=new",
+                        "--disable-gpu",
+                        "--hide-scrollbars",
+                        "--default-background-color=00000000",
+                        f"--window-size={size},{size}",
+                        f"--screenshot={png_path.resolve()}",
+                        svg_path.resolve().as_uri(),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    timeout=15,
+                    **sub_kw,
+                )
+                if png_path.is_file() and png_path.stat().st_size > 0:
+                    return True
+            except Exception:
+                pass
+        return False
 
     try:
         import gi
@@ -805,13 +1006,47 @@ def restore_backup(filename: str) -> dict[str, Any]:
     return {"ok": True, "restored": safe_name, "configPath": str(FASTFETCH_CONFIG_FILE)}
 
 
+def build_terminal_command(chosen: str, tmp_cfg: Path, platform: str | None = None) -> list[str]:
+    """Build the command list to open a native terminal preview on Linux or Windows."""
+    plat = sys.platform if platform is None else platform
+    if plat == "win32":
+        cfg_str = str(tmp_cfg)
+        ps_cfg = cfg_str.replace("'", "''")
+        ps_script = f"fastfetch --config '{ps_cfg}'; Write-Host ''; Read-Host 'Press Enter to close'"
+        ps_exe = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
+        if chosen == "wt":
+            return ["wt", "--title", "Fastfetch Studio Preview", ps_exe, "-NoLogo", "-Command", ps_script]
+        if chosen == "wezterm":
+            return ["wezterm", "start", "--", ps_exe, "-NoLogo", "-Command", ps_script]
+        if chosen == "alacritty":
+            return ["alacritty", "--title", "Fastfetch Studio Preview", "-e", ps_exe, "-NoLogo", "-Command", ps_script]
+        if chosen in ("pwsh", "powershell"):
+            return [chosen, "-NoLogo", "-Command", ps_script]
+        return ["cmd", "/c", f'fastfetch --config "{cfg_str}" & echo. & echo Press any key to close... & pause >nul']
+
+    shell_cmd = f'fastfetch --config "{tmp_cfg}"; echo ""; echo "Press Enter to close..."; read -r _'
+    if chosen == "kitty":
+        return ["kitty", "--title", "Fastfetch Studio Preview", "sh", "-c", shell_cmd]
+    if chosen == "alacritty":
+        return ["alacritty", "--title", "Fastfetch Studio Preview", "-e", "sh", "-c", shell_cmd]
+    if chosen == "konsole":
+        return ["konsole", "-e", "sh", "-c", shell_cmd]
+    if chosen == "wezterm":
+        return ["wezterm", "start", "--", "sh", "-c", shell_cmd]
+    if chosen == "ghostty":
+        return ["ghostty", "-e", "sh", "-c", shell_cmd]
+    if chosen == "foot":
+        return ["foot", "sh", "-c", shell_cmd]
+    return [chosen, "--", "sh", "-c", shell_cmd]
+
+
 def open_in_terminal(
     preset_id: str | None = None,
     custom_jsonc: str | None = None,
     logo_override: dict[str, Any] | None = None,
     preferred_terminal: str | None = None,
 ) -> dict[str, Any]:
-    """Launch a real terminal emulator (Kitty/Alacritty/Konsole) to preview the preset natively."""
+    """Launch a real terminal emulator (Kitty/Alacritty/Konsole on Linux; Windows Terminal/PowerShell/Alacritty on Windows)."""
     preset_file: Path | None = None
     repo_root: Path | None = None
     raw_text = custom_jsonc
@@ -845,32 +1080,26 @@ def open_in_terminal(
     tmp_cfg = tmp_dir / "terminal_preview.jsonc"
     tmp_cfg.write_text(prepared, encoding="utf-8")
 
-    # Prefer Kitty when available because it natively supports image protocols
     candidates = [preferred_terminal] if preferred_terminal else []
-    candidates.extend(["kitty", "ghostty", "wezterm", "alacritty", "konsole", "foot", "gnome-terminal"])
+    if IS_WINDOWS:
+        candidates.extend(["wt", "wezterm", "alacritty", "pwsh", "powershell", "cmd"])
+    else:
+        # Prefer Kitty when available because it natively supports image protocols
+        candidates.extend(["kitty", "ghostty", "wezterm", "alacritty", "konsole", "foot", "gnome-terminal"])
 
     chosen = next((t for t in candidates if t and shutil.which(t)), None)
     if not chosen:
-        return {"ok": False, "error": "No supported terminal emulator found (kitty, alacritty, konsole, etc.)."}
+        hint = "Windows Terminal, PowerShell, Alacritty, or cmd" if IS_WINDOWS else "kitty, alacritty, konsole, etc."
+        return {"ok": False, "error": f"No supported terminal emulator found ({hint})."}
 
-    shell_cmd = f'fastfetch --config "{tmp_cfg}"; echo ""; echo "Press Enter to close..."; read -r _'
-    if chosen == "kitty":
-        cmd = ["kitty", "--title", "Fastfetch Studio Preview", "sh", "-c", shell_cmd]
-    elif chosen == "alacritty":
-        cmd = ["alacritty", "--title", "Fastfetch Studio Preview", "-e", "sh", "-c", shell_cmd]
-    elif chosen == "konsole":
-        cmd = ["konsole", "-e", "sh", "-c", shell_cmd]
-    elif chosen == "wezterm":
-        cmd = ["wezterm", "start", "--", "sh", "-c", shell_cmd]
-    elif chosen == "ghostty":
-        cmd = ["ghostty", "-e", "sh", "-c", shell_cmd]
-    elif chosen == "foot":
-        cmd = ["foot", "sh", "-c", shell_cmd]
-    else:
-        cmd = [chosen, "--", "sh", "-c", shell_cmd]
+    cmd = build_terminal_command(chosen, tmp_cfg)
 
     try:
-        subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if IS_WINDOWS:
+            flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
+            subprocess.Popen(cmd, creationflags=flags)
+        else:
+            subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return {"ok": True, "terminal": chosen}
     except Exception as exc:
         return {"ok": False, "error": str(exc)}
