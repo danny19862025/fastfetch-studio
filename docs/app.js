@@ -108,8 +108,8 @@
       hint: "Ubuntu 24.04+ / Debian 13+ native desktop window install.",
     },
     windows: {
-      cmd: 'winget install Fastfetch-cli.Fastfetch Git.Git Python.Python.3.12; git clone https://github.com/danny19862025/fastfetch-studio.git; cd fastfetch-studio; .\\launch.ps1',
-      hint: "Windows 10/11 PowerShell install — opens in a native Edge/Chrome app window with zero pip packages.",
+      cmd: 'winget install Fastfetch-cli.Fastfetch Git.Git Python.Python.3.12; git clone https://github.com/danny19862025/fastfetch-studio.git; cd fastfetch-studio; .\\launch.bat',
+      hint: "Windows 10/11 install — works in PowerShell or Command Prompt and opens in a native Edge/Chrome app window.",
     },
     browser: {
       cmd: 'git clone https://github.com/danny19862025/fastfetch-studio.git && cd fastfetch-studio && ./launch.sh --browser',
@@ -350,9 +350,9 @@ nix-shell -p fastfetch git python3 python3Packages.pygobject3 gtk4 libadwaita we
       code: `winget install Fastfetch-cli.Fastfetch Git.Git Python.Python.3.12
 git clone https://github.com/danny19862025/fastfetch-studio.git
 cd fastfetch-studio
-.\\launch.ps1
-.\\install-windows.ps1  # optional: add Start Menu shortcut`,
-      note: "Works on Windows 10 & 11 with PowerShell or double-clicking launch.bat. Opens in a native Edge/Chrome app window and writes %USERPROFILE%\\.config\\fastfetch\\config.jsonc.",
+.\\launch.bat
+.\\install-windows.bat  # optional: add Start Menu shortcut`,
+      note: "Works on Windows 10 & 11 in PowerShell, Command Prompt, or by double-clicking launch.bat (no ExecutionPolicy changes needed). Opens in a native Edge/Chrome app window and writes %USERPROFILE%\\.config\\fastfetch\\config.jsonc.",
     },
     browser: {
       code: `git clone https://github.com/danny19862025/fastfetch-studio.git

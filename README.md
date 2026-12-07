@@ -202,17 +202,17 @@ winget install Fastfetch-cli.Fastfetch Git.Git Python.Python.3.12
 # 2. Clone and run
 git clone https://github.com/danny19862025/fastfetch-studio.git
 cd fastfetch-studio
-.\launch.ps1
+.\launch.bat
 # (Or double-click launch.bat from File Explorer)
 
 # 3. (Optional) Add "Fastfetch Studio" to the Windows Start Menu (add -DesktopShortcut for a Desktop icon too)
-.\install-windows.ps1
+.\install-windows.bat
 ```
 
 > **Windows Tips:**
-> - **Automatic prerequisite install:** Run `.\install-windows.ps1 -InstallDeps` to let the installer install missing `fastfetch`, `git`, or `Python 3.12` via Winget and create your Start Menu shortcut in one step.
-> - **Browser / Server modes:** Use `.\launch.ps1 --browser` or `.\launch.ps1 --server --port 8765`.
-> - **Remove shortcuts:** Run `.\install-windows.ps1 -Uninstall`.
+> - **Automatic prerequisite install:** Run `.\install-windows.bat -InstallDeps` to let the installer install missing `fastfetch`, `git`, or `Python 3.12` via Winget and create your Start Menu shortcut in one step.
+> - **Browser / Server modes:** Use `.\launch.bat --browser` or `.\launch.bat --server --port 8765`.
+> - **Remove shortcuts:** Run `.\install-windows.bat -Uninstall`.
 > - **Nerd Fonts on Windows:** Install a Nerd Font such as `JetBrainsMono Nerd Font` (e.g. `winget install DEVCOM.JetBrainsMonoNerdFont`) and select it in Windows Terminal → Settings → Defaults → Appearance → Font face.
 
 ---
@@ -256,8 +256,8 @@ cd fastfetch-studio
 
 - **Icons look like missing squares (`□`):** Install a Nerd Font (such as `JetBrainsMono Nerd Font`) and set it as your terminal's font (in Windows Terminal: *Settings → Profiles → Defaults → Appearance → Font face*).
 - **Custom photo/PNG logo doesn't render in Alacritty, Konsole, or Windows Terminal:** Alacritty doesn't support the Kitty graphics protocol natively. Open the **Logo** drawer and change **Renderer** to **`Chafa (Any Term)`** (or **`Sixel`** for Windows Terminal 1.22+ / WezTerm), or use **Kitty**, **Ghostty**, or **WezTerm**.
-- **Native window fails to open on a headless/minimal setup:** Run `./launch.sh --browser` (Linux) or `.\launch.ps1 --browser` (Windows) to use your web browser directly.
-- **PowerShell script execution policy blocks `.\launch.ps1`:** Double-click `launch.bat`, or run `powershell -ExecutionPolicy Bypass -File .\launch.ps1`.
+- **Native window fails to open on a headless/minimal setup:** Run `./launch.sh --browser` (Linux) or `.\launch.bat --browser` (Windows) to use your web browser directly.
+- **PowerShell script execution policy blocks `.ps1` scripts:** Use `.\launch.bat` and `.\install-windows.bat` (they work out of the box on default Windows PowerShell without changing ExecutionPolicy).
 
 ---
 
