@@ -5,10 +5,12 @@
   &nbsp;&middot;&nbsp;
   <a href="https://github.com/danny19862025/fastfetch-studio/archive/refs/heads/main.tar.gz">Download Source (.tar.gz)</a>
   &nbsp;&middot;&nbsp;
-  <a href="#installation-by-linux-distro">Installation Instructions</a>
+  <a href="#installation-by-linux-distro">Linux Install</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#windows-10--11">Windows Install</a>
 </p>
 
-A sleek, zero-dependency Linux desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for **14 curated Fastfetch collections** (158+ presets, 790+ custom logos/stickers & ASCII art, plus 544 built-in distro logos), an offline **Studio Built-in Logo Pack** (16 PNG badges + 12 custom ASCII art files), custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
+A sleek, zero-dependency Linux & Windows desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for **14 curated Fastfetch collections** (158+ presets, 790+ custom logos/stickers & ASCII art, plus 544 built-in distro logos), an offline **Studio Built-in Logo Pack** (16 PNG badges + 12 custom ASCII art files), custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
 
 ---
 
@@ -34,8 +36,8 @@ A sleek, zero-dependency Linux desktop app for **live-previewing, customizing, a
 - **Real Live PTY Preview** — Executes your system's actual `fastfetch` binary inside a PTY with full 16 / 256 / TrueColor ANSI rendering, cursor alignment, Nerd Font icons, and 5 switchable terminal palettes (*Carbon*, *Catppuccin Mocha*, *Tokyo Night*, *Nord*, *Gruvbox*).
 - **Custom Photo / PNG / SVG Logo Upload & Live Resize** — Drag-and-drop or upload any PNG, SVG, JPG, WEBP, or GIF to replace your distro logo. Uploaded `.svg` files are automatically rasterized to crisp 512px transparent PNGs for full terminal compatibility. Resize width, height, aspect ratio lock, top padding, and image protocol (`auto`, `kitty`, `kitty-direct`, `chafa`, `sixel`) live before applying.
 - **One-Click Apply & Automatic Snapshots** — Writes `~/.config/fastfetch/config.jsonc`, copies any referenced repo/uploaded artwork to `~/.config/fastfetch/studio-assets/` so paths never break, and saves timestamped backups with one-click restore.
-- **Live JSONC Editor & Native Terminal Tester** — Inspect or tweak raw `.jsonc` live, or test any preset natively inside **Kitty**, **Alacritty**, **Konsole**, **WezTerm**, **Ghostty**, or **Foot**.
-- **Zero pip / npm Build Dependencies** — Pure Python 3 standard library backend + vanilla HTML/CSS/JS frontend + optional native GTK4 / WebKit6 Wayland window with frameless startup animation and tactile Web Audio SFX.
+- **Live JSONC Editor & Native Terminal Tester** — Inspect or tweak raw `.jsonc` live, or test any preset natively inside **Kitty**, **Alacritty**, **Konsole**, **WezTerm**, **Ghostty**, **Foot** (Linux), or **Windows Terminal**, **PowerShell**, **WezTerm**, and **Alacritty** (Windows).
+- **Zero pip / npm Build Dependencies** — Pure Python 3 standard library backend + vanilla HTML/CSS/JS frontend + native GTK4 / WebKit6 window on Linux (with frameless startup animation) or native Edge / Chrome app window on Windows, plus tactile Web Audio SFX.
 
 ---
 
@@ -46,10 +48,11 @@ A sleek, zero-dependency Linux desktop app for **live-previewing, customizing, a
 | `python3` (3.10+) | Runs the local backend & desktop launcher | **Required** |
 | `fastfetch` | Generates live previews and runs your applied config | **Required** |
 | `git` | Clones/updates the 13 GitHub preset & logo collections | **Required** |
-| `gtk4`, `webkitgtk-6.0`, `python-gobject` (`PyGObject`), `libadwaita` | Native desktop window + frameless startup splash | Optional *(falls back to `--browser` mode if omitted)* |
-| `librsvg` (`rsvg-convert`) or `imagemagick` | Rasterizes uploaded `.svg` logos to crisp PNGs for Fastfetch | Recommended *(falls back to GdkPixbuf)* |
+| `gtk4`, `webkitgtk-6.0`, `python-gobject` (`PyGObject`), `libadwaita` | Native desktop window + frameless startup splash *(Linux)* | Optional *(falls back to `--browser` mode if omitted)* |
+| **Microsoft Edge** or **Google Chrome** | Native chromeless desktop app window + SVG rasterization *(Windows — preinstalled on Win 10/11)* | Optional *(falls back to default browser)* |
+| `librsvg` (`rsvg-convert`) or `imagemagick` | Rasterizes uploaded `.svg` logos to crisp PNGs for Fastfetch | Recommended *(falls back to GdkPixbuf on Linux / Edge on Windows)* |
 | **Nerd Font** (e.g. `JetBrainsMono Nerd Font`) | Renders icons & glyphs inside presets cleanly | Recommended |
-| `kitty` / `wezterm` / `ghostty` / `chafa` | Displays PNG/photo logos directly in your terminal | Optional *(for image logos)* |
+| `kitty` / `wezterm` / `ghostty` / `chafa` / **Windows Terminal** | Displays PNG/photo logos directly in your terminal | Optional *(for image logos)* |
 
 ---
 
@@ -188,6 +191,32 @@ Or run as a headless local server on a fixed port:
 
 ---
 
+## Windows 10 / 11
+
+Fastfetch Studio runs natively on Windows with **zero `pip` or `npm` packages** — opening in a clean chromeless Edge/Chrome desktop window (or your default browser with `--browser`).
+
+```powershell
+# 1. Install dependencies via Winget (restart your terminal afterward if newly installed)
+winget install Fastfetch-cli.Fastfetch Git.Git Python.Python.3.12
+
+# 2. Clone and run
+git clone https://github.com/danny19862025/fastfetch-studio.git
+cd fastfetch-studio
+.\launch.ps1
+# (Or double-click launch.bat from File Explorer)
+
+# 3. (Optional) Add "Fastfetch Studio" to the Windows Start Menu (add -DesktopShortcut for a Desktop icon too)
+.\install-windows.ps1
+```
+
+> **Windows Tips:**
+> - **Automatic prerequisite install:** Run `.\install-windows.ps1 -InstallDeps` to let the installer install missing `fastfetch`, `git`, or `Python 3.12` via Winget and create your Start Menu shortcut in one step.
+> - **Browser / Server modes:** Use `.\launch.ps1 --browser` or `.\launch.ps1 --server --port 8765`.
+> - **Remove shortcuts:** Run `.\install-windows.ps1 -Uninstall`.
+> - **Nerd Fonts on Windows:** Install a Nerd Font such as `JetBrainsMono Nerd Font` (e.g. `winget install DEVCOM.JetBrainsMonoNerdFont`) and select it in Windows Terminal → Settings → Defaults → Appearance → Font face.
+
+---
+
 ## Usage & Shortcuts
 
 | Action | How |
@@ -205,6 +234,7 @@ Or run as a headless local server on a fixed port:
 
 ## File Locations
 
+**Linux:**
 - **Applied Fastfetch Config:** `~/.config/fastfetch/config.jsonc`
 - **Copied Active Logo Assets:** `~/.config/fastfetch/studio-assets/`
 - **Synced GitHub Collections:** `~/.local/share/fastfetch-studio/repos/`
@@ -212,13 +242,22 @@ Or run as a headless local server on a fixed port:
 - **Automatic Config Backups:** `~/.local/share/fastfetch-studio/backups/`
 - **App State & Favorites:** `~/.local/share/fastfetch-studio/state.json`
 
+**Windows:**
+- **Applied Fastfetch Config:** `%USERPROFILE%\.config\fastfetch\config.jsonc`
+- **Copied Active Logo Assets:** `%USERPROFILE%\.config\fastfetch\studio-assets\`
+- **Synced GitHub Collections:** `%LOCALAPPDATA%\fastfetch-studio\repos\`
+- **User Uploaded Logos:** `%LOCALAPPDATA%\fastfetch-studio\uploads\`
+- **Automatic Config Backups:** `%LOCALAPPDATA%\fastfetch-studio\backups\`
+- **App State & Favorites:** `%LOCALAPPDATA%\fastfetch-studio\state.json`
+
 ---
 
 ## Troubleshooting
 
-- **Icons look like missing squares (`□`):** Install a Nerd Font (such as `JetBrainsMono Nerd Font`) and set it as your terminal's font.
-- **Custom photo/PNG logo doesn't render in Alacritty or Konsole:** Alacritty doesn't support the Kitty graphics protocol natively. Open the **Logo** drawer and change **Renderer** to **`Chafa (Any Term)`** (install `chafa` if needed), or use **Kitty**, **Ghostty**, or **WezTerm**.
-- **Native window fails to open on a headless/minimal setup:** Run `./launch.sh --browser` to use your web browser instead of GTK4/WebKit6.
+- **Icons look like missing squares (`□`):** Install a Nerd Font (such as `JetBrainsMono Nerd Font`) and set it as your terminal's font (in Windows Terminal: *Settings → Profiles → Defaults → Appearance → Font face*).
+- **Custom photo/PNG logo doesn't render in Alacritty, Konsole, or Windows Terminal:** Alacritty doesn't support the Kitty graphics protocol natively. Open the **Logo** drawer and change **Renderer** to **`Chafa (Any Term)`** (or **`Sixel`** for Windows Terminal 1.22+ / WezTerm), or use **Kitty**, **Ghostty**, or **WezTerm**.
+- **Native window fails to open on a headless/minimal setup:** Run `./launch.sh --browser` (Linux) or `.\launch.ps1 --browser` (Windows) to use your web browser directly.
+- **PowerShell script execution policy blocks `.\launch.ps1`:** Double-click `launch.bat`, or run `powershell -ExecutionPolicy Bypass -File .\launch.ps1`.
 
 ---
 

@@ -80,6 +80,14 @@ function getCollection(colId) {
   return state.appState?.collections?.find((c) => c.id === colId) || null;
 }
 
+function displayConfigPath() {
+  const sys = state.appState?.system;
+  if (sys?.isWindows) {
+    return "%USERPROFILE%\\.config\\fastfetch\\config.jsonc";
+  }
+  return "~/.config/fastfetch/config.jsonc";
+}
+
 /* ================= INTRO LOGO ANIMATION ================= */
 
 function playIntroSequence(durationMs = 1650) {
@@ -186,7 +194,12 @@ function renderSidebar() {
   if (s.activePresetName) {
     activeBox.innerHTML = `<span class="muted">APPLIED</span> <code>${escapeHtml(s.activePresetName)}</code>`;
   } else {
-    activeBox.innerHTML = `<span class="muted">TARGET</span> <code>~/.config/fastfetch/config.jsonc</code>`;
+    activeBox.innerHTML = `<span class="muted">TARGET</span> <code>${escapeHtml(displayConfigPath())}</code>`;
+  }
+
+  const openTermBtn = $("btn-open-terminal");
+  if (openTermBtn && s.system?.isWindows) {
+    openTermBtn.title = "Preview natively in Windows Terminal / PowerShell / Alacritty";
   }
 
   document.querySelectorAll(".nav-item").forEach((btn) => {
@@ -296,7 +309,7 @@ function renderPresetList() {
     items = items.filter((p) => favSet.has(p.id));
   } else if (state.view === "current") {
     titleEl.textContent = "Active Config";
-    descEl.textContent = "Currently active configuration at ~/.config/fastfetch/config.jsonc";
+    descEl.textContent = `Currently active configuration at ${displayConfigPath()}`;
     linkEl.classList.add("hidden");
     items = [];
   } else {
@@ -334,7 +347,7 @@ function renderPresetList() {
         <span class="preset-name">config.jsonc</span>
       </div>
       <div class="preset-meta-row">
-        <span>~/.config/fastfetch/config.jsonc</span>
+        <span>${escapeHtml(displayConfigPath())}</span>
       </div>
     `;
     card.addEventListener("click", () => {
@@ -506,7 +519,7 @@ async function selectCurrentConfig() {
   state.selectedPresetId = "__current__";
   state.customJsonc = null;
   $("preview-title").textContent = "Active Fastfetch Config";
-  $("preview-subtitle").textContent = "~/.config/fastfetch/config.jsonc";
+  $("preview-subtitle").textContent = displayConfigPath();
   $("preview-collection-badge").classList.add("hidden");
   $("terminal-cmd").textContent = "fastfetch";
   $("btn-apply").disabled = false;
