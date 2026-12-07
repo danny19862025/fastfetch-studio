@@ -26,6 +26,7 @@ from .collections import (
     UPLOADS_DIR,
     discover_presets,
     ensure_lfs_hydrated,
+    find_fastfetch_bin,
     get_collection_root,
     subprocess_kwargs,
 )
@@ -105,7 +106,7 @@ def _detect_windows_nerd_font() -> bool:
 
 
 def get_system_info() -> dict[str, Any]:
-    ff_bin = shutil.which("fastfetch")
+    ff_bin = shutil.which("fastfetch") or find_fastfetch_bin()
     version = "Not installed"
     if ff_bin:
         try:
@@ -584,7 +585,7 @@ def _run_fastfetch_windows(
 
 def run_fastfetch_pty(config_text: str, cols: int = 132, rows: int = 50, timeout: float = 8.0) -> tuple[str, str, int]:
     """Execute fastfetch inside a PTY (Unix) or UTF-8 pipe-false subprocess (Windows) for ANSI output."""
-    ff_bin = shutil.which("fastfetch")
+    ff_bin = shutil.which("fastfetch") or find_fastfetch_bin()
     if not ff_bin:
         return "", "fastfetch is not installed on this system.", 127
 
@@ -1011,8 +1012,10 @@ def build_terminal_command(chosen: str, tmp_cfg: Path, platform: str | None = No
     plat = sys.platform if platform is None else platform
     if plat == "win32":
         cfg_str = str(tmp_cfg)
+        ff_exe = shutil.which("fastfetch") or find_fastfetch_bin("win32") or "fastfetch"
+        ps_ff = ff_exe.replace("'", "''")
         ps_cfg = cfg_str.replace("'", "''")
-        ps_script = f"fastfetch --config '{ps_cfg}'; Write-Host ''; Read-Host 'Press Enter to close'"
+        ps_script = f"& '{ps_ff}' --config '{ps_cfg}'; Write-Host ''; Read-Host 'Press Enter to close'"
         ps_exe = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
         if chosen == "wt":
             return ["wt", "--title", "Fastfetch Studio Preview", ps_exe, "-NoLogo", "-Command", ps_script]
@@ -1022,7 +1025,7 @@ def build_terminal_command(chosen: str, tmp_cfg: Path, platform: str | None = No
             return ["alacritty", "--title", "Fastfetch Studio Preview", "-e", ps_exe, "-NoLogo", "-Command", ps_script]
         if chosen in ("pwsh", "powershell"):
             return [chosen, "-NoLogo", "-Command", ps_script]
-        return ["cmd", "/c", f'fastfetch --config "{cfg_str}" & echo. & echo Press any key to close... & pause >nul']
+        return ["cmd", "/c", f'"{ff_exe}" --config "{cfg_str}" & echo. & echo Press any key to close... & pause >nul']
 
     shell_cmd = f'fastfetch --config "{tmp_cfg}"; echo ""; echo "Press Enter to close..."; read -r _'
     if chosen == "kitty":

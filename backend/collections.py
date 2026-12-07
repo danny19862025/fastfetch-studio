@@ -55,6 +55,46 @@ SYSTEM_PRESET_CANDIDATES = [
 ]
 
 
+def find_fastfetch_bin(platform: str | None = None) -> str | None:
+    """Locate the fastfetch executable (also checking Winget/Scoop/Choco install dirs on Windows)."""
+    found = shutil.which("fastfetch")
+    if found:
+        return found
+
+    plat = sys.platform if platform is None else platform
+    if plat != "win32":
+        return None
+
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    candidates: list[Path] = []
+    if local_app_data:
+        winget_root = Path(local_app_data) / "Microsoft" / "WinGet"
+        candidates.append(winget_root / "Links" / "fastfetch.exe")
+        pkgs_dir = winget_root / "Packages"
+        if pkgs_dir.is_dir():
+            for pkg in sorted(pkgs_dir.glob("Fastfetch-cli.Fastfetch*"), reverse=True):
+                candidates.append(pkg / "fastfetch.exe")
+
+    candidates.append(Path.home() / "scoop" / "shims" / "fastfetch.exe")
+    candidates.append(Path.home() / "scoop" / "apps" / "fastfetch" / "current" / "fastfetch.exe")
+
+    prog_files = os.environ.get("ProgramFiles")
+    if prog_files:
+        candidates.append(Path(prog_files) / "fastfetch" / "fastfetch.exe")
+
+    prog_data = os.environ.get("ProgramData")
+    if prog_data:
+        candidates.append(Path(prog_data) / "chocolatey" / "bin" / "fastfetch.exe")
+
+    for cand in candidates:
+        try:
+            if cand.is_file():
+                return str(cand)
+        except OSError:
+            continue
+    return None
+
+
 def get_system_preset_candidates(platform: str | None = None) -> list[Path]:
     """Return candidate directories for Fastfetch's built-in official presets."""
     plat = sys.platform if platform is None else platform
@@ -70,7 +110,7 @@ def get_system_preset_candidates(platform: str | None = None) -> list[Path]:
             seen.add(key)
             candidates.append(p)
 
-    ff_bin = shutil.which("fastfetch")
+    ff_bin = find_fastfetch_bin(plat)
     if ff_bin:
         try:
             res = subprocess.run(
@@ -756,7 +796,7 @@ def discover_distro_logos() -> list[dict[str, Any]]:
     if _DISTRO_CACHE is not None:
         return _DISTRO_CACHE
 
-    ff_bin = shutil.which("fastfetch")
+    ff_bin = find_fastfetch_bin()
     if not ff_bin:
         return []
 

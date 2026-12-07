@@ -85,6 +85,23 @@ class TestCollectionsCrossPlatform(unittest.TestCase):
             self.assertIn(data_presets, cands)
             self.assertIn(sibling_presets, cands)
 
+    def test_find_fastfetch_bin_falls_back_to_winget_packages_on_windows(self) -> None:
+        from backend.collections import find_fastfetch_bin
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pkg_exe = Path(tmp) / "Microsoft" / "WinGet" / "Packages" / "Fastfetch-cli.Fastfetch_abc" / "fastfetch.exe"
+            pkg_exe.parent.mkdir(parents=True, exist_ok=True)
+            pkg_exe.write_bytes(b"")
+
+            with mock.patch("backend.collections.shutil.which", return_value=None), \
+                 mock.patch.dict(os.environ, {"LOCALAPPDATA": tmp}, clear=False):
+                found = find_fastfetch_bin(platform="win32")
+
+            self.assertEqual(found, str(pkg_exe))
+
+        with mock.patch("backend.collections.shutil.which", return_value="/usr/bin/fastfetch"):
+            self.assertEqual(find_fastfetch_bin(platform="linux"), "/usr/bin/fastfetch")
+
 
 class TestFastfetchRunnerCrossPlatform(unittest.TestCase):
     def test_fastfetch_runner_imports_on_windows(self) -> None:
