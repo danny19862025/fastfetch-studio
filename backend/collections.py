@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -14,13 +15,35 @@ from typing import Any
 
 from .jsonc import IMAGE_EXTENSIONS, analyze_preset, is_fastfetch_config, parse_jsonc
 
+IS_WINDOWS = sys.platform == "win32"
+
 APP_ROOT = Path(__file__).resolve().parent.parent
 BUILTIN_LOGOS_DIR = APP_ROOT / "assets" / "builtin-logos"
 
-DATA_DIR = Path(
-    os.environ.get("FASTFETCH_STUDIO_DATA_DIR")
-    or Path.home() / ".local" / "share" / "fastfetch-studio"
-)
+
+def subprocess_kwargs(platform: str | None = None) -> dict[str, Any]:
+    """Return platform-specific subprocess kwargs (hides console flash on Windows)."""
+    plat = sys.platform if platform is None else platform
+    if plat == "win32":
+        return {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
+    return {}
+
+
+def default_data_dir(platform: str | None = None, env: dict[str, str] | None = None) -> Path:
+    """Return the platform-appropriate data directory for Fastfetch Studio."""
+    plat = sys.platform if platform is None else platform
+    environ = os.environ if env is None else env
+    override = environ.get("FASTFETCH_STUDIO_DATA_DIR")
+    if override:
+        return Path(override)
+    if plat == "win32":
+        local_app_data = environ.get("LOCALAPPDATA")
+        base = Path(local_app_data) if local_app_data else (Path.home() / "AppData" / "Local")
+        return base / "fastfetch-studio"
+    return Path.home() / ".local" / "share" / "fastfetch-studio"
+
+
+DATA_DIR = default_data_dir()
 REPOS_DIR = DATA_DIR / "repos"
 BACKUPS_DIR = DATA_DIR / "backups"
 UPLOADS_DIR = DATA_DIR / "uploads"
@@ -30,6 +53,67 @@ SYSTEM_PRESET_CANDIDATES = [
     Path("/usr/share/fastfetch/presets"),
     Path("/usr/local/share/fastfetch/presets"),
 ]
+
+
+def get_system_preset_candidates(platform: str | None = None) -> list[Path]:
+    """Return candidate directories for Fastfetch's built-in official presets."""
+    plat = sys.platform if platform is None else platform
+    if plat != "win32":
+        return list(SYSTEM_PRESET_CANDIDATES)
+
+    candidates: list[Path] = []
+    seen: set[str] = set()
+
+    def add(p: Path) -> None:
+        key = str(p).lower()
+        if key not in seen:
+            seen.add(key)
+            candidates.append(p)
+
+    ff_bin = shutil.which("fastfetch")
+    if ff_bin:
+        try:
+            res = subprocess.run(
+                [ff_bin, "--list-data-paths"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=3,
+                **subprocess_kwargs(plat),
+            )
+            if res.returncode == 0:
+                for line in res.stdout.splitlines():
+                    cleaned = line.strip().rstrip("/\\")
+                    if cleaned:
+                        add(Path(cleaned) / "presets")
+        except Exception:
+            pass
+
+        for ff_path in (Path(ff_bin), Path(ff_bin).resolve()):
+            ff_dir = ff_path.parent
+            add(ff_dir / "presets")
+            add(ff_dir.parent / "presets")
+            add(ff_dir.parent / "share" / "fastfetch" / "presets")
+
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        winget_pkgs = Path(local_app_data) / "Microsoft" / "WinGet" / "Packages"
+        if winget_pkgs.is_dir():
+            for pkg in winget_pkgs.glob("Fastfetch-cli.Fastfetch*"):
+                add(pkg / "presets")
+
+    for env_key, rel_parts in (
+        ("ProgramFiles", ("fastfetch", "presets")),
+        ("ProgramFiles", ("fastfetch", "share", "fastfetch", "presets")),
+        ("ProgramData", ("chocolatey", "lib", "fastfetch", "tools", "presets")),
+    ):
+        base = os.environ.get(env_key)
+        if base:
+            add(Path(base).joinpath(*rel_parts))
+
+    add(Path.home() / "scoop" / "apps" / "fastfetch" / "current" / "presets")
+    return candidates
 
 
 @dataclass(frozen=True)
@@ -196,7 +280,7 @@ def get_collection_root(col_id: str) -> Path | None:
     if not spec:
         return None
     if spec.builtin:
-        for candidate in SYSTEM_PRESET_CANDIDATES:
+        for candidate in get_system_preset_candidates():
             if candidate.is_dir():
                 return candidate
         return None
@@ -677,7 +761,15 @@ def discover_distro_logos() -> list[dict[str, Any]]:
         return []
 
     try:
-        res = subprocess.run([ff_bin, "--list-logos"], capture_output=True, text=True, timeout=6)
+        res = subprocess.run(
+            [ff_bin, "--list-logos"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=6,
+            **subprocess_kwargs(),
+        )
         lines = res.stdout.splitlines()
     except Exception:
         return []
@@ -788,14 +880,18 @@ class SyncManager:
         env["GIT_TERMINAL_PROMPT"] = "0"
 
         try:
+            sub_kw = subprocess_kwargs()
             if (dest / ".git").is_dir():
                 self._set(spec.id, "running", f"Updating {spec.repo}...")
                 res = subprocess.run(
                     [git_bin, "-C", str(dest), "pull", "--ff-only"],
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
+                    errors="replace",
                     timeout=120,
                     env=env,
+                    **sub_kw,
                 )
                 if res.returncode != 0:
                     # Fallback: fetch + reset --hard FETCH_HEAD
@@ -803,17 +899,23 @@ class SyncManager:
                         [git_bin, "-C", str(dest), "fetch", "--depth", "1", "origin"],
                         capture_output=True,
                         text=True,
+                        encoding="utf-8",
+                        errors="replace",
                         timeout=120,
                         env=env,
                         check=True,
+                        **sub_kw,
                     )
                     subprocess.run(
                         [git_bin, "-C", str(dest), "reset", "--hard", "FETCH_HEAD"],
                         capture_output=True,
                         text=True,
+                        encoding="utf-8",
+                        errors="replace",
                         timeout=60,
                         env=env,
                         check=True,
+                        **sub_kw,
                     )
             else:
                 if dest.exists():
@@ -834,17 +936,23 @@ class SyncManager:
                         ],
                         capture_output=True,
                         text=True,
+                        encoding="utf-8",
+                        errors="replace",
                         timeout=180,
                         env=env,
                         check=True,
+                        **sub_kw,
                     )
                     subprocess.run(
                         [git_bin, "-C", str(dest), "sparse-checkout", "set", *spec.sparse_paths],
                         capture_output=True,
                         text=True,
+                        encoding="utf-8",
+                        errors="replace",
                         timeout=120,
                         env=env,
                         check=True,
+                        **sub_kw,
                     )
                     # If sparse paths yielded neither presets nor logos, broaden to any *fastfetch* path
                     if not discover_presets(spec.id) and not _has_logos_in(dest):
@@ -852,9 +960,12 @@ class SyncManager:
                             [git_bin, "-C", str(dest), "sparse-checkout", "set", "--no-cone", "*fastfetch*"],
                             capture_output=True,
                             text=True,
+                            encoding="utf-8",
+                            errors="replace",
                             timeout=120,
                             env=env,
                             check=True,
+                            **sub_kw,
                         )
                 else:
                     self._set(spec.id, "running", f"Cloning {spec.repo}...")
@@ -862,9 +973,12 @@ class SyncManager:
                         [git_bin, "clone", "--depth", "1", spec.url, str(dest)],
                         capture_output=True,
                         text=True,
+                        encoding="utf-8",
+                        errors="replace",
                         timeout=180,
                         env=env,
                         check=True,
+                        **sub_kw,
                     )
 
             preset_count = len(discover_presets(spec.id))
