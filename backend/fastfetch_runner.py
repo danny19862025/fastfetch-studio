@@ -254,7 +254,7 @@ def _extract_shell_commands(cmd_text: str) -> list[str]:
         if not seg or seg.startswith("#"):
             continue
         try:
-            tokens = shlex.split(seg, comments=False, posix=True)
+            tokens = shlex.split(seg, comments=False, posix=not IS_WINDOWS)
         except ValueError:
             tokens = seg.split()
 
@@ -283,16 +283,26 @@ POSIX_ONLY_TOKENS = {
 }
 
 
-def _find_missing_command(cmd_text: str) -> str | None:
+def _find_missing_command(cmd_text: str, shell: str | None = None) -> str | None:
     """Return the first unavailable executable referenced by a command module, or None."""
     import re
 
     if IS_WINDOWS:
+        # Allow native PowerShell command modules without running POSIX bash heuristics on them.
+        if shell and Path(shell).stem.lower() in ("powershell", "pwsh"):
+            ps_bin = shutil.which(shell) or shutil.which("powershell") or shutil.which("pwsh")
+            return None if ps_bin else Path(shell).name
+        ps_match = re.match(r'^\s*(?:"([^"]+)"|\'([^\']+)\'|([^\s]+))', cmd_text)
+        if ps_match:
+            first_tok = next((g for g in ps_match.groups() if g), "")
+            if Path(first_tok).stem.lower() in ("powershell", "pwsh"):
+                return None if (shutil.which(first_tok) or os.path.isfile(first_tok)) else Path(first_tok).name
+
         # On Windows, Fastfetch executes command modules through cmd.exe by default,
         # so POSIX bash one-liners (e.g. $(stat -c %W /), /etc/os-release, var=...) fail.
         if re.search(r"\$\(|\[\[|\b(?:elif|fi|done|esac)\b", cmd_text):
             return "posix-shell"
-        if re.search(r"(?:^|[\s\"'])/(?:etc|proc|sys|usr|var|bin|dev|home)/", cmd_text):
+        if re.search(r"(?:^|[\s\"'])/(?:etc|proc|sys|usr|var|bin|dev|home)(?:/|\b)", cmd_text):
             return "posix-path"
         if re.match(r"^\s*[A-Za-z_][A-Za-z0-9_]*=", cmd_text):
             return "posix-shell"
@@ -307,6 +317,11 @@ def _find_missing_command(cmd_text: str) -> str | None:
                 continue
             if "/" in cmd and not re.match(r"^[A-Za-z]:", cmd):
                 return base
+            if "\\" in cmd or re.match(r"^[A-Za-z]:", cmd):
+                expanded = os.path.expandvars(os.path.expanduser(cmd))
+                if not (os.path.isfile(expanded) or shutil.which(expanded)):
+                    return base
+                continue
             if not shutil.which(cmd):
                 return base
         return None
@@ -345,7 +360,8 @@ def _sanitize_command_modules(cfg: dict[str, Any]) -> tuple[bool, list[str]]:
         if isinstance(mod, dict) and str(mod.get("type", "")).lower() == "command":
             text = mod.get("text")
             if isinstance(text, str) and text.strip():
-                missing = _find_missing_command(text)
+                shell_val = mod.get("shell") if isinstance(mod.get("shell"), str) else None
+                missing = _find_missing_command(text, shell=shell_val)
                 if missing:
                     skipped_cmds.append(missing)
                     continue
@@ -785,22 +801,26 @@ def _convert_svg_to_png(svg_path: Path, png_path: Path, size: int = 512) -> bool
         browser = _find_windows_chromium()
         if browser:
             try:
-                subprocess.run(
-                    [
-                        browser,
-                        "--headless=new",
-                        "--disable-gpu",
-                        "--hide-scrollbars",
-                        "--default-background-color=00000000",
-                        f"--window-size={size},{size}",
-                        f"--screenshot={png_path.resolve()}",
-                        svg_path.resolve().as_uri(),
-                    ],
-                    check=True,
-                    capture_output=True,
-                    timeout=15,
-                    **sub_kw,
-                )
+                with tempfile.TemporaryDirectory(prefix="ff-svg-") as tmp_profile:
+                    subprocess.run(
+                        [
+                            browser,
+                            "--headless=new",
+                            "--disable-gpu",
+                            "--hide-scrollbars",
+                            "--no-first-run",
+                            "--no-default-browser-check",
+                            f"--user-data-dir={tmp_profile}",
+                            "--default-background-color=00000000",
+                            f"--window-size={size},{size}",
+                            f"--screenshot={png_path.resolve()}",
+                            svg_path.resolve().as_uri(),
+                        ],
+                        check=True,
+                        capture_output=True,
+                        timeout=15,
+                        **sub_kw,
+                    )
                 if png_path.is_file() and png_path.stat().st_size > 0:
                     return True
             except Exception:
@@ -1007,25 +1027,47 @@ def restore_backup(filename: str) -> dict[str, Any]:
     return {"ok": True, "restored": safe_name, "configPath": str(FASTFETCH_CONFIG_FILE)}
 
 
+def _find_windows_powershell() -> str:
+    """Prefer a runnable pwsh (skipping inaccessible WindowsApps aliases) or fall back to powershell."""
+    pwsh = shutil.which("pwsh")
+    if pwsh and "microsoft\\windowsapps" not in pwsh.lower():
+        return pwsh
+    return shutil.which("powershell") or "powershell"
+
+
 def build_terminal_command(chosen: str, tmp_cfg: Path, platform: str | None = None) -> list[str]:
     """Build the command list to open a native terminal preview on Linux or Windows."""
     plat = sys.platform if platform is None else platform
     if plat == "win32":
+        import base64
+
         cfg_str = str(tmp_cfg)
         ff_exe = shutil.which("fastfetch") or find_fastfetch_bin("win32") or "fastfetch"
         ps_ff = ff_exe.replace("'", "''")
         ps_cfg = cfg_str.replace("'", "''")
         ps_script = f"& '{ps_ff}' --config '{ps_cfg}'; Write-Host ''; Read-Host 'Press Enter to close'"
-        ps_exe = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
+        encoded_cmd = base64.b64encode(ps_script.encode("utf-16le")).decode("ascii")
+        ps_exe = _find_windows_powershell()
+
         if chosen == "wt":
-            return ["wt", "--title", "Fastfetch Studio Preview", ps_exe, "-NoLogo", "-Command", ps_script]
+            return ["wt", "--title", "Fastfetch Studio Preview", ps_exe, "-NoLogo", "-EncodedCommand", encoded_cmd]
         if chosen == "wezterm":
-            return ["wezterm", "start", "--", ps_exe, "-NoLogo", "-Command", ps_script]
+            return ["wezterm", "start", "--", ps_exe, "-NoLogo", "-EncodedCommand", encoded_cmd]
         if chosen == "alacritty":
-            return ["alacritty", "--title", "Fastfetch Studio Preview", "-e", ps_exe, "-NoLogo", "-Command", ps_script]
+            return ["alacritty", "--title", "Fastfetch Studio Preview", "-e", ps_exe, "-NoLogo", "-EncodedCommand", encoded_cmd]
         if chosen in ("pwsh", "powershell"):
-            return [chosen, "-NoLogo", "-Command", ps_script]
-        return ["cmd", "/c", f'"{ff_exe}" --config "{cfg_str}" & echo. & echo Press any key to close... & pause >nul']
+            return [chosen, "-NoLogo", "-EncodedCommand", encoded_cmd]
+
+        helper_cmd = tmp_cfg.with_suffix(".cmd")
+        try:
+            helper_cmd.parent.mkdir(parents=True, exist_ok=True)
+            helper_cmd.write_text(
+                f'@echo off\r\n"{ff_exe}" --config "{cfg_str}"\r\necho.\r\necho Press any key to close...\r\npause >nul\r\n',
+                encoding="utf-8",
+            )
+        except OSError:
+            pass
+        return ["cmd", "/c", str(helper_cmd)]
 
     shell_cmd = f'fastfetch --config "{tmp_cfg}"; echo ""; echo "Press Enter to close..."; read -r _'
     if chosen == "kitty":
@@ -1086,23 +1128,32 @@ def open_in_terminal(
     candidates = [preferred_terminal] if preferred_terminal else []
     if IS_WINDOWS:
         candidates.extend(["wt", "wezterm", "alacritty", "pwsh", "powershell", "cmd"])
-    else:
-        # Prefer Kitty when available because it natively supports image protocols
-        candidates.extend(["kitty", "ghostty", "wezterm", "alacritty", "konsole", "foot", "gnome-terminal"])
+        available = [t for t in dict.fromkeys(candidates) if t and shutil.which(t)]
+        if not available:
+            return {"ok": False, "error": "No supported terminal emulator found (Windows Terminal, PowerShell, Alacritty, or cmd)."}
+        flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
+        last_err = "Could not launch terminal."
+        for chosen in available:
+            cmd = build_terminal_command(chosen, tmp_cfg)
+            try:
+                subprocess.Popen(cmd, creationflags=flags)
+                return {"ok": True, "terminal": chosen}
+            except OSError as exc:
+                last_err = str(exc)
+                continue
+        return {"ok": False, "error": last_err}
+
+    # Prefer Kitty when available because it natively supports image protocols
+    candidates.extend(["kitty", "ghostty", "wezterm", "alacritty", "konsole", "foot", "gnome-terminal"])
 
     chosen = next((t for t in candidates if t and shutil.which(t)), None)
     if not chosen:
-        hint = "Windows Terminal, PowerShell, Alacritty, or cmd" if IS_WINDOWS else "kitty, alacritty, konsole, etc."
-        return {"ok": False, "error": f"No supported terminal emulator found ({hint})."}
+        return {"ok": False, "error": "No supported terminal emulator found (kitty, alacritty, konsole, etc.)."}
 
     cmd = build_terminal_command(chosen, tmp_cfg)
 
     try:
-        if IS_WINDOWS:
-            flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
-            subprocess.Popen(cmd, creationflags=flags)
-        else:
-            subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return {"ok": True, "terminal": chosen}
     except Exception as exc:
         return {"ok": False, "error": str(exc)}

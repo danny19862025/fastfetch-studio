@@ -186,20 +186,113 @@ class TestFastfetchRunnerCrossPlatform(unittest.TestCase):
         self.assertEqual(alac_cmd[:5], ["alacritty", "--title", "Fastfetch Studio Preview", "-e", "sh"])
 
     def test_build_terminal_command_windows_quotes_spaces(self) -> None:
+        import base64
         import backend.fastfetch_runner as runner
 
-        cfg = Path(r"C:\Users\Danny Rudd\AppData\Local\fastfetch-studio\tmp\terminal_preview.jsonc")
-        wt_cmd = runner.build_terminal_command("wt", cfg, platform="win32")
-        self.assertEqual(wt_cmd[0], "wt")
-        self.assertIn(str(cfg), " ".join(wt_cmd))
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "My Folder" / "terminal_preview.jsonc"
+            cfg.parent.mkdir(parents=True, exist_ok=True)
+            cfg.write_text("{}", encoding="utf-8")
 
-        pwsh_cmd = runner.build_terminal_command("pwsh", cfg, platform="win32")
-        self.assertEqual(pwsh_cmd[0], "pwsh")
-        self.assertIn(str(cfg), " ".join(pwsh_cmd))
+            wt_cmd = runner.build_terminal_command("wt", cfg, platform="win32")
+            self.assertEqual(wt_cmd[0], "wt")
+            self.assertIn("-EncodedCommand", wt_cmd)
+            self.assertFalse(any(";" in arg for arg in wt_cmd), f"wt must not receive raw semicolons: {wt_cmd}")
+            enc_idx = wt_cmd.index("-EncodedCommand") + 1
+            decoded = base64.b64decode(wt_cmd[enc_idx]).decode("utf-16le")
+            self.assertIn(str(cfg), decoded)
 
-        cmd_cmd = runner.build_terminal_command("cmd", cfg, platform="win32")
-        self.assertEqual(cmd_cmd[0], "cmd")
-        self.assertIn(str(cfg), " ".join(cmd_cmd))
+            pwsh_cmd = runner.build_terminal_command("pwsh", cfg, platform="win32")
+            self.assertEqual(pwsh_cmd[0], "pwsh")
+            self.assertIn("-EncodedCommand", pwsh_cmd)
+
+            cmd_cmd = runner.build_terminal_command("cmd", cfg, platform="win32")
+            self.assertEqual(cmd_cmd[0], "cmd")
+            self.assertEqual(cmd_cmd[1], "/c")
+            self.assertTrue(cmd_cmd[2].lower().endswith(".cmd"), f"Expected helper .cmd path, got: {cmd_cmd}")
+            self.assertNotIn('"', cmd_cmd[2])
+            bat_text = Path(cmd_cmd[2]).read_text(encoding="utf-8")
+            self.assertIn(str(cfg), bat_text)
+
+    def test_open_in_terminal_windows_falls_back_on_windowsapps_oserror(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        calls: list[list[str]] = []
+
+        def fake_popen(cmd, **kwargs):
+            calls.append(cmd)
+            if cmd[0] == "wt":
+                raise OSError(1920, "The file cannot be accessed by the system")
+            return mock.Mock()
+
+        def fake_which(name: str):
+            mapping = {
+                "wt": r"C:\Users\Test\AppData\Local\Microsoft\WindowsApps\wt.EXE",
+                "alacritty": r"C:\Program Files\Alacritty\alacritty.exe",
+                "pwsh": r"C:\Users\Test\AppData\Local\Microsoft\WindowsApps\pwsh.EXE",
+                "powershell": r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe",
+                "fastfetch": r"C:\fastfetch\fastfetch.exe",
+            }
+            return mapping.get(name)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch("backend.fastfetch_runner.IS_WINDOWS", True), \
+                 mock.patch("backend.fastfetch_runner.DATA_DIR", Path(tmp)), \
+                 mock.patch("backend.fastfetch_runner.shutil.which", side_effect=fake_which), \
+                 mock.patch("backend.fastfetch_runner.subprocess.Popen", side_effect=fake_popen):
+                res = runner.open_in_terminal(custom_jsonc='{"modules": ["os"]}')
+
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["terminal"], "alacritty")
+        # Must not try to run inaccessible WindowsApps pwsh stub inside alacritty
+        alac_call = [c for c in calls if c[0] == "alacritty"][0]
+        self.assertNotIn("WindowsApps", " ".join(alac_call))
+
+    def test_find_missing_command_windows_handles_backslashes_powershell_and_etc(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        with mock.patch("backend.fastfetch_runner.IS_WINDOWS", True):
+            # POSIX /etc without trailing slash must still be filtered
+            self.assertIsNotNone(runner._find_missing_command('find /etc -name "*.conf"'))
+
+            # Valid PowerShell command module must NOT be filtered as POSIX bash
+            with mock.patch("backend.fastfetch_runner.shutil.which", side_effect=lambda c: r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" if c.lower() == "powershell" else None):
+                self.assertIsNone(
+                    runner._find_missing_command('powershell -NoProfile -Command "Write-Output $(Get-Date)"')
+                )
+
+            # Unquoted Windows backslash path must not have backslashes stripped
+            with tempfile.TemporaryDirectory() as tmp:
+                exe = Path(tmp) / "mytool.exe"
+                exe.write_bytes(b"")
+                self.assertIsNone(runner._find_missing_command(str(exe)))
+
+    def test_convert_svg_to_png_windows_chromium_uses_isolated_user_data_dir(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        captured_cmds: list[list[str]] = []
+
+        def fake_run(cmd, **kwargs):
+            captured_cmds.append(cmd)
+            for arg in cmd:
+                if str(arg).startswith("--screenshot="):
+                    Path(str(arg).split("=", 1)[1]).write_bytes(b"\x89PNG\r\n\x1a\n1234")
+            return mock.Mock(returncode=0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            svg = Path(tmp) / "logo.svg"
+            png = Path(tmp) / "logo.png"
+            svg.write_text("<svg xmlns='http://www.w3.org/2000/svg'></svg>", encoding="utf-8")
+
+            with mock.patch("backend.fastfetch_runner.IS_WINDOWS", True), \
+                 mock.patch("backend.fastfetch_runner.shutil.which", return_value=None), \
+                 mock.patch("backend.fastfetch_runner._find_windows_chromium", return_value=r"C:\Edge\msedge.exe"), \
+                 mock.patch("backend.fastfetch_runner.subprocess.run", side_effect=fake_run):
+                ok = runner._convert_svg_to_png(svg, png)
+
+        self.assertTrue(ok)
+        self.assertTrue(captured_cmds)
+        self.assertTrue(any(str(a).startswith("--user-data-dir=") for a in captured_cmds[0]))
 
     def test_prepare_config_windows_backslash_path_jsonc(self) -> None:
         import backend.fastfetch_runner as runner
@@ -252,6 +345,7 @@ class TestDesktopAppCrossPlatform(unittest.TestCase):
         self.assertEqual(cmd[0], r"C:\Edge\msedge.exe")
         self.assertIn("--app=http://127.0.0.1:8765", cmd)
         self.assertIn("--window-size=1380,860", cmd)
+        self.assertIn("--disable-background-mode", cmd)
         self.assertTrue(any(arg.startswith("--user-data-dir=") for arg in cmd))
         fake_proc.wait.assert_called_once()
 

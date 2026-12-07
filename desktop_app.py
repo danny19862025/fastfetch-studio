@@ -61,6 +61,7 @@ def launch_windows_app_window(url: str) -> bool:
         f"--user-data-dir={profile_dir}",
         "--no-first-run",
         "--no-default-browser-check",
+        "--disable-background-mode",
         "--disable-extensions",
     ]
     try:

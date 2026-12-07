@@ -24,26 +24,43 @@ if ($Uninstall) {
     exit 0
 }
 
+function Test-Python310Exe([string]$Exe, [string[]]$PrefixArgs = @()) {
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & $Exe @PrefixArgs -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" *> $null
+        return ($LASTEXITCODE -eq 0)
+    } catch {
+        return $false
+    } finally {
+        $ErrorActionPreference = $prevPref
+    }
+}
+
 function Find-RealPythonW {
-    $localPyRoot = Join-Path $env:LOCALAPPDATA "Programs\Python"
-    if (Test-Path $localPyRoot) {
-        $dirs = Get-ChildItem -Path $localPyRoot -Directory -Filter "Python3*" -ErrorAction SilentlyContinue |
+    $searchRoots = @(
+        (Join-Path $env:LOCALAPPDATA "Programs\Python"),
+        $env:ProgramFiles
+    )
+    foreach ($root in $searchRoots) {
+        if (-not $root -or -not (Test-Path $root)) { continue }
+        $dirs = Get-ChildItem -Path $root -Directory -Filter "Python3*" -ErrorAction SilentlyContinue |
             Sort-Object Name -Descending
         foreach ($d in $dirs) {
             $py = Join-Path $d.FullName "python.exe"
             $pyw = Join-Path $d.FullName "pythonw.exe"
-            if ((Test-Path $py) -and (Test-Path $pyw)) {
-                & $py -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" 2>$null
-                if ($LASTEXITCODE -eq 0) {
-                    return $pyw
-                }
+            if ((Test-Path $py) -and (Test-Path $pyw) -and (Test-Python310Exe -Exe $py)) {
+                return $pyw
             }
         }
     }
 
     $cmd = Get-Command "pythonw" -ErrorAction SilentlyContinue
     if ($cmd -and $cmd.Source -notlike "*\Microsoft\WindowsApps\*") {
-        return $cmd.Source
+        $siblingPy = Join-Path (Split-Path -Parent $cmd.Source) "python.exe"
+        if ((Test-Path $siblingPy) -and (Test-Python310Exe -Exe $siblingPy)) {
+            return $cmd.Source
+        }
     }
     return $null
 }
@@ -51,14 +68,34 @@ function Find-RealPythonW {
 function Test-HasPython310 {
     if (Find-RealPythonW) { return $true }
     if (Get-Command "py" -ErrorAction SilentlyContinue) {
-        & py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" 2>$null
-        if ($LASTEXITCODE -eq 0) { return $true }
+        if (Test-Python310Exe -Exe "py" -PrefixArgs @("-3")) { return $true }
+    }
+    return $false
+}
+
+function Test-HasFastfetch {
+    if (Get-Command "fastfetch" -ErrorAction SilentlyContinue) { return $true }
+    $candidates = @(
+        (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links\fastfetch.exe"),
+        (Join-Path $env:USERPROFILE "scoop\shims\fastfetch.exe"),
+        (Join-Path $env:USERPROFILE "scoop\apps\fastfetch\current\fastfetch.exe"),
+        (Join-Path $env:ProgramFiles "fastfetch\fastfetch.exe"),
+        (Join-Path $env:ProgramData "chocolatey\bin\fastfetch.exe")
+    )
+    foreach ($c in $candidates) {
+        if ($c -and (Test-Path $c)) { return $true }
+    }
+    $wingetPkgs = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages"
+    if (Test-Path $wingetPkgs) {
+        $found = Get-ChildItem -Path $wingetPkgs -Directory -Filter "Fastfetch-cli.Fastfetch*" -ErrorAction SilentlyContinue |
+            Where-Object { Test-Path (Join-Path $_.FullName "fastfetch.exe") }
+        if ($found) { return $true }
     }
     return $false
 }
 
 $missing = @()
-if (-not (Get-Command "fastfetch" -ErrorAction SilentlyContinue)) {
+if (-not (Test-HasFastfetch)) {
     $missing += @{ Name = "Fastfetch"; WingetId = "Fastfetch-cli.Fastfetch" }
 }
 if (-not (Get-Command "git" -ErrorAction SilentlyContinue)) {
