@@ -67,18 +67,63 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* ---- Install command tabs + copy ---- */
-  const repo = "https://github.com/danny19862025/fastfetch-studio.git";
-  const cmds = {
-    arch: `sudo pacman -S --needed fastfetch git python python-gobject gtk4 libadwaita webkitgtk-6.0 librsvg && git clone ${repo} && cd fastfetch-studio && ./launch.sh`,
-    fedora: `sudo dnf install -y fastfetch git python3 python3-gobject gtk4 libadwaita webkitgtk6.0 librsvg2-tools && git clone ${repo} && cd fastfetch-studio && ./launch.sh`,
-    ubuntu: `sudo apt update && sudo apt install -y fastfetch git python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-webkit-6.0 librsvg2-bin && git clone ${repo} && cd fastfetch-studio && ./launch.sh`,
-    windows: `winget install Fastfetch-cli.Fastfetch Git.Git Python.Python.3.12; git clone ${repo}; cd fastfetch-studio; .\\launch.bat`,
+  /* ---- Install guides: tabs, notes + copy ---- */
+  const clone = "git clone https://github.com/danny19862025/fastfetch-studio.git\ncd fastfetch-studio";
+  const guides = {
+    arch: {
+      code: `sudo pacman -S --needed fastfetch git python python-gobject gtk4 libadwaita webkitgtk-6.0 librsvg ttf-jetbrains-mono-nerd\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
+      note: "Works on Arch Linux, EndeavourOS, CachyOS and Manjaro. Includes a native Wayland GTK4 window, SVG rasterization and a Nerd Font.",
+    },
+    fedora: {
+      code: `sudo dnf install -y fastfetch git python3 python3-gobject gtk4 libadwaita webkitgtk6.0 librsvg2-tools\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
+      note: "Works on Fedora, Nobara and RHEL-based distros. Install JetBrainsMono Nerd Font if preset icons appear as boxes.",
+    },
+    ubuntu: {
+      code: `sudo apt update\nsudo apt install -y fastfetch git python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-webkit-6.0 librsvg2-bin\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
+      note: "Ubuntu 24.04+ / Debian 13+. On Ubuntu 22.04 or Debian 12, install fastfetch from its GitHub releases or PPA, or run ./launch.sh --browser.",
+    },
+    opensuse: {
+      code: `sudo zypper install fastfetch git python3 python3-gobject python3-gobject-Gdk gtk4 typelib-1_0-Adw-1 typelib-1_0-WebKit-6_0 rsvg-convert\n${clone}\n./launch.sh`,
+      note: "Tested on openSUSE Tumbleweed and Slowroll.",
+    },
+    void: {
+      code: `sudo xbps-install -S fastfetch git python3 python3-gobject gtk4 libadwaita webkit2gtk60 librsvg-utils\n${clone}\n./launch.sh`,
+      note: "Native GTK4 + WebKit6 setup on Void Linux.",
+    },
+    nixos: {
+      code: `${clone}\nnix-shell -p fastfetch git python3 python3Packages.pygobject3 gtk4 libadwaita webkitgtk_6_0 gobject-introspection librsvg --run "./launch.sh"`,
+      note: "Runs in an isolated nix-shell that provides all the GTK4, WebKit6 and SVG tools.",
+    },
+    windows: {
+      code: `winget install Fastfetch-cli.Fastfetch Git.Git Python.Python.3.12\n${clone}\n.\\launch.bat\n.\\install-windows.bat  # optional: add Start Menu shortcut`,
+      note: "Windows 10 & 11, in PowerShell, Command Prompt, or by double-clicking launch.bat (no ExecutionPolicy changes needed). Opens in a native Edge/Chrome app window and writes %USERPROFILE%\\.config\\fastfetch\\config.jsonc.",
+    },
+    browser: {
+      code: `${clone}\n./launch.sh --browser`,
+      note: "No GTK4 or WebKit needed: only python3, fastfetch and git. Use --server --port 8765 for headless mode.",
+    },
   };
+
   const cmdText = document.getElementById("cmdText");
+  const cmdNote = document.getElementById("cmdNote");
   const tabs = document.querySelectorAll(".tab");
   let current = "arch";
-  cmdText.textContent = cmds[current];
+
+  const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function renderGuide() {
+    const g = guides[current];
+    // One span per line so each gets its own "$ " prompt; comments are dimmed
+    cmdText.innerHTML = g.code
+      .split("\n")
+      .map((line) => {
+        const [, cmd, comment] = line.match(/^(.*?)(\s+#.*)?$/);
+        return `<span class="ln">${escapeHtml(cmd)}${comment ? `<span class="cm">${escapeHtml(comment)}</span>` : ""}</span>`;
+      })
+      .join("");
+    cmdNote.textContent = g.note;
+    cmdText.dataset.os = current;
+  }
+  renderGuide();
 
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -88,14 +133,13 @@
         t.classList.toggle("is-active", on);
         t.setAttribute("aria-selected", String(on));
       });
-      if (reduceMotion) {
-        cmdText.textContent = cmds[current];
-        return;
-      }
+      if (reduceMotion) return renderGuide();
       cmdText.classList.add("is-swapping");
+      cmdNote.classList.add("is-swapping");
       setTimeout(() => {
-        cmdText.textContent = cmds[current];
+        renderGuide();
         cmdText.classList.remove("is-swapping");
+        cmdNote.classList.remove("is-swapping");
       }, 200);
     });
   });
@@ -103,13 +147,14 @@
   const copyBtn = document.getElementById("copyBtn");
   copyBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(cmds[current]);
+      await navigator.clipboard.writeText(guides[current].code);
       copyBtn.textContent = "Copied";
     } catch {
       copyBtn.textContent = "Press Ctrl+C";
     }
     setTimeout(() => (copyBtn.textContent = "Copy"), 1600);
   });
+
   /* ---- Preset playground ---- */
   const pgPresets = {
     official: {
