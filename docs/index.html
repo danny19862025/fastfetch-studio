@@ -443,19 +443,24 @@
       <div class="container">
         <div class="cta-box reveal">
           <h2>Ready to try it?</h2>
-          <p>Pick your platform. One command installs the dependencies, clones the repo and launches the app.</p>
+          <p>Pick your Linux distro or Windows. Install the dependencies, clone the repo and launch, or run browser-only mode anywhere Python 3 and Fastfetch exist.</p>
 
           <div class="tabs" role="tablist" aria-label="Choose your platform">
             <button class="tab is-active" role="tab" aria-selected="true" data-os="arch">Arch</button>
             <button class="tab" role="tab" aria-selected="false" data-os="fedora">Fedora</button>
             <button class="tab" role="tab" aria-selected="false" data-os="ubuntu">Ubuntu / Debian</button>
-            <button class="tab" role="tab" aria-selected="false" data-os="windows">Windows</button>
+            <button class="tab" role="tab" aria-selected="false" data-os="opensuse">openSUSE</button>
+            <button class="tab" role="tab" aria-selected="false" data-os="void">Void</button>
+            <button class="tab" role="tab" aria-selected="false" data-os="nixos">NixOS</button>
+            <button class="tab" role="tab" aria-selected="false" data-os="windows">Windows 10/11</button>
+            <button class="tab" role="tab" aria-selected="false" data-os="browser">Browser only</button>
           </div>
 
           <div class="cmd">
             <pre id="cmdText"></pre>
             <button class="copy" id="copyBtn" type="button">Copy</button>
           </div>
+          <p class="cmd-note" id="cmdNote" aria-live="polite"></p>
 
           <div class="cta-actions">
             <a class="btn btn-accent" href="https://github.com/danny19862025/fastfetch-studio/archive/refs/heads/main.tar.gz">Download source (.tar.gz)</a>
