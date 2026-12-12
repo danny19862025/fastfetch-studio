@@ -713,3 +713,11 @@ html, body { overflow-x: clip; }
 .nav-links a, .brand, .nav .btn { white-space: nowrap; }
 @media (max-width: 900px) { .nav-links { display: none; } }
 @media (min-width: 901px) and (max-width: 1100px) { .nav-links { gap: 20px; } }
+
+/* Nav actions: Buy Me a Coffee + primary CTA */
+.nav-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.btn-coffee svg { color: var(--accent); flex: none; }
+.btn-coffee:hover svg { transform: rotate(-8deg); }
+.btn-coffee svg { transition: transform 0.3s var(--ease); }
+@media (max-width: 1100px) and (min-width: 901px) { .btn-coffee-label { display: none; } .btn-coffee { padding: 9px 11px; } }
+@media (max-width: 480px) { .btn-coffee-label { display: none; } .btn-coffee { padding: 9px 11px; } }
