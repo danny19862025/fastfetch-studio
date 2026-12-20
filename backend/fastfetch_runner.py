@@ -20,6 +20,7 @@ from .collections import (
     BACKUPS_DIR,
     COLLECTIONS,
     DATA_DIR,
+    IS_MACOS,
     IS_WINDOWS,
     REPOS_DIR,
     STATE_FILE,
@@ -105,6 +106,107 @@ def _detect_windows_nerd_font() -> bool:
     return False
 
 
+def _detect_macos_nerd_font(font_dirs: list[Path] | None = None) -> bool:
+    """Check standard macOS Font folders (and optional fc-list) for any installed Nerd Font."""
+    dirs = font_dirs if font_dirs is not None else [
+        Path.home() / "Library" / "Fonts",
+        Path("/Library/Fonts"),
+        Path("/System/Library/Fonts"),
+    ]
+    for fdir in dirs:
+        if not fdir.is_dir():
+            continue
+        try:
+            for entry in fdir.rglob("*"):
+                if not entry.is_file():
+                    continue
+                low = entry.name.lower()
+                if "nerd" in low or "nf-" in low or "nf." in low or "nerdfont" in low:
+                    return True
+        except OSError:
+            continue
+
+    fc_list = shutil.which("fc-list") or (
+        "/opt/homebrew/bin/fc-list" if os.path.isfile("/opt/homebrew/bin/fc-list") else None
+    )
+    if fc_list:
+        try:
+            out = subprocess.run(
+                [fc_list, ":", "family"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=3,
+            )
+            if "nerd" in out.stdout.lower():
+                return True
+        except Exception:
+            pass
+    return False
+
+
+_MACOS_TERMINAL_APPS: dict[str, tuple[str, str | None]] = {
+    "kitty": ("kitty.app", "Contents/MacOS/kitty"),
+    "ghostty": ("Ghostty.app", "Contents/MacOS/ghostty"),
+    "wezterm": ("WezTerm.app", "Contents/MacOS/wezterm"),
+    "iterm2": ("iTerm.app", None),
+    "alacritty": ("Alacritty.app", "Contents/MacOS/alacritty"),
+    "warp": ("Warp.app", None),
+    "terminal": ("Terminal.app", None),
+}
+
+
+def _find_macos_terminal_app(term: str) -> Path | None:
+    """Locate a macOS terminal .app bundle in /Applications, ~/Applications, or System Utilities."""
+    entry = _MACOS_TERMINAL_APPS.get(term)
+    if not entry:
+        return None
+    app_bundle = entry[0]
+    roots = [
+        Path("/Applications"),
+        Path.home() / "Applications",
+        Path("/System/Applications/Utilities"),
+        Path("/System/Applications"),
+    ]
+    for root in roots:
+        cand = root / app_bundle
+        if cand.is_dir():
+            return cand
+    return None
+
+
+def _find_macos_terminal_bin(term: str) -> str | None:
+    """Locate a CLI executable for a macOS terminal (PATH, Homebrew, or inside its .app bundle)."""
+    found = shutil.which(term)
+    if found:
+        return found
+    for prefix in ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"):
+        cand = Path(prefix) / term
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    entry = _MACOS_TERMINAL_APPS.get(term)
+    if entry and entry[1]:
+        app_path = _find_macos_terminal_app(term)
+        if app_path:
+            bin_path = app_path / entry[1]
+            if bin_path.is_file() and os.access(bin_path, os.X_OK):
+                return str(bin_path)
+    return None
+
+
+def _detect_macos_terminals() -> list[str]:
+    """Return available macOS terminal emulators in preferred order."""
+    found: list[str] = []
+    for term in ("kitty", "ghostty", "wezterm", "iterm2", "alacritty", "warp", "terminal"):
+        if term in ("iterm2", "warp", "terminal"):
+            if _find_macos_terminal_app(term) is not None:
+                found.append(term)
+        elif _find_macos_terminal_bin(term) is not None:
+            found.append(term)
+    return found
+
+
 def get_system_info() -> dict[str, Any]:
     ff_bin = shutil.which("fastfetch") or find_fastfetch_bin()
     version = "Not installed"
@@ -125,16 +227,21 @@ def get_system_info() -> dict[str, Any]:
 
     terminals = []
     if IS_WINDOWS:
-        term_candidates = ("wt", "wezterm", "alacritty", "pwsh", "powershell", "cmd")
+        for term in ("wt", "wezterm", "alacritty", "pwsh", "powershell", "cmd"):
+            if shutil.which(term):
+                terminals.append(term)
+    elif IS_MACOS:
+        terminals = _detect_macos_terminals()
     else:
-        term_candidates = ("kitty", "alacritty", "wezterm", "ghostty", "konsole", "foot", "gnome-terminal")
-    for term in term_candidates:
-        if shutil.which(term):
-            terminals.append(term)
+        for term in ("kitty", "alacritty", "wezterm", "ghostty", "konsole", "foot", "gnome-terminal"):
+            if shutil.which(term):
+                terminals.append(term)
 
     has_nerd_font = False
     if IS_WINDOWS:
         has_nerd_font = _detect_windows_nerd_font()
+    elif IS_MACOS:
+        has_nerd_font = _detect_macos_nerd_font()
     elif shutil.which("fc-list"):
         try:
             out = subprocess.run(
@@ -152,6 +259,7 @@ def get_system_info() -> dict[str, Any]:
     return {
         "platform": sys.platform,
         "isWindows": IS_WINDOWS,
+        "isMacOS": IS_MACOS,
         "fastfetchInstalled": bool(ff_bin),
         "fastfetchVersion": version,
         "configPath": str(FASTFETCH_CONFIG_FILE),
@@ -326,6 +434,11 @@ def _find_missing_command(cmd_text: str, shell: str | None = None) -> str | None
                 return base
         return None
 
+    if IS_MACOS:
+        # Filter Linux-only procfs/sysfs/os-release probes that fail on macOS
+        if re.search(r"(?:^|[\s\"'])(?:/proc/|/sys/class/|/etc/os-release\b)", cmd_text):
+            return "linux-proc"
+
     for cmd in _extract_shell_commands(cmd_text):
         base = Path(cmd).name if "/" in cmd else cmd
         if base in SHELL_BUILTINS:
@@ -343,6 +456,11 @@ def _find_missing_command(cmd_text: str, shell: str | None = None) -> str | None
             if not (os.path.isfile(expanded) and os.access(expanded, os.X_OK)):
                 return base
         elif not shutil.which(cmd):
+            if IS_MACOS and any(
+                os.path.isfile(os.path.join(p, cmd)) and os.access(os.path.join(p, cmd), os.X_OK)
+                for p in ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin")
+            ):
+                continue
             return base
     return None
 
@@ -623,9 +741,18 @@ def run_fastfetch_pty(config_text: str, cols: int = 132, rows: int = 50, timeout
         env["COLORTERM"] = "truecolor"
         env["LANG"] = env.get("LANG") or "en_US.UTF-8"
         env["LC_ALL"] = env.get("LC_ALL") or "en_US.UTF-8"
-        # Prevent kitty/sixel probing hangs in non-interactive PTY
+        if IS_MACOS:
+            extra_paths = ["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"]
+            cur_path = env.get("PATH", "")
+            parts = [p for p in cur_path.split(":") if p]
+            for ep in reversed(extra_paths):
+                if ep not in parts:
+                    parts.insert(0, ep)
+            env["PATH"] = ":".join(parts)
+        # Prevent kitty/sixel/iterm probing hangs in non-interactive PTY
         env.pop("KITTY_WINDOW_ID", None)
         env.pop("WEZTERM_PANE", None)
+        env.pop("ITERM_SESSION_ID", None)
 
         proc = subprocess.Popen(
             [ff_bin, "--config", tmp_path, "--pipe", "false"],
@@ -763,10 +890,32 @@ def _find_windows_chromium() -> str | None:
     return None
 
 
+def _find_macos_chromium() -> str | None:
+    """Locate Chrome, Brave, Edge, or Chromium on macOS for headless SVG rasterization fallback."""
+    app_bins = [
+        ("Google Chrome.app", "Contents/MacOS/Google Chrome"),
+        ("Brave Browser.app", "Contents/MacOS/Brave Browser"),
+        ("Microsoft Edge.app", "Contents/MacOS/Microsoft Edge"),
+        ("Chromium.app", "Contents/MacOS/Chromium"),
+        ("Vivaldi.app", "Contents/MacOS/Vivaldi"),
+    ]
+    for root in (Path("/Applications"), Path.home() / "Applications"):
+        for app_name, rel_bin in app_bins:
+            cand = root / app_name / rel_bin
+            if cand.is_file() and os.access(cand, os.X_OK):
+                return str(cand)
+    return None
+
+
 def _convert_svg_to_png(svg_path: Path, png_path: Path, size: int = 512) -> bool:
     """Rasterize an SVG to a crisp transparent PNG so Fastfetch renders it cleanly in all terminals."""
     sub_kw = subprocess_kwargs()
     rsvg = shutil.which("rsvg-convert")
+    if not rsvg and IS_MACOS:
+        for cand in ("/opt/homebrew/bin/rsvg-convert", "/usr/local/bin/rsvg-convert", "/opt/local/bin/rsvg-convert"):
+            if os.path.isfile(cand) and os.access(cand, os.X_OK):
+                rsvg = cand
+                break
     if rsvg:
         try:
             subprocess.run(
@@ -783,6 +932,11 @@ def _convert_svg_to_png(svg_path: Path, png_path: Path, size: int = 512) -> bool
 
     # On Windows, never look up 'convert' because C:\Windows\System32\convert.exe is a disk utility.
     magick = shutil.which("magick") or (None if IS_WINDOWS else shutil.which("convert"))
+    if not magick and IS_MACOS:
+        for cand in ("/opt/homebrew/bin/magick", "/usr/local/bin/magick", "/opt/homebrew/bin/convert", "/usr/local/bin/convert"):
+            if os.path.isfile(cand) and os.access(cand, os.X_OK):
+                magick = cand
+                break
     if magick:
         try:
             subprocess.run(
@@ -796,6 +950,52 @@ def _convert_svg_to_png(svg_path: Path, png_path: Path, size: int = 512) -> bool
                 return True
         except Exception:
             pass
+
+    if IS_MACOS:
+        qlmanage = shutil.which("qlmanage") or ("/usr/bin/qlmanage" if os.path.isfile("/usr/bin/qlmanage") else None)
+        if qlmanage:
+            try:
+                with tempfile.TemporaryDirectory(prefix="ff-svg-ql-") as tmp_dir:
+                    subprocess.run(
+                        [qlmanage, "-t", "-s", str(size), "-o", tmp_dir, str(svg_path)],
+                        check=True,
+                        capture_output=True,
+                        timeout=15,
+                    )
+                    generated = Path(tmp_dir) / f"{svg_path.name}.png"
+                    if generated.is_file() and generated.stat().st_size > 0:
+                        shutil.copy2(generated, png_path)
+                        return True
+            except Exception:
+                pass
+
+        browser = _find_macos_chromium()
+        if browser:
+            try:
+                with tempfile.TemporaryDirectory(prefix="ff-svg-") as tmp_profile:
+                    subprocess.run(
+                        [
+                            browser,
+                            "--headless=new",
+                            "--disable-gpu",
+                            "--hide-scrollbars",
+                            "--no-first-run",
+                            "--no-default-browser-check",
+                            f"--user-data-dir={tmp_profile}",
+                            "--default-background-color=00000000",
+                            f"--window-size={size},{size}",
+                            f"--screenshot={png_path.resolve()}",
+                            svg_path.resolve().as_uri(),
+                        ],
+                        check=True,
+                        capture_output=True,
+                        timeout=15,
+                    )
+                if png_path.is_file() and png_path.stat().st_size > 0:
+                    return True
+            except Exception:
+                pass
+        return False
 
     if IS_WINDOWS:
         browser = _find_windows_chromium()
@@ -1036,7 +1236,7 @@ def _find_windows_powershell() -> str:
 
 
 def build_terminal_command(chosen: str, tmp_cfg: Path, platform: str | None = None) -> list[str]:
-    """Build the command list to open a native terminal preview on Linux or Windows."""
+    """Build the command list to open a native terminal preview on Linux, macOS, or Windows."""
     plat = sys.platform if platform is None else platform
     if plat == "win32":
         import base64
@@ -1069,6 +1269,45 @@ def build_terminal_command(chosen: str, tmp_cfg: Path, platform: str | None = No
             pass
         return ["cmd", "/c", str(helper_cmd)]
 
+    if plat == "darwin":
+        import shlex
+
+        ff_exe = find_fastfetch_bin("darwin") or "fastfetch"
+        shell_cmd = (
+            f"{shlex.quote(ff_exe)} --config {shlex.quote(str(tmp_cfg))}; "
+            'echo ""; echo "Press Enter to close..."; read -r _'
+        )
+        if chosen == "kitty":
+            bin_path = _find_macos_terminal_bin("kitty") or "kitty"
+            return [bin_path, "--title", "Fastfetch Studio Preview", "sh", "-c", shell_cmd]
+        if chosen == "ghostty":
+            bin_path = _find_macos_terminal_bin("ghostty") or "ghostty"
+            return [bin_path, "-e", "sh", "-c", shell_cmd]
+        if chosen == "wezterm":
+            bin_path = _find_macos_terminal_bin("wezterm") or "wezterm"
+            return [bin_path, "start", "--", "sh", "-c", shell_cmd]
+        if chosen == "alacritty":
+            bin_path = _find_macos_terminal_bin("alacritty") or "alacritty"
+            return [bin_path, "--title", "Fastfetch Studio Preview", "-e", "sh", "-c", shell_cmd]
+
+        helper_cmd = tmp_cfg.with_suffix(".command")
+        try:
+            helper_cmd.parent.mkdir(parents=True, exist_ok=True)
+            helper_cmd.write_text(
+                "#!/usr/bin/env bash\n"
+                'export PATH="/opt/homebrew/bin:/usr/local/bin:/opt/local/bin:$PATH"\n'
+                f"{shlex.quote(ff_exe)} --config {shlex.quote(str(tmp_cfg))}\n"
+                'echo ""\n'
+                'read -r -p "Press Enter to close..." _\n',
+                encoding="utf-8",
+            )
+            os.chmod(helper_cmd, 0o755)
+        except OSError:
+            pass
+
+        app_name = {"iterm2": "iTerm", "warp": "Warp", "terminal": "Terminal"}.get(chosen, "Terminal")
+        return ["open", "-a", app_name, str(helper_cmd)]
+
     shell_cmd = f'fastfetch --config "{tmp_cfg}"; echo ""; echo "Press Enter to close..."; read -r _'
     if chosen == "kitty":
         return ["kitty", "--title", "Fastfetch Studio Preview", "sh", "-c", shell_cmd]
@@ -1091,7 +1330,7 @@ def open_in_terminal(
     logo_override: dict[str, Any] | None = None,
     preferred_terminal: str | None = None,
 ) -> dict[str, Any]:
-    """Launch a real terminal emulator (Kitty/Alacritty/Konsole on Linux; Windows Terminal/PowerShell/Alacritty on Windows)."""
+    """Launch a real terminal emulator on Linux, macOS, or Windows."""
     preset_file: Path | None = None
     repo_root: Path | None = None
     raw_text = custom_jsonc
@@ -1137,6 +1376,23 @@ def open_in_terminal(
             cmd = build_terminal_command(chosen, tmp_cfg)
             try:
                 subprocess.Popen(cmd, creationflags=flags)
+                return {"ok": True, "terminal": chosen}
+            except OSError as exc:
+                last_err = str(exc)
+                continue
+        return {"ok": False, "error": last_err}
+
+    if IS_MACOS:
+        detected = _detect_macos_terminals()
+        candidates.extend(detected)
+        if "terminal" not in candidates:
+            candidates.append("terminal")
+        available = [t for t in dict.fromkeys(candidates) if t]
+        last_err = "Could not launch terminal."
+        for chosen in available:
+            cmd = build_terminal_command(chosen, tmp_cfg, platform="darwin")
+            try:
+                subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return {"ok": True, "terminal": chosen}
             except OSError as exc:
                 last_err = str(exc)

@@ -200,6 +200,8 @@ function renderSidebar() {
   const openTermBtn = $("btn-open-terminal");
   if (openTermBtn && s.system?.isWindows) {
     openTermBtn.title = "Preview natively in Windows Terminal / PowerShell / Alacritty";
+  } else if (openTermBtn && s.system?.isMacOS) {
+    openTermBtn.title = "Preview natively in Kitty / Ghostty / WezTerm / iTerm2 / Terminal";
   }
 
   document.querySelectorAll(".nav-item").forEach((btn) => {
