@@ -15,8 +15,64 @@ APP_ROOT = Path(__file__).resolve().parent
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 
-from backend.collections import DATA_DIR, IS_WINDOWS
+from backend.collections import DATA_DIR, IS_MACOS, IS_WINDOWS
 from backend.server import start_server_in_thread
+
+
+def find_macos_app_browser(app_roots: list[Path] | None = None) -> str | None:
+    """Locate Chrome, Brave, Edge, Chromium, or Vivaldi on macOS for chromeless --app= window mode."""
+    roots = app_roots if app_roots is not None else [
+        Path("/Applications"),
+        Path.home() / "Applications",
+    ]
+    app_bins = [
+        ("Google Chrome.app", "Contents/MacOS/Google Chrome"),
+        ("Brave Browser.app", "Contents/MacOS/Brave Browser"),
+        ("Microsoft Edge.app", "Contents/MacOS/Microsoft Edge"),
+        ("Chromium.app", "Contents/MacOS/Chromium"),
+        ("Vivaldi.app", "Contents/MacOS/Vivaldi"),
+    ]
+    for root in roots:
+        for app_name, rel_bin in app_bins:
+            cand = root / app_name / rel_bin
+            if cand.is_file() and os.access(cand, os.X_OK):
+                return str(cand)
+    return None
+
+
+def launch_macos_app_window(url: str) -> bool:
+    """Launch Fastfetch Studio in a dedicated chromeless Chromium-based app window on macOS."""
+    browser = find_macos_app_browser()
+    if not browser:
+        return False
+
+    profile_dir = DATA_DIR / "webview-profile"
+    try:
+        profile_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+
+    cmd = [
+        browser,
+        f"--app={url}",
+        "--window-size=1380,860",
+        f"--user-data-dir={profile_dir}",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-extensions",
+    ]
+    try:
+        proc = subprocess.Popen(cmd)
+        proc.wait()
+        return True
+    except KeyboardInterrupt:
+        try:
+            proc.terminate()
+        except Exception:
+            pass
+        return True
+    except Exception:
+        return False
 
 
 def find_windows_app_browser() -> str | None:
@@ -79,9 +135,11 @@ def launch_windows_app_window(url: str) -> bool:
 
 
 def launch_native_window(url: str) -> bool:
-    """Open a native desktop window (Edge/Chrome app window on Windows, GTK4/WebKit6 splash + window on Linux)."""
+    """Open a native desktop window (Edge/Chrome app window on Windows/macOS, GTK4/WebKit6 splash + window on Linux)."""
     if IS_WINDOWS:
         return launch_windows_app_window(url)
+    if IS_MACOS:
+        return launch_macos_app_window(url)
     try:
         import gi
 

@@ -1,4 +1,4 @@
-"""Cross-platform regression & Windows support tests for Fastfetch Studio."""
+"""Cross-platform regression, macOS & Windows support tests for Fastfetch Studio."""
 
 from __future__ import annotations
 
@@ -30,10 +30,16 @@ class TestCollectionsCrossPlatform(unittest.TestCase):
         )
         self.assertEqual(result, Path(r"C:\Users\Test\AppData\Local") / "fastfetch-studio")
 
+    def test_default_data_dir_macos(self) -> None:
+        from backend.collections import default_data_dir
+
+        result = default_data_dir(platform="darwin", env={})
+        self.assertEqual(result, Path.home() / "Library" / "Application Support" / "fastfetch-studio")
+
     def test_default_data_dir_env_override(self) -> None:
         from backend.collections import default_data_dir
 
-        for plat in ("linux", "win32"):
+        for plat in ("linux", "darwin", "win32"):
             result = default_data_dir(
                 platform=plat,
                 env={"FASTFETCH_STUDIO_DATA_DIR": "/custom/studio-data"},
@@ -45,6 +51,9 @@ class TestCollectionsCrossPlatform(unittest.TestCase):
 
         linux_kw = subprocess_kwargs(platform="linux")
         self.assertEqual(linux_kw, {})
+
+        mac_kw = subprocess_kwargs(platform="darwin")
+        self.assertEqual(mac_kw, {})
 
         win_kw = subprocess_kwargs(platform="win32")
         self.assertIn("creationflags", win_kw)
@@ -101,6 +110,28 @@ class TestCollectionsCrossPlatform(unittest.TestCase):
 
         with mock.patch("backend.collections.shutil.which", return_value="/usr/bin/fastfetch"):
             self.assertEqual(find_fastfetch_bin(platform="linux"), "/usr/bin/fastfetch")
+
+    def test_system_preset_candidates_macos_includes_homebrew_and_data_paths(self) -> None:
+        from backend.collections import get_system_preset_candidates
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ff_bin = root / "bin" / "fastfetch"
+            ff_bin.parent.mkdir(parents=True, exist_ok=True)
+            ff_bin.write_bytes(b"")
+            os.chmod(ff_bin, 0o755)
+
+            data_root = root / "share" / "fastfetch"
+            (data_root / "presets").mkdir(parents=True, exist_ok=True)
+
+            fake_proc = mock.Mock(returncode=0, stdout=f"{data_root}/\n", stderr="")
+            with mock.patch("backend.collections.shutil.which", return_value=str(ff_bin)), \
+                 mock.patch("backend.collections.subprocess.run", return_value=fake_proc):
+                cands = get_system_preset_candidates(platform="darwin")
+
+            self.assertIn(data_root / "presets", cands)
+            self.assertIn(Path("/opt/homebrew/share/fastfetch/presets"), cands)
+            self.assertIn(Path("/usr/local/share/fastfetch/presets"), cands)
 
 
 class TestFastfetchRunnerCrossPlatform(unittest.TestCase):
@@ -348,6 +379,107 @@ class TestDesktopAppCrossPlatform(unittest.TestCase):
         self.assertIn("--disable-background-mode", cmd)
         self.assertTrue(any(arg.startswith("--user-data-dir=") for arg in cmd))
         fake_proc.wait.assert_called_once()
+
+    def test_find_macos_app_browser_discovers_chrome_or_brave(self) -> None:
+        import desktop_app
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_chrome = Path(tmp) / "Google Chrome.app" / "Contents" / "MacOS" / "Google Chrome"
+            fake_chrome.parent.mkdir(parents=True, exist_ok=True)
+            fake_chrome.write_bytes(b"#!/bin/sh\n")
+            os.chmod(fake_chrome, 0o755)
+
+            found = desktop_app.find_macos_app_browser(app_roots=[Path(tmp)])
+            self.assertEqual(found, str(fake_chrome))
+
+    def test_launch_macos_app_window_passes_app_url_and_profile(self) -> None:
+        import desktop_app
+
+        fake_proc = mock.Mock()
+        fake_proc.wait.return_value = 0
+
+        with mock.patch("desktop_app.find_macos_app_browser", return_value="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"), \
+             mock.patch("desktop_app.subprocess.Popen", return_value=fake_proc) as mock_popen:
+            launched = desktop_app.launch_macos_app_window("http://127.0.0.1:8765")
+
+        self.assertTrue(launched)
+        cmd = mock_popen.call_args.args[0]
+        self.assertEqual(cmd[0], "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+        self.assertIn("--app=http://127.0.0.1:8765", cmd)
+        self.assertIn("--window-size=1380,860", cmd)
+        self.assertTrue(any(arg.startswith("--user-data-dir=") for arg in cmd))
+        fake_proc.wait.assert_called_once()
+
+
+class TestMacOSSupport(unittest.TestCase):
+    def test_build_terminal_command_macos_terminal_and_iterm2_create_command_helper(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "My Folder" / "terminal_preview.jsonc"
+            cfg.parent.mkdir(parents=True, exist_ok=True)
+            cfg.write_text("{}", encoding="utf-8")
+
+            with mock.patch("backend.fastfetch_runner.find_fastfetch_bin", return_value="/opt/homebrew/bin/fastfetch"):
+                term_cmd = runner.build_terminal_command("terminal", cfg, platform="darwin")
+                self.assertEqual(term_cmd[:3], ["open", "-a", "Terminal"])
+                helper = Path(term_cmd[3])
+                self.assertTrue(helper.name.endswith(".command"))
+                self.assertTrue(helper.is_file())
+                script = helper.read_text(encoding="utf-8")
+                self.assertIn("/opt/homebrew/bin/fastfetch", script)
+                self.assertIn(str(cfg), script)
+
+                iterm_cmd = runner.build_terminal_command("iterm2", cfg, platform="darwin")
+                self.assertEqual(iterm_cmd[:3], ["open", "-a", "iTerm"])
+
+                kitty_cmd = runner.build_terminal_command("kitty", cfg, platform="darwin")
+                self.assertIn("sh", kitty_cmd)
+                self.assertIn("-c", kitty_cmd)
+
+    def test_detect_macos_nerd_font_scans_font_dirs(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fdir = Path(tmp)
+            (fdir / "JetBrainsMonoNerdFont-Regular.ttf").write_bytes(b"")
+            self.assertTrue(runner._detect_macos_nerd_font(font_dirs=[fdir]))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch("backend.fastfetch_runner.shutil.which", return_value=None):
+                self.assertFalse(runner._detect_macos_nerd_font(font_dirs=[Path(tmp)]))
+
+    def test_find_missing_command_filters_linux_proc_on_macos(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        with mock.patch("backend.fastfetch_runner.IS_MACOS", True), \
+             mock.patch("backend.fastfetch_runner.IS_WINDOWS", False):
+            self.assertEqual(runner._find_missing_command("cat /etc/os-release"), "linux-proc")
+            self.assertEqual(runner._find_missing_command("cat /proc/cpuinfo"), "linux-proc")
+
+    def test_convert_svg_to_png_macos_qlmanage_fallback(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        def fake_run(cmd, **kwargs):
+            if "qlmanage" in str(cmd[0]):
+                out_dir = Path(cmd[cmd.index("-o") + 1])
+                svg_name = Path(cmd[-1]).name
+                (out_dir / f"{svg_name}.png").write_bytes(b"\x89PNG\r\n\x1a\n1234")
+            return mock.Mock(returncode=0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            svg = Path(tmp) / "logo.svg"
+            png = Path(tmp) / "logo.png"
+            svg.write_text("<svg xmlns='http://www.w3.org/2000/svg'></svg>", encoding="utf-8")
+
+            with mock.patch("backend.fastfetch_runner.IS_MACOS", True), \
+                 mock.patch("backend.fastfetch_runner.IS_WINDOWS", False), \
+                 mock.patch("backend.fastfetch_runner.shutil.which", side_effect=lambda c: "/usr/bin/qlmanage" if c == "qlmanage" else None), \
+                 mock.patch("backend.fastfetch_runner.subprocess.run", side_effect=fake_run):
+                ok = runner._convert_svg_to_png(svg, png)
+
+            self.assertTrue(ok)
+            self.assertTrue(png.is_file())
 
 
 if __name__ == "__main__":

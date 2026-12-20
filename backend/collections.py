@@ -16,6 +16,7 @@ from typing import Any
 from .jsonc import IMAGE_EXTENSIONS, analyze_preset, is_fastfetch_config, parse_jsonc
 
 IS_WINDOWS = sys.platform == "win32"
+IS_MACOS = sys.platform == "darwin"
 
 APP_ROOT = Path(__file__).resolve().parent.parent
 BUILTIN_LOGOS_DIR = APP_ROOT / "assets" / "builtin-logos"
@@ -40,6 +41,8 @@ def default_data_dir(platform: str | None = None, env: dict[str, str] | None = N
         local_app_data = environ.get("LOCALAPPDATA")
         base = Path(local_app_data) if local_app_data else (Path.home() / "AppData" / "Local")
         return base / "fastfetch-studio"
+    if plat == "darwin":
+        return Path.home() / "Library" / "Application Support" / "fastfetch-studio"
     return Path.home() / ".local" / "share" / "fastfetch-studio"
 
 
@@ -56,12 +59,29 @@ SYSTEM_PRESET_CANDIDATES = [
 
 
 def find_fastfetch_bin(platform: str | None = None) -> str | None:
-    """Locate the fastfetch executable (also checking Winget/Scoop/Choco install dirs on Windows)."""
+    """Locate the fastfetch executable (checking Homebrew/MacPorts on macOS and Winget/Scoop/Choco on Windows)."""
     found = shutil.which("fastfetch")
     if found:
         return found
 
     plat = sys.platform if platform is None else platform
+    if plat == "darwin":
+        mac_candidates = [
+            Path("/opt/homebrew/bin/fastfetch"),
+            Path("/usr/local/bin/fastfetch"),
+            Path("/opt/local/bin/fastfetch"),
+            Path("/run/current-system/sw/bin/fastfetch"),
+            Path.home() / ".nix-profile" / "bin" / "fastfetch",
+            Path.home() / ".local" / "bin" / "fastfetch",
+        ]
+        for cand in mac_candidates:
+            try:
+                if cand.is_file() and os.access(cand, os.X_OK):
+                    return str(cand)
+            except OSError:
+                continue
+        return None
+
     if plat != "win32":
         return None
 
@@ -98,14 +118,14 @@ def find_fastfetch_bin(platform: str | None = None) -> str | None:
 def get_system_preset_candidates(platform: str | None = None) -> list[Path]:
     """Return candidate directories for Fastfetch's built-in official presets."""
     plat = sys.platform if platform is None else platform
-    if plat != "win32":
+    if plat not in ("win32", "darwin"):
         return list(SYSTEM_PRESET_CANDIDATES)
 
     candidates: list[Path] = []
     seen: set[str] = set()
 
     def add(p: Path) -> None:
-        key = str(p).lower()
+        key = str(p).lower() if plat == "win32" else str(p)
         if key not in seen:
             seen.add(key)
             candidates.append(p)
@@ -135,6 +155,16 @@ def get_system_preset_candidates(platform: str | None = None) -> list[Path]:
             add(ff_dir / "presets")
             add(ff_dir.parent / "presets")
             add(ff_dir.parent / "share" / "fastfetch" / "presets")
+
+    if plat == "darwin":
+        for mac_dir in (
+            Path("/opt/homebrew/share/fastfetch/presets"),
+            Path("/usr/local/share/fastfetch/presets"),
+            Path("/opt/local/share/fastfetch/presets"),
+            Path("/usr/share/fastfetch/presets"),
+        ):
+            add(mac_dir)
+        return candidates
 
     local_app_data = os.environ.get("LOCALAPPDATA")
     if local_app_data:
@@ -912,6 +942,11 @@ class SyncManager:
         REPOS_DIR.mkdir(parents=True, exist_ok=True)
         dest = REPOS_DIR / spec.id
         git_bin = shutil.which("git")
+        if not git_bin and IS_MACOS:
+            for cand in ("/opt/homebrew/bin/git", "/usr/local/bin/git", "/usr/bin/git"):
+                if os.path.isfile(cand) and os.access(cand, os.X_OK):
+                    git_bin = cand
+                    break
         if not git_bin:
             self._set(spec.id, "error", "git is not installed on this system.")
             return
