@@ -31,7 +31,8 @@ const state = {
     paddingRight: 2,
     protocol: "auto",
   },
-  fontSize: 13.5,
+  fontSize: 13,
+  autoFit: true,
   syncPollTimer: null,
   previewSeq: 0,
   introTimer: null,
@@ -60,18 +61,21 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+}
+
+function plural(count, noun) {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
 function showToast(message, type = "info") {
-  const container = $("toast-container");
   const el = document.createElement("div");
   el.className = `toast ${type}`;
-  const dotColor =
-    type === "success" ? "var(--green)" : type === "error" ? "var(--red)" : "var(--signal)";
-  el.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex-shrink:0"></span><span>${escapeHtml(message)}</span>`;
-  container.appendChild(el);
+  el.textContent = message;
+  $("toast-container").appendChild(el);
   setTimeout(() => {
-    el.style.opacity = "0";
-    el.style.transform = "translateY(6px)";
-    el.style.transition = "all 0.2s";
+    el.classList.add("leaving");
     setTimeout(() => el.remove(), 220);
   }, 3400);
 }
@@ -138,11 +142,10 @@ function updateSoundToggleUI() {
   const btn = $("btn-sound-toggle");
   if (!btn || !audio) return;
   const on = audio.isEnabled();
-  btn.classList.toggle("sound-on", on);
-  btn.classList.toggle("sound-off", !on);
+  btn.setAttribute("aria-pressed", String(on));
+  btn.title = on ? "Turn sound off" : "Turn sound on";
   btn.querySelector(".sound-icon-on").classList.toggle("hidden", !on);
   btn.querySelector(".sound-icon-off").classList.toggle("hidden", on);
-  btn.querySelector(".sound-label").textContent = on ? "SFX" : "MUTE";
 }
 
 /* ================= STATE & DATA LOADING ================= */
@@ -163,7 +166,7 @@ async function refreshAll(preserveSelection = true) {
   renderSidebar();
   renderPresetList();
   renderLogoGrid();
-  updateLogoDrawerHeader();
+  updateLogoPackFilter();
 
   if (!preserveSelection || !state.selectedPresetId) {
     if (state.filteredPresets.length > 0) {
@@ -182,97 +185,60 @@ function renderSidebar() {
   const s = state.appState;
   if (!s) return;
 
-  $("ff-version").textContent = s.system.fastfetchVersion || "fastfetch";
+  $("ff-version").textContent = (s.system.fastfetchVersion || "fastfetch").replace(/\s*\(.*\)$/, "");
   $("count-all").textContent = s.totalPresets;
   $("count-favorites").textContent = (s.favorites || []).length;
   $("count-backups").textContent = (s.backups || []).length;
 
-  const badge = $("badge-active-dot");
-  badge.textContent = s.system.hasActiveConfig ? "Active" : "Default";
-
-  const activeBox = $("active-config-status");
-  if (s.activePresetName) {
-    activeBox.innerHTML = `<span class="muted">APPLIED</span> <code>${escapeHtml(s.activePresetName)}</code>`;
-  } else {
-    activeBox.innerHTML = `<span class="muted">TARGET</span> <code>${escapeHtml(displayConfigPath())}</code>`;
-  }
-
-  const openTermBtn = $("btn-open-terminal");
-  if (openTermBtn && s.system?.isWindows) {
-    openTermBtn.title = "Preview natively in Windows Terminal / PowerShell / Alacritty";
-  } else if (openTermBtn && s.system?.isMacOS) {
-    openTermBtn.title = "Preview natively in Kitty / Ghostty / WezTerm / iTerm2 / Terminal";
-  }
-
-  document.querySelectorAll(".nav-item").forEach((btn) => {
+  document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === state.view);
   });
 
   const list = $("collections-list");
+  const scrollTop = list.scrollTop;
   list.innerHTML = "";
-  let anySyncing = false;
 
   for (const col of s.collections) {
     const isRunning = col.syncStatus === "running";
-    if (isRunning) anySyncing = true;
+    const available = col.builtin || col.synced;
+    const count = col.logoOnly && col.presetCount === 0 ? col.logoCount || 0 : col.presetCount;
 
-    const card = document.createElement("div");
-    card.className = `col-card ${state.view === col.id ? "active" : ""}`;
-    card.style.setProperty("--col-accent", col.accent);
-
-    let syncBtnHtml = "";
-    if (col.builtin) {
-      syncBtnHtml = `<span class="nav-count">${col.presetCount}</span>`;
-    } else if (isRunning) {
-      syncBtnHtml = `<button class="col-sync-btn running" data-sync="${col.id}">SYNC…</button>`;
-    } else if (col.synced) {
-      const badgeNum = col.logoOnly && col.presetCount === 0 ? col.logoCount || 0 : col.presetCount;
-      syncBtnHtml = `<button class="col-sync-btn synced" data-sync="${col.id}" title="Update from GitHub">${badgeNum} ↻</button>`;
-    } else {
-      syncBtnHtml = `<button class="col-sync-btn" data-sync="${col.id}" title="Download from GitHub">GET</button>`;
-    }
-
-    card.innerHTML = `
-      <div class="col-card-top">
-        <span class="nav-dot" style="background:${col.accent}"></span>
-        <span class="col-card-name">${escapeHtml(col.name)}</span>
-        <span class="col-badge">${escapeHtml(col.badge)}</span>
-      </div>
-      <div class="col-card-bottom">
-        <span class="col-repo-slug">${escapeHtml(col.repo)}</span>
-        ${syncBtnHtml}
-      </div>
+    const row = document.createElement("div");
+    row.className = `col-row ${available ? "" : "not-synced"} ${col.builtin ? "" : "has-sync"}`;
+    row.innerHTML = `
+      <button class="nav-item ${state.view === col.id ? "active" : ""}" title="${escapeHtml(col.repo)}">
+        <span class="nav-title">${escapeHtml(col.name)}</span>
+      </button>
+      ${available && !isRunning ? `<span class="count">${count}</span>` : ""}
     `;
+    row.querySelector(".nav-item").addEventListener("click", () => setView(col.id));
 
-    card.addEventListener("click", (e) => {
-      const syncBtn = e.target.closest("[data-sync]");
-      if (syncBtn) {
-        e.stopPropagation();
-        triggerSync(syncBtn.dataset.sync);
-        return;
-      }
-      setView(col.id);
-    });
-
-    list.appendChild(card);
+    if (!col.builtin) {
+      const label = `${col.synced ? "Update" : "Download"} ${col.name}`;
+      const btn = document.createElement("button");
+      btn.className = `icon-btn ${isRunning ? "running" : ""}`;
+      btn.disabled = isRunning;
+      btn.title = isRunning ? "Downloading" : label;
+      btn.setAttribute("aria-label", label);
+      btn.innerHTML = icon(col.synced || isRunning ? "refresh" : "download");
+      btn.addEventListener("click", () => triggerSync(col.id));
+      row.appendChild(btn);
+    }
+    list.appendChild(row);
   }
+  list.scrollTop = scrollTop;
 
-  const remoteCount = s.collections.filter((c) => !c.builtin).length;
-  const colLabel = $("collections-nav-label");
-  if (colLabel) {
-    colLabel.textContent = `COLLECTIONS · ${String(s.collections.length).padStart(2, "0")}`;
-  }
-
+  const anySyncing = s.collections.some((c) => c.syncStatus === "running");
   const syncAllBtn = $("btn-sync-all");
-  syncAllBtn.classList.toggle("syncing", anySyncing);
-  syncAllBtn.querySelector(".btn-label").textContent = anySyncing
-    ? "Syncing GitHub Packs…"
-    : `Sync ${remoteCount} GitHub Packs`;
+  syncAllBtn.classList.toggle("running", anySyncing);
+  syncAllBtn.disabled = anySyncing;
 }
 
 function setView(view) {
   state.view = view;
+  document.body.classList.remove("sidebar-open");
   renderSidebar();
+  $("preset-list").scrollTop = 0;
 
   if (view === "current") {
     renderPresetList();
@@ -291,65 +257,69 @@ function setView(view) {
 
 /* ================= PRESET BROWSER ================= */
 
-function renderPresetList() {
-  const titleEl = $("browser-title");
-  const descEl = $("browser-desc");
-  const linkEl = $("browser-repo-link");
-  const listEl = $("preset-list");
+function emptyState({ title, body = "", error = "", action = "", onAction = null, disabled = false }) {
+  const el = document.createElement("div");
+  el.className = "empty-state";
+  el.innerHTML = `
+    <h3>${escapeHtml(title)}</h3>
+    ${body ? `<p>${escapeHtml(body)}</p>` : ""}
+    ${error ? `<p class="error">${escapeHtml(error)}</p>` : ""}
+    ${action ? `<button type="button" class="btn btn-primary" ${disabled ? "disabled" : ""}>${escapeHtml(action)}</button>` : ""}
+  `;
+  if (onAction) el.querySelector("button")?.addEventListener("click", onAction);
+  return el;
+}
 
-  const favSet = new Set(state.appState?.favorites || []);
+function presetsInView() {
+  const favorites = new Set(state.appState?.favorites || []);
   let items = state.presets;
-
-  if (state.view === "all") {
-    titleEl.textContent = "All Presets";
-    descEl.textContent = "Select a preset for instant PTY preview, or press Use to write config.jsonc in one click.";
-    linkEl.classList.add("hidden");
-  } else if (state.view === "favorites") {
-    titleEl.textContent = "Favorites";
-    descEl.textContent = "Starred presets ready for instant switching.";
-    linkEl.classList.add("hidden");
-    items = items.filter((p) => favSet.has(p.id));
-  } else if (state.view === "current") {
-    titleEl.textContent = "Active Config";
-    descEl.textContent = `Currently active configuration at ${displayConfigPath()}`;
-    linkEl.classList.add("hidden");
-    items = [];
-  } else {
-    const col = getCollection(state.view);
-    if (col) {
-      titleEl.textContent = col.name;
-      descEl.textContent = col.description;
-      linkEl.href = col.url;
-      linkEl.classList.remove("hidden");
-      items = items.filter((p) => p.collection === col.id);
-    }
-  }
+  if (state.view === "current") return [];
+  if (state.view === "favorites") items = items.filter((p) => favorites.has(p.id));
+  else if (state.view !== "all") items = items.filter((p) => p.collection === state.view);
 
   if (state.tagFilter !== "all") {
     items = items.filter((p) => (p.tags || []).includes(state.tagFilter));
   }
-
   const q = state.searchQuery.trim().toLowerCase();
   if (q) {
-    items = items.filter((p) => {
-      const hay = `${p.name} ${p.relPath} ${p.collection} ${(p.tags || []).join(" ")}`.toLowerCase();
-      return hay.includes(q);
-    });
+    items = items.filter((p) =>
+      `${p.name} ${p.relPath} ${p.collection} ${(p.tags || []).join(" ")}`.toLowerCase().includes(q)
+    );
   }
+  return items;
+}
 
+function renderPresetHeader() {
+  const col = getCollection(state.view);
+  const titles = { all: "All presets", favorites: "Favorites", current: "Active config" };
+  $("browser-title").textContent = titles[state.view] || col?.name || "";
+  const desc = state.view === "current" ? displayConfigPath() : col?.description || "";
+  $("browser-desc").textContent = desc;
+  $("browser-desc").classList.toggle("hidden", !desc);
+  $("browser-repo-link").classList.toggle("hidden", !col);
+  if (col) $("browser-repo-link").href = col.url;
+}
+
+function renderPresetList() {
+  const listEl = $("preset-list");
+  const scrollTop = listEl.scrollTop;
+  const items = presetsInView();
   state.filteredPresets = items;
+
+  renderPresetHeader();
+  $("result-count").textContent = plural(state.view === "current" ? 1 : items.length, state.view === "current" ? "config" : "preset");
   listEl.innerHTML = "";
 
   if (state.view === "current") {
     const card = document.createElement("div");
-    card.className = "preset-card selected is-active-config";
+    card.className = "preset-card selected";
+    card.setAttribute("role", "option");
+    card.setAttribute("aria-selected", "true");
+    const applied = state.appState?.activePresetName;
     card.innerHTML = `
-      <div class="preset-card-top">
-        <span class="status-led"></span>
+      <div class="preset-text">
         <span class="preset-name">config.jsonc</span>
-      </div>
-      <div class="preset-meta-row">
-        <span>${escapeHtml(displayConfigPath())}</span>
+        <span class="preset-meta">${applied ? `From preset ${escapeHtml(applied)}` : "What fastfetch runs now"}</span>
       </div>
     `;
     card.addEventListener("click", () => {
@@ -360,130 +330,124 @@ function renderPresetList() {
     return;
   }
 
-  const viewingCol = getCollection(state.view);
-  if (viewingCol && !viewingCol.builtin && !viewingCol.synced) {
-    const isSyncing = viewingCol.syncStatus === "running";
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.innerHTML = `
-      <div class="empty-state-svg">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-      </div>
-      <h3>${escapeHtml(viewingCol.name)} not synced</h3>
-      <p>${escapeHtml(viewingCol.description)}</p>
-      ${
-        viewingCol.syncStatus === "error"
-          ? `<p style="color:var(--red)">${escapeHtml(viewingCol.syncMessage)}</p>`
-          : ""
-      }
-      <button class="btn-primary" id="btn-empty-sync" ${isSyncing ? "disabled" : ""}>
-        ${isSyncing ? "Syncing repository…" : `Download ${escapeHtml(viewingCol.repo)}`}
-      </button>
-    `;
-    listEl.appendChild(empty);
-    const btn = empty.querySelector("#btn-empty-sync");
-    if (btn) btn.addEventListener("click", () => triggerSync(viewingCol.id));
+  const col = getCollection(state.view);
+  if (col && !col.builtin && !col.synced) {
+    const isSyncing = col.syncStatus === "running";
+    listEl.appendChild(
+      emptyState({
+        title: "Not downloaded yet",
+        body: `This collection comes from ${col.repo} on GitHub`,
+        error: col.syncStatus === "error" ? col.syncMessage : "",
+        action: isSyncing ? "Downloading…" : "Download",
+        disabled: isSyncing,
+        onAction: () => triggerSync(col.id),
+      })
+    );
     return;
   }
 
-  if (viewingCol && viewingCol.synced && viewingCol.logoOnly && items.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    const count = viewingCol.logoCount || 0;
-    empty.innerHTML = `
-      <div class="empty-state-svg">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <rect x="3" y="3" width="18" height="18" rx="2"/>
-          <circle cx="8.5" cy="8.5" r="1.5"/>
-          <path d="M21 15l-5-5L5 21"/>
-        </svg>
-      </div>
-      <h3>${count} Logos Ready to Use</h3>
-      <p>This collection is a dedicated logo pack. Open the Logo Bank filtered to ${escapeHtml(viewingCol.name)} to pair any logo with your current preset.</p>
-      <button class="btn-primary" id="btn-open-pack-logos" type="button">
-        Browse ${count} Logos in Logo Bank
-      </button>
-    `;
-    listEl.appendChild(empty);
-    const btn = empty.querySelector("#btn-open-pack-logos");
-    if (btn) {
-      btn.addEventListener("click", () => {
-        openLogoBankForPack(viewingCol.id);
-      });
-    }
+  const filtering = state.searchQuery.trim() || state.tagFilter !== "all";
+
+  if (col?.logoOnly && items.length === 0 && !filtering) {
+    listEl.appendChild(
+      emptyState({
+        title: `${col.logoCount || 0} logos, no presets`,
+        body: "Pick a logo to use with the preset you have selected",
+        action: "Browse logos",
+        onAction: () => openLogoBankForPack(col.id),
+      })
+    );
     return;
   }
 
   if (items.length === 0) {
-    listEl.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-state-svg">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="M20 20l-3.5-3.5"/>
-          </svg>
-        </div>
-        <h3>No matching presets</h3>
-        <p>Adjust your filter or download more collections from the left rail.</p>
-      </div>
-    `;
+    listEl.appendChild(
+      state.view === "favorites" && !filtering
+        ? emptyState({ title: "No favorites yet", body: "Star a preset and it will show up here" })
+        : emptyState({
+            title: "No matching presets",
+            body: filtering ? "Try another word or style" : "",
+            action: filtering ? "Clear filters" : "",
+            onAction: clearPresetFilters,
+          })
+    );
     return;
   }
 
+  const favorites = new Set(state.appState?.favorites || []);
+  const grouped = state.view === "all" || state.view === "favorites";
+  let lastCollection = null;
+
   for (const preset of items) {
-    const col = getCollection(preset.collection);
-    const isSelected = preset.id === state.selectedPresetId;
-    const isActive = preset.id === state.appState?.activePresetId;
-    const isFav = favSet.has(preset.id);
-
-    const card = document.createElement("div");
-    card.className = `preset-card ${isSelected ? "selected" : ""} ${isActive ? "is-active-config" : ""}`;
-    card.dataset.presetId = preset.id;
-
-    const tagsHtml = (preset.tags || [])
-      .map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`)
-      .join("");
-
-    card.innerHTML = `
-      <div class="preset-card-top">
-        <span class="nav-dot" style="background:${col?.accent || "var(--signal)"}"></span>
-        <span class="preset-name" title="${escapeHtml(preset.relPath)}">${escapeHtml(preset.name)}</span>
-        <div class="preset-card-actions">
-          <button class="star-btn ${isFav ? "starred" : ""}" title="Toggle favorite">${isFav ? "★" : "☆"}</button>
-          <button class="quick-use-btn" title="Apply immediately in one click">USE</button>
-        </div>
-      </div>
-      <div class="preset-meta-row">
-        <span>${escapeHtml(preset.filename)}</span>
-        <span>${preset.moduleCount || 0} MOD</span>
-      </div>
-      ${tagsHtml ? `<div class="preset-tags">${tagsHtml}</div>` : ""}
-    `;
-
-    card.addEventListener("click", (e) => {
-      if (e.target.closest(".star-btn")) {
-        e.stopPropagation();
-        toggleFavorite(preset.id, !isFav);
-        return;
-      }
-      if (e.target.closest(".quick-use-btn")) {
-        e.stopPropagation();
-        selectPreset(preset.id, false).then(() => applyCurrentSelection(preset.id, card));
-        return;
-      }
-      selectPreset(preset.id, true);
-    });
-
-    card.addEventListener("dblclick", () => {
-      applyCurrentSelection(preset.id, card);
-    });
-
-    listEl.appendChild(card);
+    if (grouped && preset.collection !== lastCollection) {
+      lastCollection = preset.collection;
+      const label = document.createElement("div");
+      label.className = "group-label";
+      label.setAttribute("role", "presentation");
+      label.textContent = getCollection(preset.collection)?.name || preset.collection;
+      listEl.appendChild(label);
+    }
+    listEl.appendChild(presetRow(preset, favorites.has(preset.id)));
   }
+
+  const missing = (state.appState?.collections || []).filter((c) => !c.builtin && !c.synced);
+  if (state.view === "all" && missing.length > 0 && !filtering) {
+    const syncing = missing.some((c) => c.syncStatus === "running");
+    const callout = document.createElement("div");
+    callout.className = "list-callout";
+    callout.innerHTML = `
+      <p>${plural(missing.length, "more collection")} can be downloaded from GitHub</p>
+      <button type="button" class="btn" ${syncing ? "disabled" : ""}>${syncing ? "Downloading…" : "Download all"}</button>
+    `;
+    callout.querySelector("button").addEventListener("click", () => triggerSync("all"));
+    listEl.appendChild(callout);
+  }
+  listEl.scrollTop = scrollTop;
+}
+
+function clearPresetFilters() {
+  state.searchQuery = "";
+  state.tagFilter = "all";
+  $("search-input").value = "";
+  $("tag-filter").value = "all";
+  renderPresetList();
+}
+
+function presetRow(preset, isFav) {
+  const isSelected = preset.id === state.selectedPresetId;
+  const isActive = preset.id === state.appState?.activePresetId;
+  const card = document.createElement("div");
+  card.className = `preset-card ${isSelected ? "selected" : ""}`;
+  card.dataset.presetId = preset.id;
+  card.title = preset.relPath;
+  card.setAttribute("role", "option");
+  card.setAttribute("aria-selected", String(isSelected));
+
+  const meta = [plural(preset.moduleCount || 0, "module"), (preset.tags || []).join(", ")].filter(Boolean).join(" · ");
+  card.innerHTML = `
+    <div class="preset-text">
+      <span class="preset-name">${escapeHtml(preset.name)}</span>
+      <span class="preset-meta">${isActive ? `<span class="applied">Applied</span> · ` : ""}${escapeHtml(meta)}</span>
+    </div>
+    <div class="preset-card-actions">
+      <button class="quick-use-btn" title="Apply this preset">Apply</button>
+      <button class="icon-btn star-btn ${isFav ? "starred" : ""}" title="${isFav ? "Remove from favorites" : "Add to favorites"}" aria-label="Favorite" aria-pressed="${isFav}">${icon("star")}</button>
+    </div>
+  `;
+
+  card.addEventListener("click", (e) => {
+    if (e.target.closest(".star-btn")) {
+      toggleFavorite(preset.id, !isFav);
+    } else if (e.target.closest(".quick-use-btn")) {
+      selectPreset(preset.id, false).then(() => applyCurrentSelection(preset.id));
+    } else {
+      selectPreset(preset.id, true);
+    }
+  });
+  card.addEventListener("dblclick", (e) => {
+    if (!e.target.closest("button")) applyCurrentSelection(preset.id);
+  });
+  return card;
 }
 
 /* ================= LIVE PREVIEW ================= */
@@ -497,19 +461,13 @@ async function selectPreset(presetId, playSound = true) {
   const col = preset ? getCollection(preset.collection) : null;
 
   document.querySelectorAll(".preset-card").forEach((el) => {
-    el.classList.toggle("selected", el.dataset.presetId === presetId);
+    const selected = el.dataset.presetId === presetId;
+    el.classList.toggle("selected", selected);
+    el.setAttribute("aria-selected", String(selected));
   });
 
   $("preview-title").textContent = preset ? preset.name : presetId;
-  $("preview-subtitle").textContent = preset ? preset.relPath : "";
-  const colBadge = $("preview-collection-badge");
-  if (col) {
-    colBadge.textContent = col.name;
-    colBadge.style.color = col.accent;
-    colBadge.classList.remove("hidden");
-  } else {
-    colBadge.classList.add("hidden");
-  }
+  $("preview-subtitle").textContent = preset ? [col?.name, preset.relPath].filter(Boolean).join(" · ") : "";
   $("terminal-cmd").textContent = `fastfetch --config ${preset ? preset.filename : "config.jsonc"}`;
   $("btn-apply").disabled = false;
   updateActivePill();
@@ -520,9 +478,8 @@ async function selectPreset(presetId, playSound = true) {
 async function selectCurrentConfig() {
   state.selectedPresetId = "__current__";
   state.customJsonc = null;
-  $("preview-title").textContent = "Active Fastfetch Config";
+  $("preview-title").textContent = "Active config";
   $("preview-subtitle").textContent = displayConfigPath();
-  $("preview-collection-badge").classList.add("hidden");
   $("terminal-cmd").textContent = "fastfetch";
   $("btn-apply").disabled = false;
   updateActivePill();
@@ -560,7 +517,7 @@ async function runLivePreview() {
     if (seq !== state.previewSeq) return;
 
     if (!res.ok) {
-      $("terminal-output").textContent = `Error: ${res.error || "Preview failed"}`;
+      $("terminal-output").textContent = res.error || "Preview failed";
       return;
     }
 
@@ -569,18 +526,16 @@ async function runLivePreview() {
       $("jsonc-editor").value = state.originalJsonc;
     }
 
-    const stage = $("terminal-stage");
-    stage.classList.remove("snap-in");
-    void stage.offsetWidth;
-    $("terminal-output").innerHTML = res.html || `<span style="color:var(--text-2)">(No output)</span>`;
-    stage.classList.add("snap-in");
+    $("terminal-output").innerHTML = res.html || `<span class="muted">No output</span>`;
 
     const logoSlot = $("terminal-logo-slot");
     const logoImg = $("terminal-logo-img");
     if (res.logoImagePath) {
       logoImg.onerror = () => {
         logoSlot.classList.add("hidden");
+        fitPreview();
       };
+      logoImg.onload = fitPreview;
       logoImg.src = `/api/asset?path=${encodeURIComponent(res.logoImagePath)}`;
       logoSlot.classList.remove("hidden");
       applyLiveLogoPreviewSizing();
@@ -588,6 +543,7 @@ async function runLivePreview() {
       logoSlot.classList.add("hidden");
       logoImg.removeAttribute("src");
     }
+    fitPreview();
 
     const noticeBar = $("preview-notice");
     if (res.logoNotice) {
@@ -607,9 +563,70 @@ async function runLivePreview() {
   }
 }
 
+const FIT_MIN = 8.5;
+const FIT_MAX = 14;
+
+/* Share of the widest line that nearly all lines stay within, so one very long line can't shrink the rest. */
+function typicalLineRatio(text) {
+  const lengths = text.split("\n").map((line) => line.trimEnd().length).filter(Boolean).sort((a, b) => a - b);
+  if (lengths.length < 20) return 1;
+  return lengths[Math.floor(lengths.length * 0.95) - 1] / lengths[lengths.length - 1];
+}
+
+/* Scale the text so the lines fit. Everything in the stage is sized in em. */
+function fitPreview() {
+  const root = document.documentElement.style;
+  if (state.autoFit) {
+    const body = $("terminal-body");
+    const pad = parseFloat(getComputedStyle(body).paddingLeft) * 2;
+    root.setProperty("--term-font-size", `${FIT_MAX}px`);
+    const output = $("terminal-output");
+    const overflow = output.getBoundingClientRect().width * (1 - typicalLineRatio(output.textContent));
+    const natural = $("terminal-stage").getBoundingClientRect().width - overflow;
+    const size = natural > 0 ? (FIT_MAX * (body.clientWidth - pad)) / natural : FIT_MAX;
+    state.fontSize = Math.max(FIT_MIN, Math.min(FIT_MAX, Math.floor(size * 10) / 10));
+  }
+  root.setProperty("--term-font-size", `${state.fontSize}px`);
+  $("btn-font-fit").classList.toggle("active", state.autoFit);
+}
+
+function setZoom(delta) {
+  state.autoFit = false;
+  state.fontSize = Math.max(8, Math.min(22, state.fontSize + delta));
+  fitPreview();
+}
+
+function setTerminalTheme(theme) {
+  const option = document.querySelector(`.theme-option[data-term-theme="${CSS.escape(theme)}"]`);
+  if (!option) return;
+  document.body.dataset.termTheme = theme;
+  localStorage.setItem("ff-studio-term-theme", theme);
+  $("theme-name").textContent = option.textContent.trim();
+  document.querySelectorAll(".theme-option").forEach((o) => o.setAttribute("aria-checked", String(o === option)));
+}
+
+function toggleThemeMenu(open) {
+  $("theme-popover").classList.toggle("hidden", !open);
+  $("btn-theme").setAttribute("aria-expanded", String(open));
+}
+
+/* Open one side panel ("logos" or "editor"), or close both with null. */
+function showPanel(which) {
+  $("logo-drawer").classList.toggle("hidden", which !== "logos");
+  $("editor-drawer").classList.toggle("hidden", which !== "editor");
+  $("btn-toggle-logos").setAttribute("aria-expanded", String(which === "logos"));
+  $("btn-toggle-editor").setAttribute("aria-expanded", String(which === "editor"));
+}
+
+function openPanel() {
+  if (!$("logo-drawer").classList.contains("hidden")) return "logos";
+  if (!$("editor-drawer").classList.contains("hidden")) return "editor";
+  return null;
+}
+
 /* ================= APPLY, SYNC, FAVORITES, BACKUPS ================= */
 
-async function applyCurrentSelection(overridePresetId = null, sourceCard = null) {
+async function applyCurrentSelection(overridePresetId = null) {
   const targetId = overridePresetId || state.selectedPresetId;
   if (!targetId) return;
 
@@ -639,21 +656,13 @@ async function applyCurrentSelection(overridePresetId = null, sourceCard = null)
       return;
     }
 
-    // Tactile lock-in audio + emerald LED pulse
     audio?.apply();
     const termWin = $("terminal-window");
-    termWin.classList.remove("apply-flash");
-    void termWin.offsetWidth;
     termWin.classList.add("apply-flash");
     setTimeout(() => termWin.classList.remove("apply-flash"), 700);
 
-    if (sourceCard) {
-      sourceCard.classList.add("apply-pulse");
-      setTimeout(() => sourceCard.classList.remove("apply-pulse"), 600);
-    }
-
-    const backupMsg = res.backupFile ? " · backup saved" : "";
-    showToast(`Applied "${res.presetName}"${backupMsg}`, "success");
+    const backupMsg = res.backupFile ? ". Previous config backed up" : "";
+    showToast(`Applied ${res.presetName}${backupMsg}`, "success");
     await refreshAll(true);
   } catch (err) {
     audio?.error();
@@ -674,15 +683,15 @@ async function triggerSync(collectionId) {
     const remoteCount = (state.appState?.collections || []).filter((c) => !c.builtin).length;
     showToast(
       collectionId === "all"
-        ? `Syncing all ${remoteCount} GitHub config packs…`
-        : `Syncing ${getCollection(collectionId)?.name || collectionId}…`,
+        ? `Updating ${remoteCount} collections`
+        : `Downloading ${getCollection(collectionId)?.name || collectionId}`,
       "info"
     );
     await refreshAll(true);
     startSyncPolling();
   } catch (err) {
     audio?.error();
-    showToast(`Sync failed: ${err.message}`, "error");
+    showToast(`Download failed: ${err.message}`, "error");
   }
 }
 
@@ -745,27 +754,17 @@ async function openBackupsModal() {
   list.innerHTML = "";
 
   if (backups.length === 0) {
-    list.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-state-svg">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-        </div>
-        <h3>No snapshots yet</h3>
-        <p>Your previous config.jsonc is automatically backed up before every Apply.</p>
-      </div>
-    `;
+    list.appendChild(emptyState({ title: "No backups yet", body: "The first one is made when you apply a preset" }));
   } else {
     for (const b of backups) {
       const row = document.createElement("div");
       row.className = "backup-row";
       row.innerHTML = `
         <div class="backup-info">
-          <span class="backup-name">${escapeHtml(b.filename)}</span>
-          <span class="backup-meta">${escapeHtml(b.createdAt)} · ${(b.size / 1024).toFixed(1)} KB</span>
+          <span class="backup-name">${escapeHtml(b.createdAt)}</span>
+          <span class="backup-meta">${escapeHtml(b.filename)} · ${(b.size / 1024).toFixed(1)} KB</span>
         </div>
-        <button class="btn-secondary-sm">Restore</button>
+        <button class="btn">Restore</button>
       `;
       row.querySelector("button").addEventListener("click", async () => {
         const res = await api("/api/backup/restore", {
@@ -798,37 +797,18 @@ function openLogoBankForPack(packId) {
   state.logoSearchQuery = "";
   state.logoDisplayLimit = 96;
   $("logo-search-input").value = "";
-  document.querySelectorAll(".logo-kind-tabs .pill").forEach((p) => {
+  document.querySelectorAll(".logo-kind-tabs .tab").forEach((p) => {
     p.classList.toggle("active", p.dataset.logoKind === "all");
   });
   const packSel = $("logo-pack-filter");
   if (packSel) packSel.value = packId;
 
-  const logoDrawer = $("logo-drawer");
-  if (logoDrawer.classList.contains("hidden")) {
-    logoDrawer.classList.remove("hidden");
-    $("editor-drawer").classList.add("hidden");
-    $("btn-toggle-logos").classList.add("active");
-    $("btn-toggle-editor").classList.remove("active");
-    audio?.drawer(true);
-  } else {
-    audio?.select();
-  }
+  audio?.drawer(true);
+  showPanel("logos");
   renderLogoGrid();
 }
 
-function updateLogoDrawerHeader() {
-  const uploadCount = state.logos.filter((l) => l.collection === "uploads").length;
-  const imgCount = state.logos.filter((l) => l.kind === "image" && l.collection !== "uploads").length;
-  const asciiCount = state.logos.filter((l) => l.kind === "ascii").length;
-  const distroCount = state.distros.length;
-  const parts = [];
-  if (distroCount) parts.push(`${distroCount} distros`);
-  if (uploadCount) parts.push(`${uploadCount} uploaded`);
-  if (imgCount) parts.push(`${imgCount} logos`);
-  if (asciiCount) parts.push(`${asciiCount} ASCII`);
-  $("logo-drawer-sub").textContent = parts.length ? parts.join(" · ") : "Upload PNG/SVG or pick a distro logo";
-
+function updateLogoPackFilter() {
   // Populate pack filter dropdown dynamically
   const packSel = $("logo-pack-filter");
   if (packSel) {
@@ -840,8 +820,8 @@ function updateLogoDrawerHeader() {
     }
 
     const ordered = [];
-    if (counts.has("uploads")) ordered.push(["uploads", `My Uploads (${counts.get("uploads")})`]);
-    if (counts.has("studio")) ordered.push(["studio", `Studio Built-in (${counts.get("studio")})`]);
+    if (counts.has("uploads")) ordered.push(["uploads", `Your uploads (${counts.get("uploads")})`]);
+    if (counts.has("studio")) ordered.push(["studio", `Studio (${counts.get("studio")})`]);
     for (const col of state.appState?.collections || []) {
       if (counts.has(col.id)) {
         ordered.push([col.id, `${col.name} (${counts.get(col.id)})`]);
@@ -854,41 +834,23 @@ function updateLogoDrawerHeader() {
     }
 
     const prevVal = state.logoPackFilter;
-    packSel.innerHTML = `<option value="all">All Packs (${state.logos.length})</option>` +
+    packSel.innerHTML = `<option value="all">All collections (${state.logos.length})</option>` +
       ordered.map(([id, label]) => `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`).join("");
     if (prevVal !== "all" && !counts.has(prevVal)) {
       state.logoPackFilter = "all";
     }
     packSel.value = state.logoPackFilter;
   }
-
-  // Update "All Distros" pill count dynamically
-  const allDistrosPill = document.querySelector('[data-distro-scope="all"]');
-  if (allDistrosPill && distroCount) {
-    allDistrosPill.textContent = `All ${distroCount}`;
-  }
 }
 
 function applyLiveLogoPreviewSizing() {
-  const s = state.logoSizing;
-  const slot = $("terminal-logo-slot");
-  if (!slot) return;
-
-  // Approximate character-cell scaling (1 terminal col ≈ 8.2px, 1 row ≈ 17.5px)
-  const pxW = Math.round(s.width * 8.2);
-  document.documentElement.style.setProperty("--logo-preview-w", `${pxW}px`);
-  if (s.height && s.height > 0) {
-    const pxH = Math.round(s.height * 17.5);
-    document.documentElement.style.setProperty("--logo-preview-h", `${pxH}px`);
-    document.documentElement.style.setProperty(
-      "--logo-preview-fit",
-      s.preserveAspectRatio ? "contain" : "fill"
-    );
-  } else {
-    document.documentElement.style.setProperty("--logo-preview-h", "auto");
-    document.documentElement.style.setProperty("--logo-preview-fit", "contain");
-  }
-  slot.style.paddingTop = `${Math.max(0, s.paddingTop) * 8}px`;
+  const { width, height, preserveAspectRatio, paddingTop } = state.logoSizing;
+  const root = document.documentElement.style;
+  root.setProperty("--logo-cols", width);
+  root.setProperty("--logo-height", height > 0 ? `${height * 1.32}em` : "auto");
+  root.setProperty("--logo-fit", height > 0 && !preserveAspectRatio ? "fill" : "contain");
+  root.setProperty("--logo-pad", Math.max(0, paddingTop));
+  fitPreview();
 }
 
 function syncResizePanelUI() {
@@ -906,7 +868,7 @@ function syncResizePanelUI() {
 
   const lockBtn = $("btn-aspect-lock");
   lockBtn.classList.toggle("active", s.preserveAspectRatio);
-  lockBtn.textContent = s.preserveAspectRatio ? "Ratio: Lock" : "Ratio: Free";
+  lockBtn.setAttribute("aria-pressed", String(s.preserveAspectRatio));
 
   document.querySelectorAll(".size-preset-btn").forEach((b) => {
     b.classList.toggle("active", Number(b.dataset.sizeW) === s.width && s.height === 0);
@@ -931,6 +893,13 @@ function updateImageOverrideSizing(triggerBackendRefresh = true) {
   }
 }
 
+function logoOverrideText() {
+  const { label, mode } = state.logoOverride;
+  const { width, height } = state.logoSizing;
+  const size = mode === "image" ? `, ${width} columns${height ? ` by ${height} rows` : ""}` : "";
+  return `Logo: ${label || mode}${size}`;
+}
+
 function setLogoOverride(override) {
   if (override && override.mode === "image") {
     state.logoOverride = {
@@ -948,11 +917,7 @@ function setLogoOverride(override) {
 
   const bar = $("logo-override-bar");
   if (state.logoOverride) {
-    const sizeTxt =
-      state.logoOverride.mode === "image"
-        ? ` · ${state.logoSizing.width}w${state.logoSizing.height ? "×" + state.logoSizing.height + "h" : ""}`
-        : "";
-    $("logo-override-text").textContent = `LOGO · ${state.logoOverride.label || state.logoOverride.mode}${sizeTxt}`;
+    $("logo-override-text").textContent = logoOverrideText();
     bar.classList.remove("hidden");
   } else {
     bar.classList.add("hidden");
@@ -968,12 +933,12 @@ async function handleLogoFileUpload(file) {
   const allowed = /\.(png|svg|jpe?g|webp|gif)$/i;
   if (!allowed.test(file.name)) {
     audio?.error();
-    showToast("Please upload a PNG, SVG, JPG, WEBP, or GIF file.", "error");
+    showToast("Use a PNG, SVG, JPG, WEBP or GIF file", "error");
     return;
   }
   if (file.size > 10 * 1024 * 1024) {
     audio?.error();
-    showToast("File is too large (max 10 MB).", "error");
+    showToast("That file is over 10 MB", "error");
     return;
   }
 
@@ -1002,24 +967,18 @@ async function handleLogoFileUpload(file) {
     }
 
     audio?.apply();
-    const note = res.convertedFromSvg ? " (SVG rasterized to crisp PNG for Fastfetch)" : "";
-    showToast(`Uploaded "${res.logo.name}"${note}`, "success");
+    const note = res.convertedFromSvg ? ", converted to PNG" : "";
+    showToast(`Uploaded ${res.logo.name}${note}`, "success");
 
     await refreshAll(true);
 
-    // Ensure Logo drawer is visible so user sees resize sliders right away
-    const logoDrawer = $("logo-drawer");
-    if (logoDrawer.classList.contains("hidden")) {
-      logoDrawer.classList.remove("hidden");
-      $("editor-drawer").classList.add("hidden");
-      $("btn-toggle-logos").classList.add("active");
-      $("btn-toggle-editor").classList.remove("active");
-    }
+    // Show the size controls right away
+    showPanel("logos");
 
     setLogoOverride({
       mode: "image",
       path: res.logo.filePath,
-      label: `${res.logo.name} (Uploaded)`,
+      label: res.logo.name,
     });
   } catch (err) {
     audio?.error();
@@ -1059,12 +1018,7 @@ function renderLogoGrid() {
     }
 
     if (distros.length === 0) {
-      grid.innerHTML = `
-        <div class="empty-state" style="grid-column: 1 / -1">
-          <h3>No matching distro logos</h3>
-          <p>Try searching for Arch, Fedora, Ubuntu, NixOS, CachyOS, Mint, Kali, Gentoo, or macOS.</p>
-        </div>
-      `;
+      grid.appendChild(emptyState({ title: "No matching distros", body: "Try arch, fedora, nixos or mint" }));
       return;
     }
 
@@ -1074,14 +1028,10 @@ function renderLogoGrid() {
       const tile = document.createElement("button");
       tile.type = "button";
       tile.className = `distro-tile ${isSel ? "selected" : ""}`;
-      tile.title = `Use built-in ${d.name} logo (${d.id})`;
-      const subLabel = d.isSmall ? "small" : d.aliases?.length ? d.aliases[0] : "builtin";
+      tile.title = d.id;
       tile.innerHTML = `
-        <span class="distro-dot" style="background:${d.accent}"></span>
-        <div class="distro-info">
-          <span class="distro-name">${escapeHtml(d.name)}</span>
-          <span class="distro-sub">${escapeHtml(subLabel)}</span>
-        </div>
+        <span class="distro-name">${escapeHtml(d.name)}</span>
+        ${d.isSmall ? `<span class="distro-sub">small</span>` : ""}
       `;
       tile.addEventListener("click", () => {
         audio?.select();
@@ -1089,7 +1039,7 @@ function renderLogoGrid() {
           mode: "distro",
           distro: d.id,
           color: state.distroColor,
-          label: `${d.name}${state.distroColor !== "auto" ? " · " + state.distroColor : ""}`,
+          label: `${d.name}${state.distroColor !== "auto" ? ", " + state.distroColor : ""}`,
         });
       });
       grid.appendChild(tile);
@@ -1099,8 +1049,8 @@ function renderLogoGrid() {
       const remaining = distros.length - visibleDistros.length;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "load-more-logos-btn";
-      btn.textContent = `Load More Distros (+180 · ${remaining} remaining)`;
+      btn.className = "btn";
+      btn.textContent = `Show ${Math.min(180, remaining)} more of ${remaining}`;
       btn.addEventListener("click", () => {
         audio?.click();
         state.distroDisplayLimit += 180;
@@ -1130,19 +1080,11 @@ function renderLogoGrid() {
   }
 
   if (items.length === 0) {
-    grid.innerHTML = `
-      <div class="empty-state" style="grid-column: 1 / -1">
-        <div class="empty-state-svg">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <path d="M21 15l-5-5L5 21"/>
-          </svg>
-        </div>
-        <h3>No logos match this filter</h3>
-        <p>Upload your own PNG/SVG above, switch packs, or sync all GitHub packs for 700+ logos.</p>
-      </div>
-    `;
+    grid.appendChild(
+      state.logoKindFilter === "uploads" && !q
+        ? emptyState({ title: "No uploads yet", body: "Images you upload are kept here" })
+        : emptyState({ title: "No matching logos", body: "Try another word or collection" })
+    );
     return;
   }
 
@@ -1154,7 +1096,7 @@ function renderLogoGrid() {
     tile.title = `${logo.name} (${logo.collectionName})`;
 
     const deleteBtnHtml = logo.deletable
-      ? `<button type="button" class="logo-delete-btn" title="Delete uploaded logo">×</button>`
+      ? `<button type="button" class="logo-delete-btn" title="Delete this upload" aria-label="Delete this upload">${icon("close")}</button>`
       : "";
 
     if (logo.kind === "image") {
@@ -1168,7 +1110,7 @@ function renderLogoGrid() {
     } else {
       const thumbInner = logo.preview
         ? `<pre class="logo-ascii-preview">${escapeHtml(logo.preview)}</pre>`
-        : `<span class="logo-ascii-badge">ASCII<br/>${escapeHtml(logo.category)}</span>`;
+        : `<span class="logo-tile-name">No preview</span>`;
       tile.innerHTML = `
         <div class="logo-thumb-box">${thumbInner}</div>
         <div class="logo-tile-name">${escapeHtml(logo.name)}</div>
@@ -1188,7 +1130,7 @@ function renderLogoGrid() {
             if (state.logoOverride?.path === logo.filePath) {
               setLogoOverride(null);
             }
-            showToast(`Removed "${logo.name}"`, "info");
+            showToast(`Deleted ${logo.name}`, "info");
             await refreshAll(true);
           }
         } catch (err) {
@@ -1212,8 +1154,8 @@ function renderLogoGrid() {
     const remaining = items.length - slice.length;
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "load-more-logos-btn";
-    btn.textContent = `Load More Logos (+96 · ${remaining} remaining)`;
+    btn.className = "btn";
+    btn.textContent = `Show ${Math.min(96, remaining)} more of ${remaining}`;
     btn.addEventListener("click", () => {
       audio?.click();
       state.logoDisplayLimit += 96;
@@ -1237,10 +1179,15 @@ function bindEvents() {
     updateSoundToggleUI();
   });
 
-  $("btn-replay-intro").addEventListener("click", () => playIntroSequence(1650));
+  $("btn-replay-intro").addEventListener("click", () => {
+    document.body.classList.remove("sidebar-open");
+    playIntroSequence(1650);
+  });
+  $("btn-menu").addEventListener("click", () => document.body.classList.add("sidebar-open"));
+  $("sidebar-scrim").addEventListener("click", () => document.body.classList.remove("sidebar-open"));
   $("btn-sync-all").addEventListener("click", () => triggerSync("all"));
 
-  document.querySelectorAll(".nav-item").forEach((btn) => {
+  document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => setView(btn.dataset.view));
   });
 
@@ -1249,11 +1196,8 @@ function bindEvents() {
     renderPresetList();
   });
 
-  $("filter-pills").addEventListener("click", (e) => {
-    const pill = e.target.closest(".pill");
-    if (!pill) return;
-    state.tagFilter = pill.dataset.tag;
-    document.querySelectorAll("#filter-pills .pill").forEach((p) => p.classList.toggle("active", p === pill));
+  $("tag-filter").addEventListener("change", (e) => {
+    state.tagFilter = e.target.value;
     renderPresetList();
   });
 
@@ -1272,7 +1216,7 @@ function bindEvents() {
       });
       if (res.ok) {
         audio?.sync();
-        showToast(`Opened live preview in ${res.terminal}`, "success");
+        showToast(`Opened in ${res.terminal}`, "success");
       } else {
         audio?.error();
         showToast(res.error || "Could not launch terminal", "error");
@@ -1284,26 +1228,9 @@ function bindEvents() {
   });
 
   const toggleDrawer = (which) => {
-    const logoDrawer = $("logo-drawer");
-    const editorDrawer = $("editor-drawer");
-    const logoBtn = $("btn-toggle-logos");
-    const editorBtn = $("btn-toggle-editor");
-
-    if (which === "logos") {
-      const opening = logoDrawer.classList.contains("hidden");
-      logoDrawer.classList.toggle("hidden", !opening);
-      editorDrawer.classList.add("hidden");
-      logoBtn.classList.toggle("active", opening);
-      editorBtn.classList.remove("active");
-      audio?.drawer(opening);
-    } else if (which === "editor") {
-      const opening = editorDrawer.classList.contains("hidden");
-      editorDrawer.classList.toggle("hidden", !opening);
-      logoDrawer.classList.add("hidden");
-      editorBtn.classList.toggle("active", opening);
-      logoBtn.classList.remove("active");
-      audio?.drawer(opening);
-    }
+    const opening = openPanel() !== which;
+    showPanel(opening ? which : null);
+    audio?.drawer(opening);
   };
 
   $("btn-toggle-logos").addEventListener("click", () => toggleDrawer("logos"));
@@ -1362,9 +1289,7 @@ function bindEvents() {
   // Live Logo Resize Controls
   const updateOverrideBannerText = () => {
     if (state.logoOverride?.mode === "image") {
-      const s = state.logoSizing;
-      const sizeTxt = ` · ${s.width}w${s.height ? "×" + s.height + "h" : ""}`;
-      $("logo-override-text").textContent = `LOGO · ${state.logoOverride.label || "Custom"}${sizeTxt}`;
+      $("logo-override-text").textContent = logoOverrideText();
     }
   };
 
@@ -1421,12 +1346,12 @@ function bindEvents() {
     renderLogoGrid();
   });
 
-  document.querySelectorAll(".logo-kind-tabs .pill").forEach((pill) => {
+  document.querySelectorAll(".logo-kind-tabs .tab").forEach((pill) => {
     pill.addEventListener("click", () => {
       state.logoKindFilter = pill.dataset.logoKind;
       state.logoDisplayLimit = 96;
       state.distroDisplayLimit = 180;
-      document.querySelectorAll(".logo-kind-tabs .pill").forEach((p) => p.classList.toggle("active", p === pill));
+      document.querySelectorAll(".logo-kind-tabs .tab").forEach((p) => p.classList.toggle("active", p === pill));
       renderLogoGrid();
     });
   });
@@ -1452,27 +1377,31 @@ function bindEvents() {
         mode: "distro",
         distro: state.logoOverride.distro,
         color: state.distroColor,
-        label: `${baseName}${state.distroColor !== "auto" ? " · " + state.distroColor : ""}`,
+        label: `${baseName}${state.distroColor !== "auto" ? ", " + state.distroColor : ""}`,
       });
     }
   });
 
-  $("theme-switcher").addEventListener("click", (e) => {
-    const dot = e.target.closest(".theme-dot");
-    if (!dot) return;
-    document.body.dataset.termTheme = dot.dataset.theme;
-    document.querySelectorAll(".theme-dot").forEach((d) => d.classList.toggle("active", d === dot));
+  $("btn-theme").addEventListener("click", () => toggleThemeMenu($("theme-popover").classList.contains("hidden")));
+  $("theme-popover").addEventListener("click", (e) => {
+    const option = e.target.closest(".theme-option");
+    if (!option) return;
+    setTerminalTheme(option.dataset.termTheme);
+    toggleThemeMenu(false);
+    $("btn-theme").focus({ focusVisible: false });
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest("#theme-switcher")) toggleThemeMenu(false);
   });
 
-  $("btn-font-dec").addEventListener("click", () => {
-    state.fontSize = Math.max(9.5, state.fontSize - 1);
-    document.documentElement.style.setProperty("--term-font-size", `${state.fontSize}px`);
+  $("btn-font-dec").addEventListener("click", () => setZoom(-1));
+  $("btn-font-inc").addEventListener("click", () => setZoom(1));
+  $("btn-font-fit").addEventListener("click", () => {
+    state.autoFit = true;
+    fitPreview();
   });
-
-  $("btn-font-inc").addEventListener("click", () => {
-    state.fontSize = Math.min(20, state.fontSize + 1);
-    document.documentElement.style.setProperty("--term-font-size", `${state.fontSize}px`);
-  });
+  new ResizeObserver(() => fitPreview()).observe($("terminal-window"));
+  document.fonts?.ready.then(() => fitPreview());
 
   $("btn-refresh-preview").addEventListener("click", () => runLivePreview());
 
@@ -1513,7 +1442,6 @@ function bindEvents() {
     audio?.intro();
     replayAboutLogo();
   });
-  $("btn-close-about").addEventListener("click", closeAbout);
   $("btn-close-about-x").addEventListener("click", closeAbout);
   $("about-modal").addEventListener("click", (e) => {
     if (e.target === $("about-modal")) closeAbout();
@@ -1523,13 +1451,13 @@ function bindEvents() {
     const statusEl = $("about-update-status");
     const btn = $("btn-check-updates");
     btn.disabled = true;
-    statusEl.textContent = "Checking GitHub releases…";
+    statusEl.textContent = "Checking…";
     try {
       const res = await api("/api/check-updates");
       if (res.ok) {
         if (res.updateAvailable) {
           audio?.sync();
-          statusEl.innerHTML = `<a href="${escapeHtml(res.url)}" target="_blank" rel="noopener" style="color:var(--green);text-decoration:underline">${escapeHtml(res.message)}</a>`;
+          statusEl.innerHTML = `<a href="${escapeHtml(res.url)}" target="_blank" rel="noopener">${escapeHtml(res.message)}</a>`;
         } else {
           audio?.toggle(true);
           statusEl.textContent = res.message;
@@ -1548,21 +1476,29 @@ function bindEvents() {
 
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
-    const typing = tag === "INPUT" || tag === "TEXTAREA";
+    const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    const modalOpen = !$("backups-modal").classList.contains("hidden") || !$("about-modal").classList.contains("hidden");
 
-    if (e.key === "/" && !typing) {
+    if (e.key === "/" && !typing && !modalOpen) {
       e.preventDefault();
       audio?.click();
       $("search-input").focus();
       return;
     }
     if (e.key === "Escape") {
-      closeBackups();
-      closeAbout();
-      if (typing) document.activeElement.blur();
+      if (!$("theme-popover").classList.contains("hidden")) toggleThemeMenu(false);
+      else if (modalOpen) {
+        closeBackups();
+        closeAbout();
+      } else if (typing) document.activeElement.blur();
+      else if (document.body.classList.contains("sidebar-open")) document.body.classList.remove("sidebar-open");
+      else if (openPanel()) {
+        showPanel(null);
+        audio?.drawer(false);
+      }
       return;
     }
-    if (typing) return;
+    if (typing || modalOpen) return;
 
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (state.filteredPresets.length === 0) return;
@@ -1575,8 +1511,8 @@ function bindEvents() {
       const next = state.filteredPresets[nextIdx];
       selectPreset(next.id, true);
       const card = document.querySelector(`.preset-card[data-preset-id="${CSS.escape(next.id)}"]`);
-      card?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    } else if (e.key === "Enter" && state.selectedPresetId) {
+      card?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && state.selectedPresetId && !document.activeElement?.matches("button, a")) {
       e.preventDefault();
       applyCurrentSelection();
     }
@@ -1586,6 +1522,7 @@ function bindEvents() {
 /* ================= INIT ================= */
 
 bindEvents();
+setTerminalTheme(localStorage.getItem("ff-studio-term-theme") || "carbon");
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get("no_intro") !== "1") {
   playIntroSequence(1550);

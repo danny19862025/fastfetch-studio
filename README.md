@@ -218,7 +218,7 @@ cd fastfetch-studio
 > - **Automatic prerequisite install:** Run `./install-macos.sh --install-deps` to install missing `fastfetch`, `git`, or `python3` via Homebrew and create `Fastfetch Studio.app` in one step.
 > - **Browser / Server modes:** Use `./launch-macos.command --browser` or `./launch-macos.command --server --port 8765`.
 > - **Uninstall `.app` bundle:** Run `./install-macos.sh --uninstall`.
-> - **Image logos on macOS:** **Kitty**, **Ghostty**, **WezTerm**, and **iTerm2** render PNG/photo logos natively. For Apple Terminal.app, switch **Renderer** to **`Chafa (Any Term)`** (after `brew install chafa`).
+> - **Image logos on macOS:** **Kitty**, **Ghostty**, **WezTerm**, and **iTerm2** render PNG/photo logos natively. For Apple Terminal.app, switch **Renderer** to **`Chafa`** (after `brew install chafa`).
 
 ---
 
@@ -252,14 +252,15 @@ cd fastfetch-studio
 
 | Action | How |
 |---|---|
-| **Sync community packs** | Click **Sync 13 GitHub Packs** (or **GET** on any individual pack) |
-| **Preview presets rapidly** | Click any card or press `↑` / `↓` arrow keys |
-| **One-click apply** | Click **USE** on a card, **Apply Config**, double-click a card, or press `Enter` |
+| **Sync community packs** | Click the refresh icon next to **Collections**, or the icon on any single collection |
+| **Preview presets rapidly** | Click any row or press `↑` / `↓` arrow keys |
+| **One-click apply** | Click **Apply**, double-click a row, or press `Enter` |
 | **Search presets** | Press `/` to focus the search bar |
 | **Upload & resize custom logo** | Click **Logo** → upload or drag & drop any PNG / SVG / JPG / WEBP (you can also drop an image directly onto the terminal preview) |
-| **Toggle hover/click sound** | Click the **SFX / MUTE** button in the top toolbar |
+| **Toggle hover/click sound** | Click the speaker icon at the bottom of the sidebar |
+| **Fit or zoom the preview** | Text fits the window by default; use `−` / `+` to zoom and **Fit** to go back |
 | **Replay startup animation** | Click the top-left emblem in the sidebar |
-| **Restore previous config** | Click **Backups & Restore** at the bottom-left |
+| **Restore previous config** | Click **Backups** at the bottom-left |
 
 ---
 
@@ -294,7 +295,7 @@ cd fastfetch-studio
 ## Troubleshooting
 
 - **Icons look like missing squares (`□`):** Install a Nerd Font (such as `JetBrainsMono Nerd Font`) and set it as your terminal's font (in Windows Terminal: *Settings → Profiles → Defaults → Appearance → Font face*).
-- **Custom photo/PNG logo doesn't render in Alacritty, Konsole, or Windows Terminal:** Alacritty doesn't support the Kitty graphics protocol natively. Open the **Logo** drawer and change **Renderer** to **`Chafa (Any Term)`** (or **`Sixel`** for Windows Terminal 1.22+ / WezTerm), or use **Kitty**, **Ghostty**, or **WezTerm**.
+- **Custom photo/PNG logo doesn't render in Alacritty, Konsole, or Windows Terminal:** Alacritty doesn't support the Kitty graphics protocol natively. Open the **Logo** drawer and change **Renderer** to **`Chafa`** (or **`Sixel`** for Windows Terminal 1.22+ / WezTerm), or use **Kitty**, **Ghostty**, or **WezTerm**.
 - **Native window fails to open on a headless/minimal setup:** Run `./launch.sh --browser` (Linux), `./launch-macos.command --browser` (macOS), or `.\launch.bat --browser` (Windows) to use your web browser directly.
 - **PowerShell script execution policy blocks `.ps1` scripts:** Use `.\launch.bat` and `.\install-windows.bat` (they work out of the box on default Windows PowerShell without changing ExecutionPolicy).
 

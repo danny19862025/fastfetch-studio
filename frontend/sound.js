@@ -347,37 +347,12 @@ class SoundEngine {
   }
 }
 
-/* Tactile Visual Micro-FX (Click pulse + Cursor specular sheen) */
-function spawnClickRipple(el, event) {
-  if (!el || !event) return;
-  const rect = el.getBoundingClientRect();
-  if (!rect.width || !rect.height) return;
-
-  const ripple = document.createElement("span");
-  ripple.className = "fx-ripple";
-  const size = Math.max(rect.width, rect.height) * 0.9;
-  const x = event.clientX ? event.clientX - rect.left - size / 2 : rect.width / 2 - size / 2;
-  const y = event.clientY ? event.clientY - rect.top - size / 2 : rect.height / 2 - size / 2;
-
-  ripple.style.width = `${size}px`;
-  ripple.style.height = `${size}px`;
-  ripple.style.left = `${x}px`;
-  ripple.style.top = `${y}px`;
-
-  if (getComputedStyle(el).position === "static") {
-    el.style.position = "relative";
-  }
-  el.appendChild(ripple);
-  setTimeout(() => ripple.remove(), 460);
-}
-
 function attachGlobalTactileFX(audio) {
   const INTERACTIVE_SEL =
-    "button, .preset-card, .col-card, .logo-tile, .distro-tile, .theme-dot, .repo-link, .brand-emblem, .about-link-btn, .about-app-chip";
+    "button, .preset-card, .logo-tile, .about-link-btn, .about-app-chip";
 
   let lastHoverTarget = null;
 
-  // Hover sound + cursor specular highlight tracking
   document.addEventListener(
     "pointerover",
     (e) => {
@@ -392,27 +367,9 @@ function attachGlobalTactileFX(audio) {
     { passive: true }
   );
 
-  // Subtle mouse-tracking light sheen on cards
-  document.addEventListener(
-    "pointermove",
-    (e) => {
-      const card = e.target.closest(".preset-card, .col-card, .logo-tile");
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      card.style.setProperty("--mx", `${mx}px`);
-      card.style.setProperty("--my", `${my}px`);
-    },
-    { passive: true }
-  );
-
-  // Tactile click ripple + generic button click sound
   document.addEventListener("pointerdown", (e) => {
     const target = e.target.closest(INTERACTIVE_SEL);
     if (!target || target.disabled) return;
-
-    spawnClickRipple(target, e);
 
     // Specific controls trigger their own signature sound in app.js
     if (

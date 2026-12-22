@@ -630,8 +630,7 @@ def prepare_config(
                         cfg["logo"] = {"padding": logo.get("padding", {"top": 1})}
                         mutated = True
                         info["logoNotice"] = (
-                            f"Preset referenced '{src}' (not found locally) — using default OS logo. "
-                            "Use 'Swap Logo' to pick any custom sticker or ASCII art!"
+                            f"The logo this preset uses ({src}) isn't on this machine, so your distro logo is shown"
                         )
         elif ltype in ("kitty", "kitty-direct", "kitty-icat", "sixel", "iterm", "chafa") and not src:
             if for_preview:
@@ -648,9 +647,9 @@ def prepare_config(
     if cmd_mutated:
         mutated = True
         unique_missing = ", ".join(dict.fromkeys(skipped_cmds))
-        cmd_note = f"Auto-skipped unavailable command module(s): {unique_missing}"
+        cmd_note = f"Skipped modules that need commands you don't have: {unique_missing}"
         if info["logoNotice"]:
-            info["logoNotice"] = f"{info['logoNotice']} · {cmd_note}"
+            info["logoNotice"] = f"{info['logoNotice']}. {cmd_note}"
         else:
             info["logoNotice"] = cmd_note
 

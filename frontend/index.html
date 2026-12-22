@@ -7,6 +7,29 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body data-term-theme="carbon">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.94 5.95 6.56.96-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.96z"/></symbol>
+    <symbol id="i-file-check" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15l2 2 4-4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+  </svg>
+
   <!-- FLOATING INTRO LOGO OVERLAY (used in browser mode or when replayed) -->
   <div id="intro-splash" class="intro-splash hidden" role="presentation" title="Click to skip">
     <div class="intro-center">
@@ -51,538 +74,300 @@
     </div>
   </div>
 
-  <!-- MAIN APPLICATION SHELL -->
   <div class="app-shell">
-    <!-- LEFT SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <button id="btn-replay-intro" class="brand-emblem" title="Replay startup logo animation">
-          <svg class="brand-logo-svg" width="24" height="18" viewBox="0 0 112 82" fill="none">
+        <button id="btn-replay-intro" class="brand-emblem" title="Replay startup animation" aria-label="Replay startup animation">
+          <svg class="brand-logo-svg" width="44" height="32" viewBox="0 0 112 82" fill="none" aria-hidden="true">
             <path class="brand-svg-echo" d="M12 16 L36 41 L12 66" stroke="rgba(244,246,248,0.36)" stroke-width="8" stroke-linecap="square"/>
-            <path class="brand-svg-main" d="M32 16 L58 41 L32 66" stroke="currentColor" stroke-width="9" stroke-linecap="square"/>
+            <path class="brand-svg-main" d="M32 16 L58 41 L32 66" stroke="#f4f6f8" stroke-width="9" stroke-linecap="square"/>
             <line class="brand-svg-cursor" x1="64" y1="64" x2="100" y2="64" stroke="#ff5c35" stroke-width="9" stroke-linecap="square"/>
             <circle class="brand-svg-led" cx="96" cy="20" r="5.5" fill="#ff5c35"/>
           </svg>
         </button>
         <div class="brand-text">
-          <div class="brand-title-row">
-            <h1 class="brand-title-animated">FASTFETCH</h1>
-            <span class="brand-tag">STUDIO</span>
-          </div>
-          <span id="ff-version" class="version-pill">fastfetch --version</span>
+          <h1>Fastfetch Studio</h1>
+          <span id="ff-version" class="brand-version">fastfetch</span>
         </div>
       </div>
 
-      <button id="btn-sync-all" class="btn-sync-all" title="Clone or update all GitHub preset repositories">
-        <svg class="btn-svg sync-spin-target" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-          <path d="M3 3v5h5"/>
-          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-          <path d="M16 16h5v5"/>
-        </svg>
-        <span class="btn-label">Sync All GitHub Packs</span>
-      </button>
+      <nav class="nav-group" aria-label="Library">
+        <button class="nav-item active" data-view="all"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="nav-title">All presets</span><span class="count" id="count-all">0</span></button>
+        <button class="nav-item" data-view="favorites"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span class="nav-title">Favorites</span><span class="count" id="count-favorites">0</span></button>
+        <button class="nav-item" data-view="current"><svg class="icon" aria-hidden="true"><use href="#i-file-check"/></svg><span class="nav-title">Active config</span></button>
+      </nav>
 
-      <div class="nav-section">
-        <div class="nav-label">INDEX</div>
-        <button class="nav-item active" data-view="all">
-          <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="3" y="3" width="7" height="7" rx="1"/>
-            <rect x="14" y="3" width="7" height="7" rx="1"/>
-            <rect x="3" y="14" width="7" height="7" rx="1"/>
-            <rect x="14" y="14" width="7" height="7" rx="1"/>
-          </svg>
-          <span class="nav-title">All Presets</span>
-          <span class="nav-count" id="count-all">0</span>
-        </button>
-        <button class="nav-item" data-view="favorites">
-          <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-          </svg>
-          <span class="nav-title">Favorites</span>
-          <span class="nav-count" id="count-favorites">0</span>
-        </button>
-        <button class="nav-item" data-view="current">
-          <span class="status-led"></span>
-          <span class="nav-title">Active Config</span>
-          <span class="nav-badge-mini" id="badge-active-dot">Live</span>
-        </button>
-      </div>
-
-      <div class="nav-section collections-section">
-        <div class="nav-label" id="collections-nav-label">COLLECTIONS · 14</div>
+      <div class="collections-section">
+        <div class="section-label">
+          <span>Collections</span>
+          <button id="btn-sync-all" class="icon-btn" title="Update all collections" aria-label="Update all collections"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+        </div>
         <div id="collections-list" class="collections-list"></div>
       </div>
 
       <div class="sidebar-footer">
-        <div class="footer-btn-row">
-          <button id="btn-backups" class="footer-btn">
-            <span class="footer-btn-left">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                <path d="M3 3v5h5"/>
-                <path d="M12 7v5l3 2"/>
-              </svg>
-              Backups
-            </span>
-            <span class="nav-count" id="count-backups">0</span>
-          </button>
-          <button id="btn-about" class="footer-btn footer-btn-compact" title="About Fastfetch Studio">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="16" x2="12" y2="12"/>
-              <line x1="12" y1="8" x2="12.01" y2="8"/>
-            </svg>
-            About
-          </button>
-        </div>
-        <div class="active-path-box" id="active-config-status">
-          <span class="muted">TARGET</span> <code>~/.config/fastfetch/config.jsonc</code>
-        </div>
+        <button id="btn-backups" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="nav-title">Backups</span><span class="count" id="count-backups">0</span></button>
+        <button id="btn-sound-toggle" class="icon-btn" title="Turn sound off" aria-label="Interface sound" aria-pressed="true"><svg class="icon sound-icon-on" aria-hidden="true"><use href="#i-sound"/></svg><svg class="icon sound-icon-off hidden" aria-hidden="true"><use href="#i-mute"/></svg></button>
+        <button id="btn-about" class="icon-btn" title="About" aria-label="About Fastfetch Studio"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
       </div>
     </aside>
+    <div id="sidebar-scrim" class="sidebar-scrim"></div>
 
-    <!-- MIDDLE PANE: Preset Browser -->
-    <section class="browser-pane">
-      <div class="browser-header">
-        <div class="collection-banner" id="collection-banner">
-          <div class="banner-top">
-            <h2 id="browser-title">All Presets</h2>
-            <a id="browser-repo-link" class="repo-link hidden" target="_blank" rel="noopener">
-              SOURCE
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M7 17L17 7M7 7h10v10"/>
-              </svg>
-            </a>
-          </div>
-          <p id="browser-desc" class="banner-desc">
-            Select a preset for instant PTY preview, or press Use to write config.jsonc in one click.
-          </p>
+    <section class="browser-pane" aria-label="Presets">
+      <header class="browser-header">
+        <div class="browser-title-row">
+          <button id="btn-menu" class="icon-btn menu-btn" aria-label="Show collections"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+          <h2 id="browser-title">All presets</h2>
+          <a id="browser-repo-link" class="icon-btn hidden" target="_blank" rel="noopener" title="Open on GitHub" aria-label="Open on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-
+        <p id="browser-desc" class="browser-desc hidden"></p>
         <div class="search-row">
-          <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="M20 20l-3.5-3.5"/>
-          </svg>
-          <input
-            type="search"
-            id="search-input"
-            placeholder="Filter presets…"
-            autocomplete="off"
-          />
-          <kbd class="kbd-hint">/</kbd>
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="search-input" placeholder="Search" aria-label="Search presets" autocomplete="off" />
+          <kbd>/</kbd>
         </div>
-
-        <div class="filter-pills" id="filter-pills">
-          <button class="pill active" data-tag="all">All</button>
-          <button class="pill" data-tag="Nerd Fonts">Nerd Fonts</button>
-          <button class="pill" data-tag="Rounded">Rounded</button>
-          <button class="pill" data-tag="Boxed">Boxed</button>
-          <button class="pill" data-tag="Image Logo">Image Logo</button>
+        <div class="list-meta">
+          <span id="result-count">0 presets</span>
+          <select id="tag-filter" class="select-quiet" aria-label="Filter by style">
+            <option value="all">Any style</option>
+            <option value="Nerd Fonts">Nerd Fonts</option>
+            <option value="Rounded">Rounded</option>
+            <option value="Boxed">Boxed</option>
+            <option value="Palette">Palette</option>
+            <option value="Image Logo">Image logo</option>
+            <option value="Compact Logo">Compact logo</option>
+            <option value="No Logo">No logo</option>
+          </select>
         </div>
-      </div>
-
-      <div id="preset-list" class="preset-list"></div>
+      </header>
+      <div id="preset-list" class="preset-list" role="listbox" aria-label="Presets"></div>
     </section>
 
-    <!-- RIGHT PANE: Live Preview & Controls -->
     <main class="preview-pane">
       <header class="preview-toolbar">
         <div class="preview-meta">
-          <div class="preview-title-row">
-            <h2 id="preview-title">Select a preset</h2>
-            <span id="preview-collection-badge" class="col-pill hidden"></span>
-            <span id="preview-active-pill" class="active-pill hidden">
-              <span class="pill-led"></span>APPLIED
-            </span>
-          </div>
-          <div id="preview-subtitle" class="preview-subtitle">
-            ↑ / ↓ navigate · Enter applies immediately
+          <h2 id="preview-title">No preset selected</h2>
+          <div class="preview-subtitle">
+            <span id="preview-active-pill" class="applied hidden">Applied</span>
+            <span id="preview-subtitle">Choose one from the list</span>
           </div>
         </div>
-
         <div class="preview-actions">
-          <button id="btn-sound-toggle" class="btn-icon-pill sound-on" title="Toggle tactile hover & click audio">
-            <svg class="sound-icon-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-            </svg>
-            <svg class="sound-icon-off hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-              <line x1="23" y1="9" x2="17" y2="15"/>
-              <line x1="17" y1="9" x2="23" y2="15"/>
-            </svg>
-            <span class="sound-label">SFX</span>
-          </button>
-
-          <button id="btn-toggle-logos" class="btn-secondary" title="Pick from 700+ stickers, Studio logos, custom ASCII, or 544 distro logos">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <path d="M21 15l-5-5L5 21"/>
-            </svg>
-            Logo
-          </button>
-          <button id="btn-toggle-editor" class="btn-secondary" title="Inspect or edit JSONC live">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <polyline points="16 18 22 12 16 6"/>
-              <polyline points="8 6 2 12 8 18"/>
-            </svg>
-            JSONC
-          </button>
-          <button id="btn-open-terminal" class="btn-secondary" title="Preview natively in Kitty / Alacritty / Konsole">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <polyline points="4 17 10 11 4 5"/>
-              <line x1="12" y1="19" x2="20" y2="19"/>
-            </svg>
-            Terminal
-          </button>
-          <button id="btn-apply" class="btn-primary" disabled>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-            <span>Apply Config</span>
-          </button>
+          <button id="btn-toggle-logos" class="btn" title="Change the logo" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span class="btn-text">Logo</span></button>
+          <button id="btn-toggle-editor" class="btn" title="Edit the JSONC source" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span class="btn-text">Source</span></button>
+          <button id="btn-open-terminal" class="btn" title="Run in a real terminal"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span class="btn-text">Terminal</span></button>
+          <button id="btn-apply" class="btn btn-primary" disabled><span>Apply</span></button>
         </div>
       </header>
 
-      <!-- Logo Override Strip -->
-      <div id="logo-override-bar" class="logo-override-bar hidden">
-        <span id="logo-override-text">Logo Override: Default OS</span>
-        <button id="btn-clear-logo-override" class="btn-ghost-sm">Reset Logo</button>
-      </div>
-
-      <!-- Notice Banner -->
-      <div id="preview-notice" class="notice-bar hidden">
-        <span id="preview-notice-text"></span>
-        <button id="btn-notice-pick-logo" class="btn-ghost-sm">Choose Logo</button>
-      </div>
-
-      <!-- Main Workspace -->
       <div class="preview-workspace">
-        <div class="terminal-wrapper">
+        <div class="preview-column">
+          <div id="logo-override-bar" class="strip hidden">
+            <span id="logo-override-text"></span>
+            <button id="btn-clear-logo-override" class="link-btn">Reset logo</button>
+          </div>
+          <div id="preview-notice" class="strip hidden">
+            <span id="preview-notice-text"></span>
+            <button id="btn-notice-pick-logo" class="link-btn">Choose logo</button>
+          </div>
+
           <div id="terminal-window" class="terminal-window">
             <div class="terminal-chrome">
-              <div class="chrome-left">
-                <span class="chrome-led"></span>
-                <div class="terminal-cmd" id="terminal-cmd">fastfetch</div>
-              </div>
+              <div class="terminal-cmd"><span class="prompt" aria-hidden="true">❯</span><span id="terminal-cmd">fastfetch</span></div>
               <div class="terminal-controls">
-                <div class="theme-switcher" id="theme-switcher" title="ANSI color scheme">
-                  <button class="theme-dot active" data-theme="carbon" style="--swatch:#f1f3f5" title="Carbon"></button>
-                  <button class="theme-dot" data-theme="mocha" style="--swatch:#cba6f7" title="Catppuccin Mocha"></button>
-                  <button class="theme-dot" data-theme="tokyo" style="--swatch:#7aa2f7" title="Tokyo Night"></button>
-                  <button class="theme-dot" data-theme="nord" style="--swatch:#88c0d0" title="Nord"></button>
-                  <button class="theme-dot" data-theme="gruvbox" style="--swatch:#fabd2f" title="Gruvbox"></button>
+                <div class="theme-menu" id="theme-switcher">
+                  <button type="button" id="btn-theme" class="theme-trigger" aria-haspopup="menu" aria-expanded="false" title="Preview color scheme"><span class="palette-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="theme-name">Carbon</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+                  <div id="theme-popover" class="theme-popover hidden" role="menu" aria-label="Preview color scheme">
+                    <button type="button" class="theme-option" role="menuitemradio" data-term-theme="carbon"><span class="palette-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Carbon</span></button>
+                    <button type="button" class="theme-option" role="menuitemradio" data-term-theme="mocha"><span class="palette-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Catppuccin Mocha</span></button>
+                    <button type="button" class="theme-option" role="menuitemradio" data-term-theme="tokyo"><span class="palette-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Tokyo Night</span></button>
+                    <button type="button" class="theme-option" role="menuitemradio" data-term-theme="nord"><span class="palette-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Nord</span></button>
+                    <button type="button" class="theme-option" role="menuitemradio" data-term-theme="gruvbox"><span class="palette-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Gruvbox</span></button>
+                  </div>
                 </div>
                 <div class="zoom-controls">
-                  <button id="btn-font-dec" class="icon-btn-xs" title="Decrease font size">A-</button>
-                  <button id="btn-font-inc" class="icon-btn-xs" title="Increase font size">A+</button>
-                  <button id="btn-refresh-preview" class="icon-btn-xs" title="Re-run live fastfetch">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                      <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
-                      <path d="M21 3v5h-5"/>
-                    </svg>
-                  </button>
+                  <button id="btn-font-dec" class="icon-btn" title="Smaller text" aria-label="Smaller text"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+                  <button id="btn-font-fit" class="zoom-fit active" title="Fit text to the window">Fit</button>
+                  <button id="btn-font-inc" class="icon-btn" title="Larger text" aria-label="Larger text"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
                 </div>
+                <button id="btn-refresh-preview" class="icon-btn" title="Run again" aria-label="Run fastfetch again"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
               </div>
             </div>
-
             <div class="terminal-body" id="terminal-body">
-              <div id="preview-loading" class="preview-loading hidden">
-                <div class="loader-bars" aria-hidden="true"><span></span><span></span><span></span></div>
-                <span>EXECUTING FASTFETCH PTY</span>
-              </div>
+              <div id="preview-loading" class="preview-loading hidden" role="status">Running fastfetch</div>
               <div class="terminal-stage" id="terminal-stage">
-                <div id="terminal-logo-slot" class="terminal-logo-slot hidden">
-                  <img id="terminal-logo-img" alt="Custom Fastfetch Logo" />
-                </div>
+                <div id="terminal-logo-slot" class="terminal-logo-slot hidden"><img id="terminal-logo-img" alt="Custom logo" /></div>
                 <pre id="terminal-output" class="terminal-output"></pre>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Logo & Sticker Picker Drawer -->
-        <aside id="logo-drawer" class="side-drawer hidden">
+        <aside id="logo-drawer" class="side-drawer hidden" aria-label="Logo">
           <div class="drawer-header">
-            <div>
-              <h3>Logo &amp; Sticker Bank</h3>
-              <p class="drawer-sub" id="logo-drawer-sub">Upload photo/SVG/PNG or pick a sticker</p>
-            </div>
-            <button id="btn-close-logos" class="icon-btn" aria-label="Close">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
-            </button>
+            <h3>Logo</h3>
+            <button id="btn-close-logos" class="icon-btn" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
           </div>
 
-          <!-- Upload User Photo / PNG / SVG -->
-          <div class="upload-section">
-            <input
-              type="file"
-              id="logo-file-input"
-              class="hidden"
-              accept=".png,.svg,.jpg,.jpeg,.webp,.gif,image/png,image/svg+xml,image/jpeg,image/webp,image/gif"
-            />
-            <button id="logo-upload-zone" class="upload-dropzone" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-              <div class="upload-drop-text">
-                <span class="upload-title">Upload Photo · PNG · SVG</span>
-                <span class="upload-sub">Click or drag &amp; drop to replace distro logo</span>
-              </div>
-            </button>
-          </div>
-
-          <!-- Live Logo Resize & Layout Controls -->
-          <div id="logo-resize-panel" class="resize-panel hidden">
-            <div class="resize-header">
-              <span class="resize-title">LOGO SIZE &amp; FIT</span>
-              <div class="size-presets">
-                <button type="button" class="size-preset-btn" data-size-w="18">S</button>
-                <button type="button" class="size-preset-btn" data-size-w="28">M</button>
-                <button type="button" class="size-preset-btn" data-size-w="40">L</button>
-              </div>
+          <div class="drawer-controls">
+            <div class="segmented" role="group" aria-label="Logo source">
+              <button class="mode-chip active" data-logo-mode="preset">Preset</button>
+              <button class="mode-chip" data-logo-mode="default">Distro</button>
+              <button class="mode-chip" data-logo-mode="small">Small</button>
+              <button class="mode-chip" data-logo-mode="none">None</button>
             </div>
 
-            <div class="slider-row">
-              <div class="slider-label-row">
+            <input type="file" id="logo-file-input" class="hidden" accept=".png,.svg,.jpg,.jpeg,.webp,.gif,image/png,image/svg+xml,image/jpeg,image/webp,image/gif" />
+            <button id="logo-upload-zone" class="upload-zone" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span class="upload-title">Upload an image</span><span class="upload-sub">or drop it here</span></button>
+
+            <div id="logo-resize-panel" class="resize-panel hidden">
+              <div class="field-row">
+                <span class="field-label">Size</span>
+                <div class="segmented size-presets">
+                  <button type="button" class="size-preset-btn" data-size-w="18">Small</button>
+                  <button type="button" class="size-preset-btn" data-size-w="28">Medium</button>
+                  <button type="button" class="size-preset-btn" data-size-w="40">Large</button>
+                </div>
+              </div>
+              <div class="field-row">
                 <label for="logo-width-slider">Width</label>
-                <span id="logo-width-val" class="slider-val">28 cols</span>
+                <input type="range" id="logo-width-slider" min="8" max="56" step="1" value="28" />
+                <span id="logo-width-val" class="field-val">28 cols</span>
               </div>
-              <input type="range" id="logo-width-slider" min="8" max="56" step="1" value="28" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-label-row">
+              <div class="field-row">
                 <label for="logo-height-slider">Height</label>
-                <span id="logo-height-val" class="slider-val">Auto</span>
+                <input type="range" id="logo-height-slider" min="0" max="34" step="1" value="0" />
+                <span id="logo-height-val" class="field-val">Auto</span>
               </div>
-              <input type="range" id="logo-height-slider" min="0" max="34" step="1" value="0" />
-            </div>
-
-            <div class="resize-options-grid">
-              <div class="resize-opt">
-                <label for="logo-pad-top">Top Pad</label>
+              <div class="field-row">
+                <label for="logo-pad-top">Top padding</label>
                 <input type="number" id="logo-pad-top" min="0" max="10" value="1" />
+                <button type="button" id="btn-aspect-lock" class="check-btn active" aria-pressed="true">Keep ratio</button>
               </div>
-              <div class="resize-opt">
+              <div class="field-row">
                 <label for="logo-protocol">Renderer</label>
                 <select id="logo-protocol">
                   <option value="auto">Auto</option>
                   <option value="kitty">Kitty</option>
-                  <option value="kitty-direct">Kitty Direct</option>
-                  <option value="chafa">Chafa (Any Term)</option>
+                  <option value="kitty-direct">Kitty direct</option>
+                  <option value="chafa">Chafa, works in any terminal</option>
                   <option value="sixel">Sixel</option>
                 </select>
               </div>
-              <button type="button" id="btn-aspect-lock" class="aspect-lock-btn active" title="Preserve image aspect ratio">
-                Ratio: Lock
-              </button>
             </div>
           </div>
 
-          <div class="quick-logo-modes">
-            <button class="mode-chip active" data-logo-mode="preset">Preset</button>
-            <button class="mode-chip" data-logo-mode="default">OS Logo</button>
-            <button class="mode-chip" data-logo-mode="small">Small OS</button>
-            <button class="mode-chip" data-logo-mode="none">No Logo</button>
-          </div>
-
-          <div class="drawer-search-row">
-            <div class="drawer-search-controls">
-              <input type="search" id="logo-search-input" placeholder="Search 544 distros, Studio pack, stickers &amp; ASCII…" />
-              <select id="logo-pack-filter" class="logo-pack-select" title="Filter logos by pack">
-                <option value="all">All Packs</option>
-              </select>
+          <div class="drawer-filter">
+            <div class="logo-kind-tabs" role="group" aria-label="Logo type">
+              <button class="tab active" data-logo-kind="all">All</button>
+              <button class="tab" data-logo-kind="distros">Distros</button>
+              <button class="tab" data-logo-kind="image">Images</button>
+              <button class="tab" data-logo-kind="ascii">ASCII</button>
+              <button class="tab" data-logo-kind="uploads">Uploads</button>
             </div>
-            <div class="logo-kind-tabs">
-              <button class="pill active" data-logo-kind="all">All</button>
-              <button class="pill" data-logo-kind="distros">Distros</button>
-              <button class="pill" data-logo-kind="uploads">Uploads</button>
-              <button class="pill" data-logo-kind="image">Stickers</button>
-              <button class="pill" data-logo-kind="ascii">ASCII</button>
+            <div class="search-row">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <input type="search" id="logo-search-input" placeholder="Search" aria-label="Search logos" />
             </div>
-          </div>
-
-          <!-- Built-in Distro Filter & Color Strip (shown on Distros tab) -->
-          <div id="distro-controls" class="distro-controls hidden">
-            <div class="distro-sub-tabs">
-              <button type="button" class="pill active" data-distro-scope="popular">Popular</button>
-              <button type="button" class="pill" data-distro-scope="all">All Distros</button>
-              <button type="button" class="pill" data-distro-scope="small">Small Only</button>
-            </div>
-            <div class="distro-color-row">
-              <span class="distro-color-label">COLOR</span>
-              <div class="distro-swatches" id="distro-swatches">
-                <button type="button" class="distro-swatch active" data-distro-color="auto" title="Default distro colors">A</button>
-                <button type="button" class="distro-swatch" data-distro-color="cyan" style="--dc:#38bdf8" title="Cyan"></button>
-                <button type="button" class="distro-swatch" data-distro-color="blue" style="--dc:#60a5fa" title="Blue"></button>
-                <button type="button" class="distro-swatch" data-distro-color="red" style="--dc:#f87171" title="Red"></button>
-                <button type="button" class="distro-swatch" data-distro-color="green" style="--dc:#34d399" title="Green"></button>
-                <button type="button" class="distro-swatch" data-distro-color="yellow" style="--dc:#fbbf24" title="Yellow"></button>
-                <button type="button" class="distro-swatch" data-distro-color="magenta" style="--dc:#c084fc" title="Magenta"></button>
-                <button type="button" class="distro-swatch" data-distro-color="white" style="--dc:#f1f5f9" title="White"></button>
+            <select id="logo-pack-filter" aria-label="Filter logos by collection"><option value="all">All collections</option></select>
+            <div id="distro-controls" class="distro-controls hidden">
+              <div class="segmented">
+                <button type="button" class="active" data-distro-scope="popular">Popular</button>
+                <button type="button" data-distro-scope="all">All</button>
+                <button type="button" data-distro-scope="small">Small</button>
+              </div>
+              <div class="distro-swatches" id="distro-swatches" role="group" aria-label="Logo color">
+              <button type="button" class="distro-swatch swatch-auto active" data-distro-color="auto" title="Original colors">Auto</button>
+              <button type="button" class="distro-swatch" data-distro-color="cyan" style="--dc:#38bdf8" title="Cyan" aria-label="Cyan"></button>
+              <button type="button" class="distro-swatch" data-distro-color="blue" style="--dc:#60a5fa" title="Blue" aria-label="Blue"></button>
+              <button type="button" class="distro-swatch" data-distro-color="red" style="--dc:#f87171" title="Red" aria-label="Red"></button>
+              <button type="button" class="distro-swatch" data-distro-color="green" style="--dc:#34d399" title="Green" aria-label="Green"></button>
+              <button type="button" class="distro-swatch" data-distro-color="yellow" style="--dc:#fbbf24" title="Yellow" aria-label="Yellow"></button>
+              <button type="button" class="distro-swatch" data-distro-color="magenta" style="--dc:#c084fc" title="Magenta" aria-label="Magenta"></button>
+              <button type="button" class="distro-swatch" data-distro-color="white" style="--dc:#f1f5f9" title="White" aria-label="White"></button>
               </div>
             </div>
           </div>
 
-          <div id="logo-grid" class="logo-grid"></div>
-          <div id="logo-load-more" class="logo-load-more hidden"></div>
+          <div class="logo-scroll">
+            <div id="logo-grid" class="logo-grid"></div>
+            <div id="logo-load-more" class="logo-load-more hidden"></div>
+          </div>
         </aside>
 
-        <!-- JSONC Live Editor Drawer -->
-        <aside id="editor-drawer" class="side-drawer editor-drawer hidden">
+        <aside id="editor-drawer" class="side-drawer editor-drawer hidden" aria-label="Source">
           <div class="drawer-header">
-            <div>
-              <h3>JSONC Source</h3>
-              <p class="drawer-sub">Live edit and re-preview before applying</p>
-            </div>
-            <div class="editor-header-actions">
-              <button id="btn-editor-preview" class="btn-secondary-sm">Run Preview</button>
-              <button id="btn-editor-reset" class="btn-ghost-sm">Reset</button>
-              <button id="btn-close-editor" class="icon-btn" aria-label="Close">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M18 6L6 18M6 6l12 12"/>
-                </svg>
-              </button>
-            </div>
+            <h3>Source</h3>
+            <button id="btn-close-editor" class="icon-btn" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
           </div>
-          <textarea id="jsonc-editor" class="jsonc-editor" spellcheck="false"></textarea>
+          <textarea id="jsonc-editor" class="jsonc-editor" spellcheck="false" aria-label="JSONC source"></textarea>
+          <div class="editor-footer">
+            <button id="btn-editor-reset" class="btn btn-quiet">Reset</button>
+            <button id="btn-editor-preview" class="btn">Run preview</button>
+          </div>
         </aside>
       </div>
     </main>
   </div>
 
-  <!-- Backups Modal -->
   <div id="backups-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="backups-title">
       <div class="modal-header">
         <div>
-          <h3>Config Snapshots</h3>
-          <p class="drawer-sub">Automatic backup created before every Apply.</p>
+          <h3 id="backups-title">Backups</h3>
+          <p>Your config is saved here each time you apply a preset</p>
         </div>
-        <button id="btn-close-backups" class="icon-btn" aria-label="Close">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12"/>
-          </svg>
-        </button>
+        <button id="btn-close-backups" class="icon-btn" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <div id="backups-list" class="backups-list"></div>
     </div>
   </div>
 
-  <!-- About Modal (with animated Fastfetch Studio logo, Buy Me a Coffee, Distro/Dotfiles & Other Websites) -->
   <div id="about-modal" class="modal-backdrop hidden">
-    <div class="modal-card about-modal-card">
-      <div class="modal-header">
-        <div>
-          <h3>About Fastfetch Studio</h3>
-        </div>
-        <button id="btn-close-about-x" class="icon-btn" aria-label="Close About" title="Close About">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12"/>
+    <div class="modal-card about-card" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <button id="btn-close-about-x" class="icon-btn about-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div class="about-hero">
+        <button type="button" id="about-animated-logo" class="about-logo" title="Replay animation" aria-label="Replay logo animation">
+          <svg class="about-logo-svg" width="84" height="62" viewBox="0 0 112 82" fill="none" aria-hidden="true">
+            <path class="about-draw-echo" d="M12 16 L36 41 L12 66" stroke="rgba(244,246,248,0.36)" stroke-width="8" stroke-linecap="square"/>
+            <path class="about-draw-main" d="M32 16 L58 41 L32 66" stroke="#f4f6f8" stroke-width="9" stroke-linecap="square"/>
+            <line class="about-draw-cursor" x1="64" y1="64" x2="100" y2="64" stroke="#ff5c35" stroke-width="9" stroke-linecap="square"/>
+            <circle class="about-draw-led" cx="96" cy="20" r="5.5" fill="#ff5c35"/>
           </svg>
         </button>
+        <h3 id="about-title">Fastfetch Studio</h3>
+        <p class="about-version">Version 1.0.0 by Danny Rudd</p>
+        <p class="about-desc">Preview Fastfetch configs with real output from your own machine, change the logo, then apply one. Your previous config is always backed up.</p>
       </div>
-
-      <div class="about-body">
-        <div class="about-hero">
-          <button type="button" id="about-animated-logo" class="about-logo-box" title="Click to replay logo animation">
-            <svg class="about-logo-svg" width="54" height="40" viewBox="0 0 112 82" fill="none">
-              <path class="about-draw-echo" d="M12 16 L36 41 L12 66" stroke="rgba(244,246,248,0.36)" stroke-width="7.5" stroke-linecap="square" stroke-linejoin="miter"/>
-              <path class="about-draw-main" d="M32 16 L58 41 L32 66" stroke="#f4f6f8" stroke-width="8.5" stroke-linecap="square" stroke-linejoin="miter"/>
-              <line class="about-draw-cursor" x1="64" y1="64" x2="100" y2="64" stroke="#ff5c35" stroke-width="8.5" stroke-linecap="square"/>
-              <circle class="about-draw-led" cx="96" cy="20" r="5.2" fill="#ff5c35"/>
-            </svg>
-          </button>
-          <div class="about-identity">
-            <div class="about-app-name">FASTFETCH <span class="about-slash">//</span> STUDIO</div>
-            <div class="about-version">Version 1.0.0 · 14 Collections · 700+ Logos &amp; 544 Built-in Distros</div>
-            <div class="about-author">Created by Danny Rudd</div>
-          </div>
+      <div class="about-links">
+        <a class="about-link-btn" href="https://danny19862025.github.io/fastfetch-studio/" target="_blank" rel="noopener"><span>Website</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+        <a class="about-link-btn" href="https://github.com/danny19862025" target="_blank" rel="noopener"><span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+        <a class="about-link-btn" href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener"><span>Buy me a coffee</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+      </div>
+      <div class="about-more">
+        <h4>Other apps by Danny</h4>
+        <div class="about-apps">
+          <a class="about-app-chip" href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener">ArchEasy</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/dotfiles/" target="_blank" rel="noopener">Dotfiles</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener">Spotlight</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener">FileWheel</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/easy-file/" target="_blank" rel="noopener">Easy File</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener">Orbit Files</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/prism-monitor/" target="_blank" rel="noopener">Prism Monitor</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener">Easy Notch</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener">Sidestage</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/Pulse/" target="_blank" rel="noopener">Pulse Music</a>
+          <a class="about-app-chip" href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener">Still Clock</a>
         </div>
-
-        <div class="about-overview">
-          <p class="about-desc">
-            One-click Fastfetch configuration studio for Linux, macOS &amp; Windows. Live-preview 175+ presets with real ANSI output, browse 700+ custom logos, stickers &amp; ASCII art plus 544 built-in distro logos, upload &amp; resize your own PNG/SVG/photo artwork, edit JSONC live, and restore automatic backups anytime.
-          </p>
-
-          <div class="about-links">
-            <a class="about-link-btn about-coffee-btn" href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener" title="Support Danny on Buy Me a Coffee">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
-                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
-                <line x1="6" y1="2" x2="6" y2="4"/>
-                <line x1="10" y1="2" x2="10" y2="4"/>
-                <line x1="14" y1="2" x2="14" y2="4"/>
-              </svg>
-              <span>Buy Me a Coffee</span>
-            </a>
-
-            <a class="about-link-btn" href="https://danny19862025.github.io/fastfetch-studio/" target="_blank" rel="noopener" title="Open Fastfetch Studio Website">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="2" y1="12" x2="22" y2="12"/>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-              </svg>
-              <span>Fastfetch Studio Website</span>
-            </a>
-
-            <a class="about-link-btn" href="https://danny19862025.github.io/dotfiles/" target="_blank" rel="noopener" title="Open Danny's NixOS &amp; Distro Dotfiles Website">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="4 17 10 11 4 5"/>
-                <line x1="12" y1="19" x2="20" y2="19"/>
-              </svg>
-              <span>NixOS &amp; Distro Website</span>
-            </a>
-
-            <a class="about-link-btn" href="https://github.com/danny19862025" target="_blank" rel="noopener" title="Open Danny Rudd's GitHub profile">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
-              </svg>
-              <span>danny19862025 · GitHub</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="about-more-apps">
-          <div class="about-more-label">MORE APPS &amp; WEBSITES BY DANNY</div>
-          <div class="about-app-chips">
-            <a class="about-app-chip" href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener">ArchEasy ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/dotfiles/" target="_blank" rel="noopener">NixOS &amp; Dotfiles ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener">Spotlight ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener">FileWheel ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/easy-file/" target="_blank" rel="noopener">Easy File ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener">Orbit Files ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/prism-monitor/" target="_blank" rel="noopener">Prism Monitor ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener">Easy Notch ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener">Sidestage ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/Pulse/" target="_blank" rel="noopener">Pulse Music ↗</a>
-            <a class="about-app-chip" href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener">Still Clock ↗</a>
-          </div>
-        </div>
-
-        <div class="about-updates-row">
-          <button id="btn-check-updates" class="btn-secondary" type="button">Check for Updates</button>
-          <span id="about-update-status" class="about-update-status">MIT License · Zero external dependencies</span>
-        </div>
-
-        <div class="about-footer">
-          <button id="btn-close-about" class="btn-primary" type="button">Close</button>
-        </div>
+      </div>
+      <div class="about-footer">
+        <span id="about-update-status">MIT license</span>
+        <button id="btn-check-updates" class="btn" type="button">Check for updates</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Stack -->
-  <div id="toast-container" class="toast-container"></div>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 
   <script src="/sound.js"></script>
   <script src="/app.js"></script>
