@@ -181,3 +181,5 @@
 181 | {n} cols
 182 | {n} row
 183 | {n} rows
+= | Gentoo
+185 | WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.

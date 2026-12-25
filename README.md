@@ -142,6 +142,25 @@ cd fastfetch-studio
 
 ---
 
+### Gentoo
+
+```bash
+# 1. Install dependencies
+sudo emerge --ask --noreplace app-misc/fastfetch dev-vcs/git dev-python/pygobject gui-libs/gtk:4 gui-libs/libadwaita net-libs/webkit-gtk:6 gnome-base/librsvg
+
+# 2. Clone and run
+git clone https://github.com/danny19862025/fastfetch-studio.git
+cd fastfetch-studio
+./launch.sh
+
+# 3. (Optional) Add to Application Menu
+./install-desktop.sh
+```
+
+WebKitGTK can take hours to compile. To skip it, leave it out and run `./launch.sh --browser`.
+
+---
+
 ### Void Linux
 
 ```bash

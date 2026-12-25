@@ -132,3 +132,4 @@
 181 | {n} colonnes
 182 | {n} ligne
 183 | {n} lignes
+185 | La compilation de WebKitGTK peut prendre des heures. Pour l’éviter, retirez-le de la commande et lancez ./launch.sh --browser. Installez JetBrainsMono Nerd Font si les icônes des préréglages s’affichent en carrés.

@@ -132,3 +132,4 @@
 181 | {n} 列
 182 | {n} 行
 183 | {n} 行
+185 | 编译 WebKitGTK 可能需要数小时。如需跳过，请从命令中去掉它，并运行 ./launch.sh --browser。如果预设图标显示为方块，请安装 JetBrainsMono Nerd Font。

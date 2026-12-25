@@ -132,3 +132,4 @@
 181 | {n} Spalten
 182 | {n} Zeile
 183 | {n} Zeilen
+185 | WebKitGTK zu kompilieren kann Stunden dauern. Wer das vermeiden will, lässt es weg und startet ./launch.sh --browser. Installiere JetBrainsMono Nerd Font, falls Preset-Symbole als Kästchen erscheinen.
