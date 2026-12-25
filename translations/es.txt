@@ -10,7 +10,7 @@
 12 | Navegación principal
 13 | Invítame a un café
 14 | Invítame a un café (se abre en otra pestaña)
-15 | Consíguelo gratis
+15 | Instalar
 16 | <1/> Linux, macOS y Windows · Gratis y de código abierto
 17 | Cualquier configuración de Fastfetch. <1>A un clic.</1>
 18 | Previsualiza en vivo más de 158 ajustes de 14 colecciones seleccionadas, pon cualquiera de los más de 1330 logotipos y aplícalo a tu terminal con copias de seguridad automáticas.
