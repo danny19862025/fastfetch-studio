@@ -1,0 +1,183 @@
+1 | Fastfetch Studio — Every Fastfetch config, one click away
+2 | Fastfetch Studio — a Linux, macOS & Windows desktop app to live-preview, customize and apply Fastfetch presets from 14 curated collections, with 1,330+ logos and automatic config backups.
+3 | Skip to content
+= | Fastfetch Studio
+5 | Fastfetch Studio home
+6 | Features
+7 | Collections
+8 | Try it
+9 | More apps
+10 | Install
+= | GitHub
+12 | Primary
+13 | Buy me a coffee
+14 | Buy me a coffee (opens in a new tab)
+15 | Get it free
+16 | <1/> Linux, macOS & Windows · Free & open source
+17 | Every Fastfetch config. <1>One click away.</1>
+18 | Live-preview 158+ presets from 14 curated collections, swap in any of 1,330+ logos, and apply to your terminal with automatic backups.
+19 | Install in one line
+20 | See what it does <1>↓</1>
+21 | Fastfetch Studio — Preset Browser
+22 | Fastfetch Studio app window previewing a preset in a live terminal
+23 | Everything you need to make your terminal yours.
+24 | Live PTY preview
+25 | Your real <1>fastfetch</1> binary renders every preset inside a live terminal before anything touches your config.
+26 | 14 curated collections
+27 | 158+ presets from the community's best packs. Official and Studio sets work offline; the rest sync in one click.
+28 | 1,330+ logos & ASCII art
+29 | 790+ custom PNG/SVG logos and stickers plus 544 built-in distro logos, all filterable in the Logo Bank.
+30 | Bring your own artwork
+31 | Drop in a PNG, SVG or photo and resize it live. SVGs rasterize to crisp 512px transparent PNGs.
+32 | Automatic backups
+33 | Every Apply makes a timestamped backup of <1>config.jsonc</1> first, with one-click restore.
+34 | Zero dependencies
+35 | A pure Python standard-library backend and a vanilla front end. No pip, no npm. Clone it and run it.
+36 | Built-in packs
+37 | 14 top collections, synced in one click.
+38 | 158+ presets and 790+ custom logos. Official and Studio packs work offline straight away; the 13 GitHub packs sync with one button.
+39 | Built-in · 37 presets
+40 | Official Presets
+41 | Auto-discovered from your local Fastfetch installation on Linux, macOS & Windows — no download needed.
+42 | Most starred · 453★
+= | LierB Collection
+44 | Sleek r/unixporn presets with rounded borders, Nerd Font glyphs and custom art.
+45 | 74 themes · 398★
+= | FastCat Theme Pack
+47 | A 74-theme collection with 48 custom ASCII artworks and logos.
+48 | 250+ stickers
+= | Maheswara Suite
+50 | 14 layouts plus 250+ anime, gaming and tech stickers, loaded on demand via Git LFS.
+51 | Minimalist
+= | Minimal & Clean
+53 | Catppuccin, Nord, Gruvbox, Tokyo Night, minimal and server layouts.
+54 | Wayland / Hyprland
+= | HyDE Rice Presets
+56 | Modular <1>.jsonc</1> presets fetched in seconds via Git sparse-checkout.
+57 | Double box
+= | Double-Box & Color
+59 | Bold double-box and coloured-background configs with ANSI shadow headers.
+60 | Arch / Nix / Cachy
+= | Distro Fetch Logos
+62 | Presets paired with 24 custom logos for Arch, CachyOS, NixOS and Omarchy.
+63 | 46 logos · 79★
+= | Deckster's Lab
+65 | A popular Linux layout bundled with 46 custom stickers and artwork.
+66 | 100+ images
+= | FFThemes Gallery
+68 | Stylised themes including Noctalia, plus 108 images and 14 ASCII art files.
+69 | 96 logos
+= | EndeavourOS Logos
+71 | 96 custom PNG logos, filterable directly in the Logo Bank.
+72 | 31 logos
+= | NixOS Profile Logos
+74 | 31 NixOS and Linux PNG badges via sparse checkout (skips wallpapers).
+75 | 108 logos
+= | Halo & ASCII Art Pack
+77 | 108 halo emblems, PNG/SVG badges and ASCII/block artworks.
+= | Sofija Arch & Linux Logos
+79 | An Arch/Linux layout with 11 distro PNG logos and 4 ASCII artworks.
+80 | Preview every layout before it touches your config.
+81 | Switch presets and palettes below. In the app, your real <1>fastfetch</1> binary runs live inside a PTY.
+82 | Sample presets
+= | Official Example 10
+84 | Boxed · Nerd Fonts
+= | LierB Groups
+86 | Rounded · Grouped
+= | Catppuccin Minimal
+88 | Clean · Compact
+= | HyDE Wayland
+90 | Modular · Tiled
+91 | Sample preset
+92 | ANSI palette
+= | Carbon
+= | Catppuccin Mocha
+= | Tokyo Night
+= | Nord
+= | Gruvbox
+98 | Custom artwork
+99 | Swap your distro logo for any PNG, SVG or photo.
+100 | Drag and drop your own artwork or pick from 250+ stickers. SVGs rasterize to 512px transparent PNGs that work in any terminal.
+101 | Live resize demo
+102 | Size presets
+103 | Width
+104 | 28 cols
+105 | Top padding
+106 | 1 row
+107 | Renderer
+= | Auto
+= | Kitty
+= | Chafa
+= | Sixel
+112 | Renderer protocol
+113 | Custom logo preview
+= | ~/.config/fastfetch/config.jsonc
+115 | Example Fastfetch config file with a custom logo
+116 | About
+117 | Built like a precision tool, not an Electron bundle.
+118 | Fastfetch Studio started as a way to stop hand-editing JSONC every time a new rice caught my eye. It runs as a native GTK4 window on Linux, a dedicated desktop app on macOS, and an Edge app window on Windows, with the same light, dependency-free core underneath.
+119 | Assets are copied into <1>studio-assets/</1> so configs never break when caches move, and every change is reversible.
+120 | presets
+121 | collections
+122 | logos
+123 | More by Danny
+124 | Other apps I've built.
+125 | Free, open-source Linux and Windows apps, each with its own website.
+126 | <1/>Related · Linux & GTK 4 companions
+= | ArchEasy <1>↗</1>
+128 | Rust + GTK 4 software centre for Arch Linux: Pacman, AUR, Flatpak, backups and setup presets.
+= | Arch Linux
+= | Spotlight <1>↗</1>
+131 | Fast native Rust + GTK 4 launcher for apps, files, calculations, clipboard pins and local AI.
+= | Linux
+= | FileWheel <1>↗</1>
+134 | Radial drag-and-drop converter for images, audio, video, documents and archives.
+= | Linux · Windows
+136 | More apps & websites
+= | Easy File <1>↗</1>
+138 | Rust + Tauri file manager with split panes, 9 themes, an embedded terminal and cloud sync.
+= | Orbit File Manager <1>↗</1>
+140 | Cross-platform file manager with tabs, fuzzy search, quick preview, themes and locked folders.
+= | Windows · Linux
+= | Prism Monitor <1>↗</1>
+143 | Always-on-top telemetry widget for game FPS, CPU and GPU temps, fans and Bluetooth batteries.
+= | Easy Notch <1>↗</1>
+145 | Dynamic Island-style notch for clock, weather, music, focus timer, notes and volume.
+= | Pulse <1>↗</1>
+147 | Desktop player for YouTube Music, Spotify, Apple Music and SoundCloud with a 10-band EQ.
+148 | All projects on GitHub <1>↗</1>
+149 | Every repository, release and open-source tool on Danny Rudd's GitHub profile.
+150 | Open source
+151 | Ready to try it?
+152 | Pick your Linux distro, macOS, or Windows. Install the dependencies, clone the repo and launch, or run browser-only mode anywhere Python 3 and Fastfetch exist.
+= | Arch
+= | Fedora
+= | Ubuntu / Debian
+= | openSUSE
+= | Void
+= | NixOS
+= | macOS
+= | Windows 10/11
+161 | Browser only
+162 | Choose your platform
+163 | Copy
+164 | Download source (.tar.gz)
+165 | View on GitHub
+166 | Made by Danny Rudd · MIT License
+167 | Repository
+168 | Issues
+169 | Footer
+170 | Works on Arch Linux, EndeavourOS, CachyOS and Manjaro. Includes a native Wayland GTK4 window, SVG rasterization and a Nerd Font.
+171 | Works on Fedora, Nobara and RHEL-based distros. Install JetBrainsMono Nerd Font if preset icons appear as boxes.
+172 | Ubuntu 24.04+ / Debian 13+. On Ubuntu 22.04 or Debian 12, install fastfetch from its GitHub releases or PPA, or run ./launch.sh --browser.
+173 | Tested on openSUSE Tumbleweed and Slowroll.
+174 | Native GTK4 + WebKit6 setup on Void Linux.
+175 | Runs in an isolated nix-shell that provides all the GTK4, WebKit6 and SVG tools.
+176 | Apple Silicon & Intel macOS (12+). Opens in a dedicated Chrome/Brave/Edge app window (or Safari), supports Kitty, Ghostty, WezTerm, iTerm2 & Terminal, and writes ~/.config/fastfetch/config.jsonc. Tip: brew install --cask font-jetbrains-mono-nerd-font for icons.
+177 | Windows 10 & 11, in PowerShell, Command Prompt, or by double-clicking launch.bat (no ExecutionPolicy changes needed). Opens in a native Edge/Chrome app window and writes %USERPROFILE%\.config\fastfetch\config.jsonc.
+178 | No GTK4 or WebKit needed: only python3, fastfetch and git. Use --server --port 8765 for headless mode.
+179 | Copied
+180 | Press Ctrl+C
+181 | {n} cols
+182 | {n} row
+183 | {n} rows

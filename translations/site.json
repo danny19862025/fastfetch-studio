@@ -1,0 +1,10 @@
+{
+  "url": "https://danny19862025.github.io/fastfetch-studio/",
+  "root": "docs",
+  "pages": [
+    "index.html"
+  ],
+  "scripts": [
+    "main.js"
+  ]
+}

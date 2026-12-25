@@ -1,0 +1,134 @@
+1 | Fastfetch Studio — 各种 Fastfetch 配置，一键即得
+2 | Fastfetch Studio — 适用于 Linux、macOS 和 Windows 的桌面应用，可实时预览、定制并应用来自 14 个精选合集的 Fastfetch 预设，附 1,330 多个标志和自动配置备份。
+3 | 跳到正文
+5 | Fastfetch Studio 首页
+6 | 功能
+7 | 合集
+8 | 试一试
+9 | 更多应用
+10 | 安装
+12 | 主导航
+13 | 请我喝杯咖啡
+14 | 请我喝杯咖啡（在新标签页打开）
+15 | 免费获取
+16 | <1/> Linux、macOS 和 Windows · 免费开源
+17 | 各种 Fastfetch 配置，<1>一键即得。</1>
+18 | 实时预览来自 14 个精选合集的 158 多个预设，换上 1,330 多个标志中的任意一个，并在自动备份后应用到你的终端。
+19 | 一行命令安装
+20 | 看看它能做什么 <1>↓</1>
+21 | Fastfetch Studio — 预设浏览器
+22 | Fastfetch Studio 应用窗口，正在实时终端中预览一个预设
+23 | 让终端真正属于你，所需的一切。
+24 | 实时 PTY 预览
+25 | 用你真正的 <1>fastfetch</1> 程序在实时终端里渲染每个预设，之后才会改动你的配置。
+26 | 14 个精选合集
+27 | 158 多个预设，来自社区最好的合集。Official 和 Studio 可离线使用，其余一键同步。
+28 | 1,330 多个标志与 ASCII 艺术
+29 | 790 多个自定义 PNG/SVG 标志和贴纸，加上 544 个内置发行版标志，都可在 Logo Bank 中筛选。
+30 | 使用你自己的图片
+31 | 拖入 PNG、SVG 或照片，实时调整大小。SVG 会转换为清晰的 512px 透明 PNG。
+32 | 自动备份
+33 | 每次应用前都会先为 <1>config.jsonc</1> 创建带时间戳的备份，一键即可恢复。
+34 | 零依赖
+35 | 后端只用 Python 标准库，前端不用任何框架。无需 pip，也无需 npm。克隆即可运行。
+36 | 内置合集
+37 | 14 个热门合集，一键同步。
+38 | 158 多个预设和 790 多个自定义标志。Official 和 Studio 合集可立即离线使用，13 个 GitHub 合集按一下按钮即可同步。
+39 | 内置 · 37 个预设
+40 | 官方预设
+41 | 在 Linux、macOS 和 Windows 上自动从本地 Fastfetch 安装中发现，无需下载。
+42 | 星标最多 · 453★
+44 | 精致的 r/unixporn 预设，圆角边框、Nerd Font 图标和自定义图案。
+45 | 74 款主题 · 398★
+47 | 包含 74 款主题，以及 48 个自定义 ASCII 图案和标志。
+48 | 250 多张贴纸
+50 | 14 种布局，以及 250 多张动漫、游戏和科技贴纸，通过 Git LFS 按需下载。
+51 | 极简
+53 | Catppuccin、Nord、Gruvbox、Tokyo Night，以及极简和服务器布局。
+54 | Wayland / Hyprland
+56 | 模块化的 <1>.jsonc</1> 预设，通过 Git sparse-checkout 几秒即可获取。
+57 | 双线框
+59 | 醒目的双线框和彩色背景配置，带 ANSI 阴影标题。
+60 | Arch / Nix / Cachy
+62 | 搭配 24 个自定义标志的预设，适用于 Arch、CachyOS、NixOS 和 Omarchy。
+63 | 46 个标志 · 79★
+65 | 一款受欢迎的 Linux 布局，附 46 张自定义贴纸和图案。
+66 | 100 多张图片
+68 | 风格化主题（包括 Noctalia），另有 108 张图片和 14 个 ASCII 艺术文件。
+69 | 96 个标志
+71 | 96 个自定义 PNG 标志，可直接在 Logo Bank 中筛选。
+72 | 31 个标志
+74 | 31 个 NixOS 和 Linux PNG 徽章，通过 sparse checkout 获取（跳过壁纸）。
+75 | 108 个标志
+77 | 108 个 halo 徽记、PNG/SVG 徽章和 ASCII/色块图案。
+79 | 一款 Arch/Linux 布局，附 11 个发行版 PNG 标志和 4 个 ASCII 图案。
+80 | 改动配置之前，先预览每种布局。
+81 | 在下方切换预设和配色。在应用中，你真正的 <1>fastfetch</1> 会在 PTY 里实时运行。
+82 | 示例预设
+84 | 带框 · Nerd Fonts
+86 | 圆角 · 分组
+88 | 简洁 · 紧凑
+90 | 模块化 · 平铺
+91 | 示例预设
+92 | ANSI 配色
+98 | 自定义图片
+99 | 把发行版标志换成任意 PNG、SVG 或照片。
+100 | 拖放你自己的图片，或从 250 多张贴纸中挑选。SVG 会转换为 512px 透明 PNG，在任何终端中都能显示。
+101 | 实时缩放演示
+102 | 预设尺寸
+103 | 宽度
+104 | 28 列
+105 | 上边距
+106 | 1 行
+107 | 渲染器
+112 | 渲染协议
+113 | 自定义标志预览
+115 | 带自定义标志的 Fastfetch 配置文件示例
+116 | 关于
+117 | 像精密工具一样打造，而不是又一个 Electron 包。
+118 | 做 Fastfetch Studio，是因为我不想每次看到喜欢的新风格都手动改 JSONC。它在 Linux 上是原生 GTK4 窗口，在 macOS 上是独立桌面应用，在 Windows 上是 Edge 应用窗口，底层都是同一个轻量、无依赖的核心。
+119 | 素材会复制到 <1>studio-assets/</1>，缓存移动时配置也不会失效，而且每次改动都可撤销。
+120 | 个预设
+121 | 个合集
+122 | 个标志
+123 | Danny 的更多作品
+124 | 我做的其他应用。
+125 | 免费开源的 Linux 和 Windows 应用，每个都有自己的网站。
+126 | <1/>相关 · Linux 与 GTK 4 伙伴应用
+128 | 基于 Rust + GTK 4 的 Arch Linux 软件中心：Pacman、AUR、Flatpak、备份和配置预设。
+131 | 基于 Rust + GTK 4 的快速原生启动器，支持应用、文件、计算、剪贴板固定项和本地 AI。
+134 | 径向拖放转换器，支持图片、音频、视频、文档和压缩包。
+136 | 更多应用与网站
+138 | 基于 Rust + Tauri 的文件管理器，带分栏窗格、9 款主题、内嵌终端和云同步。
+140 | 跨平台文件管理器，带标签页、模糊搜索、快速预览、主题和加锁文件夹。
+143 | 始终置顶的监测小组件，显示游戏 FPS、CPU 和 GPU 温度、风扇和蓝牙电量。
+145 | 灵动岛风格的刘海，显示时钟、天气、音乐、专注计时、便签和音量。
+147 | 支持 YouTube Music、Spotify、Apple Music 和 SoundCloud 的桌面播放器，带 10 段均衡器。
+148 | GitHub 上的所有项目 <1>↗</1>
+149 | Danny Rudd 的 GitHub 主页上的全部仓库、版本和开源工具。
+150 | 开源
+151 | 准备试试吗？
+152 | 选择你的 Linux 发行版、macOS 或 Windows。安装依赖、克隆仓库并启动；或在任何有 Python 3 和 Fastfetch 的地方使用纯浏览器模式。
+161 | 仅浏览器
+162 | 选择你的平台
+163 | 复制
+164 | 下载源代码 (.tar.gz)
+165 | 在 GitHub 上查看
+166 | Danny Rudd 制作 · MIT 许可证
+167 | 仓库
+168 | 问题反馈
+169 | 页脚
+170 | 适用于 Arch Linux、EndeavourOS、CachyOS 和 Manjaro。包含原生 Wayland GTK4 窗口、SVG 转换和 Nerd Font。
+171 | 适用于 Fedora、Nobara 和基于 RHEL 的发行版。如果图标显示为方块，请安装 JetBrainsMono Nerd Font。
+172 | Ubuntu 24.04+ / Debian 13+。在 Ubuntu 22.04 或 Debian 12 上，请从 GitHub 发布页或 PPA 安装 fastfetch，或运行 ./launch.sh --browser。
+173 | 已在 openSUSE Tumbleweed 和 Slowroll 上测试。
+174 | 在 Void Linux 上以原生 GTK4 + WebKit6 运行。
+175 | 在隔离的 nix-shell 中运行，自带所需的 GTK4、WebKit6 和 SVG 工具。
+176 | 支持 Apple Silicon 和 Intel 的 macOS 12+。在独立的 Chrome/Brave/Edge 应用窗口（或 Safari）中打开，支持 Kitty、Ghostty、WezTerm、iTerm2 和 Terminal，并写入 ~/.config/fastfetch/config.jsonc。提示：运行 brew install --cask font-jetbrains-mono-nerd-font 可显示图标。
+177 | Windows 10 和 11，可用 PowerShell、命令提示符，或双击 launch.bat（无需更改 ExecutionPolicy）。在 Edge/Chrome 应用窗口中打开，并写入 %USERPROFILE%\.config\fastfetch\config.jsonc。
+178 | 无需 GTK4 或 WebKit，只要 python3、fastfetch 和 git。使用 --server --port 8765 可在无界面模式下运行。
+179 | 已复制
+180 | 按 Ctrl+C
+181 | {n} 列
+182 | {n} 行
+183 | {n} 行

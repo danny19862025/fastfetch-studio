@@ -1,0 +1,134 @@
+1 | Fastfetch Studio — Toda configuração do Fastfetch a um clique
+2 | Fastfetch Studio — app de desktop para Linux, macOS e Windows que mostra ao vivo, personaliza e aplica predefinições do Fastfetch de 14 coleções selecionadas, com mais de 1.330 logos e backups automáticos.
+3 | Pular para o conteúdo
+5 | Página inicial do Fastfetch Studio
+6 | Recursos
+7 | Coleções
+8 | Experimente
+9 | Mais apps
+10 | Instalar
+12 | Navegação principal
+13 | Me pague um café
+14 | Me pague um café (abre em nova aba)
+15 | Baixe grátis
+16 | <1/> Linux, macOS e Windows · Grátis e de código aberto
+17 | Toda configuração do Fastfetch. <1>A um clique.</1>
+18 | Veja ao vivo mais de 158 predefinições de 14 coleções selecionadas, use qualquer um dos mais de 1.330 logos e aplique no terminal com backup automático.
+19 | Instale em uma linha
+20 | Veja o que ele faz <1>↓</1>
+21 | Fastfetch Studio — Navegador de predefinições
+22 | Janela do Fastfetch Studio mostrando uma predefinição em um terminal ao vivo
+23 | Tudo para deixar o terminal com a sua cara.
+24 | Prévia PTY ao vivo
+25 | O seu próprio <1>fastfetch</1> mostra cada predefinição em um terminal ao vivo antes de mexer na sua configuração.
+26 | 14 coleções selecionadas
+27 | Mais de 158 predefinições dos melhores pacotes da comunidade. Official e Studio funcionam offline; o resto sincroniza com um clique.
+28 | Mais de 1.330 logos e arte ASCII
+29 | Mais de 790 logos e adesivos PNG/SVG, além de 544 logos de distribuições já incluídos, todos filtráveis no Logo Bank.
+30 | Traga suas próprias imagens
+31 | Solte um PNG, SVG ou foto e redimensione ao vivo. SVGs viram PNGs transparentes e nítidos de 512 px.
+32 | Backups automáticos
+33 | Cada aplicação cria antes um backup com data do <1>config.jsonc</1>, que você restaura com um clique.
+34 | Zero dependências
+35 | Backend em Python puro com a biblioteca padrão e interface sem frameworks. Sem pip, sem npm. Clone e rode.
+36 | Pacotes incluídos
+37 | 14 grandes coleções, sincronizadas com um clique.
+38 | Mais de 158 predefinições e 790 logos personalizados. Official e Studio funcionam offline na hora; os 13 pacotes do GitHub sincronizam com um botão.
+39 | Incluído · 37 predefinições
+40 | Predefinições oficiais
+41 | Encontradas automaticamente na sua instalação local do Fastfetch no Linux, macOS e Windows, sem precisar baixar nada.
+42 | Mais estrelas · 453★
+44 | Predefinições elegantes do r/unixporn com bordas arredondadas, glifos Nerd Font e arte própria.
+45 | 74 temas · 398★
+47 | Uma coleção de 74 temas com 48 artes e logos ASCII próprios.
+48 | Mais de 250 adesivos
+50 | 14 layouts e mais de 250 adesivos de anime, jogos e tecnologia, baixados sob demanda via Git LFS.
+51 | Minimalista
+53 | Catppuccin, Nord, Gruvbox, Tokyo Night e layouts mínimos e de servidor.
+54 | Wayland / Hyprland
+56 | Predefinições modulares <1>.jsonc</1> obtidas em segundos com sparse-checkout do Git.
+57 | Moldura dupla
+59 | Configurações marcantes com moldura dupla, fundo colorido e cabeçalhos ANSI com sombra.
+60 | Arch / Nix / Cachy
+62 | Predefinições com 24 logos próprios para Arch, CachyOS, NixOS e Omarchy.
+63 | 46 logos · 79★
+65 | Um layout popular para Linux com 46 adesivos e ilustrações próprias.
+66 | Mais de 100 imagens
+68 | Temas estilizados, incluindo o Noctalia, além de 108 imagens e 14 arquivos de arte ASCII.
+69 | 96 logos
+71 | 96 logos PNG próprios, filtráveis direto no Logo Bank.
+72 | 31 logos
+74 | 31 selos PNG do NixOS e Linux via sparse checkout (sem os papéis de parede).
+75 | 108 logos
+77 | 108 emblemas halo, selos PNG/SVG e artes ASCII e em blocos.
+79 | Um layout para Arch/Linux com 11 logos PNG de distribuições e 4 artes ASCII.
+80 | Veja cada layout antes que ele mexa na sua configuração.
+81 | Troque a predefinição e a paleta abaixo. No app, o seu próprio <1>fastfetch</1> roda ao vivo dentro de um PTY.
+82 | Predefinições de exemplo
+84 | Com moldura · Nerd Fonts
+86 | Arredondado · Agrupado
+88 | Limpo · Compacto
+90 | Modular · Em blocos
+91 | Predefinição de exemplo
+92 | Paleta ANSI
+98 | Imagens próprias
+99 | Troque o logo da sua distribuição por qualquer PNG, SVG ou foto.
+100 | Arraste e solte sua própria arte ou escolha entre mais de 250 adesivos. SVGs viram PNGs transparentes de 512 px que funcionam em qualquer terminal.
+101 | Demo de redimensionamento ao vivo
+102 | Tamanhos predefinidos
+103 | Largura
+104 | 28 colunas
+105 | Margem superior
+106 | 1 linha
+107 | Renderizador
+112 | Protocolo de renderização
+113 | Prévia do logo personalizado
+115 | Exemplo de arquivo de configuração do Fastfetch com logo personalizado
+116 | Sobre
+117 | Feito como ferramenta de precisão, não como um pacote Electron.
+118 | O Fastfetch Studio nasceu para eu parar de editar JSONC à mão toda vez que um novo visual me agradava. Ele roda como janela GTK4 nativa no Linux, app próprio no macOS e janela de app do Edge no Windows, com o mesmo núcleo leve e sem dependências.
+119 | Os arquivos são copiados para <1>studio-assets/</1> para que as configurações não quebrem quando o cache muda, e toda alteração pode ser desfeita.
+120 | predefinições
+121 | coleções
+122 | logos
+123 | Mais do Danny
+124 | Outros apps que eu criei.
+125 | Apps gratuitos e de código aberto para Linux e Windows, cada um com seu próprio site.
+126 | <1/>Relacionados · Companheiros para Linux e GTK 4
+128 | Central de software em Rust + GTK 4 para Arch Linux: Pacman, AUR, Flatpak, backups e predefinições de instalação.
+131 | Lançador nativo e rápido em Rust + GTK 4 para apps, arquivos, cálculos, itens fixados da área de transferência e IA local.
+134 | Conversor radial de arrastar e soltar para imagens, áudio, vídeo, documentos e arquivos compactados.
+136 | Mais apps e sites
+138 | Gerenciador de arquivos em Rust + Tauri com painéis divididos, 9 temas, terminal integrado e sincronização na nuvem.
+140 | Gerenciador de arquivos multiplataforma com abas, busca aproximada, prévia rápida, temas e pastas trancadas.
+143 | Widget sempre visível com FPS do jogo, temperatura de CPU e GPU, ventoinhas e baterias Bluetooth.
+145 | Notch no estilo Dynamic Island com relógio, clima, música, timer de foco, notas e volume.
+147 | Player de desktop para YouTube Music, Spotify, Apple Music e SoundCloud com equalizador de 10 bandas.
+148 | Todos os projetos no GitHub <1>↗</1>
+149 | Todos os repositórios, versões e ferramentas de código aberto no perfil do GitHub de Danny Rudd.
+150 | Código aberto
+151 | Quer experimentar?
+152 | Escolha sua distribuição Linux, macOS ou Windows. Instale as dependências, clone o repositório e abra, ou use o modo só navegador onde houver Python 3 e Fastfetch.
+161 | Só navegador
+162 | Escolha sua plataforma
+163 | Copiar
+164 | Baixar o código (.tar.gz)
+165 | Ver no GitHub
+166 | Feito por Danny Rudd · Licença MIT
+167 | Repositório
+168 | Issues
+169 | Rodapé
+170 | Funciona no Arch Linux, EndeavourOS, CachyOS e Manjaro. Inclui janela GTK4 nativa para Wayland, conversão de SVG e uma Nerd Font.
+171 | Funciona no Fedora, Nobara e distribuições baseadas em RHEL. Instale a JetBrainsMono Nerd Font se os ícones aparecerem como quadrados.
+172 | Ubuntu 24.04+ / Debian 13+. No Ubuntu 22.04 ou Debian 12, instale o fastfetch pelas versões do GitHub ou PPA, ou rode ./launch.sh --browser.
+173 | Testado no openSUSE Tumbleweed e Slowroll.
+174 | Instalação nativa com GTK4 + WebKit6 no Void Linux.
+175 | Roda em um nix-shell isolado que traz todas as ferramentas GTK4, WebKit6 e SVG.
+176 | macOS 12+ em Apple Silicon e Intel. Abre em uma janela de app do Chrome/Brave/Edge (ou Safari), é compatível com Kitty, Ghostty, WezTerm, iTerm2 e Terminal, e grava ~/.config/fastfetch/config.jsonc. Dica: brew install --cask font-jetbrains-mono-nerd-font para os ícones.
+177 | Windows 10 e 11, no PowerShell, Prompt de Comando ou com clique duplo em launch.bat (sem mudar a ExecutionPolicy). Abre em uma janela de app do Edge/Chrome e grava %USERPROFILE%\.config\fastfetch\config.jsonc.
+178 | Não precisa de GTK4 nem WebKit: só python3, fastfetch e git. Use --server --port 8765 para o modo sem interface.
+179 | Copiado
+180 | Pressione Ctrl+C
+181 | {n} colunas
+182 | {n} linha
+183 | {n} linhas

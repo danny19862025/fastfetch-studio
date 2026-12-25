@@ -72,39 +72,39 @@
   const guides = {
     arch: {
       code: `sudo pacman -S --needed fastfetch git python python-gobject gtk4 libadwaita webkitgtk-6.0 librsvg ttf-jetbrains-mono-nerd\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
-      note: "Works on Arch Linux, EndeavourOS, CachyOS and Manjaro. Includes a native Wayland GTK4 window, SVG rasterization and a Nerd Font.",
+      note: tr("Works on Arch Linux, EndeavourOS, CachyOS and Manjaro. Includes a native Wayland GTK4 window, SVG rasterization and a Nerd Font."),
     },
     fedora: {
       code: `sudo dnf install -y fastfetch git python3 python3-gobject gtk4 libadwaita webkitgtk6.0 librsvg2-tools\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
-      note: "Works on Fedora, Nobara and RHEL-based distros. Install JetBrainsMono Nerd Font if preset icons appear as boxes.",
+      note: tr("Works on Fedora, Nobara and RHEL-based distros. Install JetBrainsMono Nerd Font if preset icons appear as boxes."),
     },
     ubuntu: {
       code: `sudo apt update\nsudo apt install -y fastfetch git python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-webkit-6.0 librsvg2-bin\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
-      note: "Ubuntu 24.04+ / Debian 13+. On Ubuntu 22.04 or Debian 12, install fastfetch from its GitHub releases or PPA, or run ./launch.sh --browser.",
+      note: tr("Ubuntu 24.04+ / Debian 13+. On Ubuntu 22.04 or Debian 12, install fastfetch from its GitHub releases or PPA, or run ./launch.sh --browser."),
     },
     opensuse: {
       code: `sudo zypper install fastfetch git python3 python3-gobject python3-gobject-Gdk gtk4 typelib-1_0-Adw-1 typelib-1_0-WebKit-6_0 rsvg-convert\n${clone}\n./launch.sh`,
-      note: "Tested on openSUSE Tumbleweed and Slowroll.",
+      note: tr("Tested on openSUSE Tumbleweed and Slowroll."),
     },
     void: {
       code: `sudo xbps-install -S fastfetch git python3 python3-gobject gtk4 libadwaita webkit2gtk60 librsvg-utils\n${clone}\n./launch.sh`,
-      note: "Native GTK4 + WebKit6 setup on Void Linux.",
+      note: tr("Native GTK4 + WebKit6 setup on Void Linux."),
     },
     nixos: {
       code: `${clone}\nnix-shell -p fastfetch git python3 python3Packages.pygobject3 gtk4 libadwaita webkitgtk_6_0 gobject-introspection librsvg --run "./launch.sh"`,
-      note: "Runs in an isolated nix-shell that provides all the GTK4, WebKit6 and SVG tools.",
+      note: tr("Runs in an isolated nix-shell that provides all the GTK4, WebKit6 and SVG tools."),
     },
     macos: {
       code: `brew install fastfetch git python3\n${clone}\n./launch-macos.command\n./install-macos.sh  # optional: install Fastfetch Studio.app to Applications`,
-      note: "Apple Silicon & Intel macOS (12+). Opens in a dedicated Chrome/Brave/Edge app window (or Safari), supports Kitty, Ghostty, WezTerm, iTerm2 & Terminal, and writes ~/.config/fastfetch/config.jsonc. Tip: brew install --cask font-jetbrains-mono-nerd-font for icons.",
+      note: tr("Apple Silicon & Intel macOS (12+). Opens in a dedicated Chrome/Brave/Edge app window (or Safari), supports Kitty, Ghostty, WezTerm, iTerm2 & Terminal, and writes ~/.config/fastfetch/config.jsonc. Tip: brew install --cask font-jetbrains-mono-nerd-font for icons."),
     },
     windows: {
       code: `winget install Fastfetch-cli.Fastfetch Git.Git Python.Python.3.12\n${clone}\n.\\launch.bat\n.\\install-windows.bat  # optional: add Start Menu shortcut`,
-      note: "Windows 10 & 11, in PowerShell, Command Prompt, or by double-clicking launch.bat (no ExecutionPolicy changes needed). Opens in a native Edge/Chrome app window and writes %USERPROFILE%\\.config\\fastfetch\\config.jsonc.",
+      note: tr("Windows 10 & 11, in PowerShell, Command Prompt, or by double-clicking launch.bat (no ExecutionPolicy changes needed). Opens in a native Edge/Chrome app window and writes %USERPROFILE%\\.config\\fastfetch\\config.jsonc."),
     },
     browser: {
       code: `${clone}\n./launch.sh --browser`,
-      note: "No GTK4 or WebKit needed: only python3, fastfetch and git. Use --server --port 8765 for headless mode.",
+      note: tr("No GTK4 or WebKit needed: only python3, fastfetch and git. Use --server --port 8765 for headless mode."),
     },
   };
 
@@ -152,11 +152,11 @@
   copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(guides[current].code);
-      copyBtn.textContent = "Copied";
+      copyBtn.textContent = tr("Copied");
     } catch {
-      copyBtn.textContent = "Press Ctrl+C";
+      copyBtn.textContent = tr("Press Ctrl+C");
     }
-    setTimeout(() => (copyBtn.textContent = "Copy"), 1600);
+    setTimeout(() => (copyBtn.textContent = tr("Copy")), 1600);
   });
 
   /* ---- Preset playground ---- */
@@ -256,8 +256,8 @@
   const $ = (id) => document.getElementById(id);
 
   function renderDemo() {
-    $("demoWidthVal").textContent = `${demo.w} cols`;
-    $("demoPadVal").textContent = `${demo.pad} row${demo.pad === 1 ? "" : "s"}`;
+    $("demoWidthVal").textContent = tr("{n} cols").replace("{n}", demo.w);
+    $("demoPadVal").textContent = (demo.pad === 1 ? tr("{n} row") : tr("{n} rows")).replace("{n}", demo.pad);
     $("demoWidth").value = String(demo.w);
     $("demoLogo").style.width = `${Math.round(demo.w * 4.8)}px`;
     $("demoLogoBox").style.paddingTop = `${demo.pad * 7}px`;
