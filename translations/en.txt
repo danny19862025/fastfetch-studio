@@ -31,7 +31,6 @@
 33 | Every Apply makes a timestamped backup of <1>config.jsonc</1> first, with one-click restore.
 34 | Zero dependencies
 35 | A pure Python standard-library backend and a vanilla front end. No pip, no npm. Clone it and run it.
-36 | Built-in packs
 37 | 14 top collections, synced in one click.
 38 | 158+ presets and 790+ custom logos. Official and Studio packs work offline straight away; the 13 GitHub packs sync with one button.
 39 | Built-in · 37 presets
@@ -93,7 +92,6 @@
 = | Tokyo Night
 = | Nord
 = | Gruvbox
-98 | Custom artwork
 99 | Swap your distro logo for any PNG, SVG or photo.
 100 | Drag and drop your own artwork or pick from 250+ stickers. SVGs rasterize to 512px transparent PNGs that work in any terminal.
 101 | Live resize demo
@@ -111,14 +109,12 @@
 113 | Custom logo preview
 = | ~/.config/fastfetch/config.jsonc
 115 | Example Fastfetch config file with a custom logo
-116 | About
 117 | Built like a precision tool, not an Electron bundle.
 118 | Fastfetch Studio started as a way to stop hand-editing JSONC every time a new rice caught my eye. It runs as a native GTK4 window on Linux, a dedicated desktop app on macOS, and an Edge app window on Windows, with the same light, dependency-free core underneath.
 119 | Assets are copied into <1>studio-assets/</1> so configs never break when caches move, and every change is reversible.
 120 | presets
 121 | collections
 122 | logos
-123 | More by Danny
 124 | Other apps I've built.
 125 | Free, open-source Linux and Windows apps, each with its own website.
 126 | <1/>Related · Linux & GTK 4 companions

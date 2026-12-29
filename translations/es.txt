@@ -29,7 +29,6 @@
 33 | Cada vez que aplicas, primero se guarda una copia con fecha de <1>config.jsonc</1>, que puedes restaurar con un clic.
 34 | Cero dependencias
 35 | Un backend en Python puro con la biblioteca estándar y una interfaz sin frameworks. Sin pip, sin npm. Clona y ejecuta.
-36 | Paquetes incluidos
 37 | 14 grandes colecciones, sincronizadas con un clic.
 38 | Más de 158 ajustes y 790 logotipos propios. Los paquetes Official y Studio funcionan sin conexión desde el principio; los 13 de GitHub se sincronizan con un botón.
 39 | Incluido · 37 ajustes
@@ -69,7 +68,6 @@
 90 | Modular · En mosaico
 91 | Ajuste de ejemplo
 92 | Paleta ANSI
-98 | Imágenes propias
 99 | Cambia el logotipo de tu distribución por cualquier PNG, SVG o foto.
 100 | Arrastra y suelta tu propia imagen o elige entre más de 250 pegatinas. Los SVG se convierten en PNG transparentes de 512 px que funcionan en cualquier terminal.
 101 | Demo de cambio de tamaño en vivo
@@ -82,14 +80,12 @@
 112 | Protocolo de renderizado
 113 | Vista previa del logotipo propio
 115 | Ejemplo de archivo de configuración de Fastfetch con un logotipo propio
-116 | Acerca de
 117 | Hecho como una herramienta de precisión, no como un paquete de Electron.
 118 | Fastfetch Studio nació para dejar de editar JSONC a mano cada vez que me gustaba un nuevo estilo. Funciona como ventana GTK4 nativa en Linux, como app de escritorio propia en macOS y como ventana de app de Edge en Windows, con el mismo núcleo ligero y sin dependencias.
 119 | Los recursos se copian en <1>studio-assets/</1> para que las configuraciones no se rompan al mover la caché, y todo cambio se puede deshacer.
 120 | ajustes
 121 | colecciones
 122 | logotipos
-123 | Más de Danny
 124 | Otras apps que he creado.
 125 | Apps gratuitas y de código abierto para Linux y Windows, cada una con su propio sitio.
 126 | <1/>Relacionadas · Compañeras para Linux y GTK 4

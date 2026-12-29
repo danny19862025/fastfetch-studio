@@ -99,42 +99,51 @@
       </section>
     </div>
 
+    <section class="section facts">
+      <div class="container">
+        <dl class="stats stagger">
+          <div><dt>158+</dt><dd>predefinições</dd></div>
+          <div><dt>14</dt><dd>coleções</dd></div>
+          <div><dt>1,330+</dt><dd>logos</dd></div>
+        </dl>
+      </div>
+    </section>
+
     <!-- ============================ FEATURES ============================ -->
     <section class="section" id="features">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Recursos</p>
           <h2>Tudo para deixar o terminal com a sua cara.</h2>
         </header>
 
         <div class="cards stagger">
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+            <img class="card-shot" src="../assets/feature-preview.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>Prévia PTY ao vivo</h3>
             <p>O seu próprio <code>fastfetch</code> mostra cada predefinição em um terminal ao vivo antes de mexer na sua configuração.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <img class="card-shot" src="../assets/feature-collections.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>14 coleções selecionadas</h3>
             <p>Mais de 158 predefinições dos melhores pacotes da comunidade. Official e Studio funcionam offline; o resto sincroniza com um clique.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+            <img class="card-shot" src="../assets/feature-logos.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>Mais de 1.330 logos e arte ASCII</h3>
             <p>Mais de 790 logos e adesivos PNG/SVG, além de 544 logos de distribuições já incluídos, todos filtráveis no Logo Bank.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+            <img class="card-shot" src="../assets/feature-artwork.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>Traga suas próprias imagens</h3>
             <p>Solte um PNG, SVG ou foto e redimensione ao vivo. SVGs viram PNGs transparentes e nítidos de 512 px.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            <img class="card-shot" src="../assets/feature-backups.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>Backups automáticos</h3>
             <p>Cada aplicação cria antes um backup com data do <code>config.jsonc</code>, que você restaura com um clique.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75"/><path d="M12 12v9.5"/></svg>
+            <img class="card-shot" src="../assets/feature-source.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>Zero dependências</h3>
             <p>Backend em Python puro com a biblioteca padrão e interface sem frameworks. Sem pip, sem npm. Clone e rode.</p>
           </article>
@@ -146,7 +155,6 @@
     <section class="section" id="collections">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Pacotes incluídos</p>
           <h2>14 grandes coleções, sincronizadas com um clique.</h2>
           <p class="section-lede">Mais de 158 predefinições e 790 logos personalizados. Official e Studio funcionam offline na hora; os 13 pacotes do GitHub sincronizam com um botão.</p>
         </header>
@@ -244,12 +252,12 @@
     <section class="section" id="try">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Experimente</p>
           <h2>Veja cada layout antes que ele mexa na sua configuração.</h2>
           <p class="section-lede">Troque a predefinição e a paleta abaixo. No app, o seu próprio <code>fastfetch</code> roda ao vivo dentro de um PTY.</p>
         </header>
 
-        <div class="playground reveal" style="--delay: 120ms">
+        <div class="glow-frame reveal" style="--delay: 120ms">
+        <div class="playground">
           <div class="pg-side">
             <p class="pg-label">Predefinições de exemplo</p>
             <div class="pg-presets" role="radiogroup" aria-label="Predefinição de exemplo">
@@ -276,6 +284,7 @@
             <pre class="pg-out" id="pgOut" aria-live="polite"></pre>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
@@ -283,7 +292,6 @@
     <section class="section" id="logo">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Imagens próprias</p>
           <h2>Troque o logo da sua distribuição por qualquer PNG, SVG ou foto.</h2>
           <p class="section-lede">Arraste e solte sua própria arte ou escolha entre mais de 250 adesivos. SVGs viram PNGs transparentes de 512 px que funcionam em qualquer terminal.</p>
         </header>
@@ -360,7 +368,6 @@
         </figure>
 
         <div class="about-copy">
-          <p class="label reveal">Sobre</p>
           <h2 class="reveal" style="--delay: 80ms">Feito como ferramenta de precisão, não como um pacote Electron.</h2>
           <p class="reveal" style="--delay: 160ms">
             O Fastfetch Studio nasceu para eu parar de editar JSONC à mão toda vez que um novo visual me agradava. Ele roda como janela GTK4 nativa no Linux, app próprio no macOS e janela de app do Edge no Windows, com o mesmo núcleo leve e sem dependências.
@@ -368,12 +375,6 @@
           <p class="reveal" style="--delay: 240ms">
             Os arquivos são copiados para <code>studio-assets/</code> para que as configurações não quebrem quando o cache muda, e toda alteração pode ser desfeita.
           </p>
-
-          <dl class="stats stagger">
-            <div><dt>158+</dt><dd>predefinições</dd></div>
-            <div><dt>14</dt><dd>coleções</dd></div>
-            <div><dt>1,330+</dt><dd>logos</dd></div>
-          </dl>
         </div>
       </div>
     </section>
@@ -382,7 +383,6 @@
     <section class="section" id="apps">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Mais do Danny</p>
           <h2>Outros apps que eu criei.</h2>
           <p class="section-lede">Apps gratuitos e de código aberto para Linux e Windows, cada um com seu próprio site.</p>
         </header>

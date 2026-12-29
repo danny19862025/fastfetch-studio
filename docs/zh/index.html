@@ -96,42 +96,51 @@
       </section>
     </div>
 
+    <section class="section facts">
+      <div class="container">
+        <dl class="stats stagger">
+          <div><dt>158+</dt><dd>个预设</dd></div>
+          <div><dt>14</dt><dd>个合集</dd></div>
+          <div><dt>1,330+</dt><dd>个标志</dd></div>
+        </dl>
+      </div>
+    </section>
+
     <!-- ============================ FEATURES ============================ -->
     <section class="section" id="features">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">功能</p>
           <h2>让终端真正属于你，所需的一切。</h2>
         </header>
 
         <div class="cards stagger">
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+            <img class="card-shot" src="../assets/feature-preview.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>实时 PTY 预览</h3>
             <p>用你真正的 <code>fastfetch</code> 程序在实时终端里渲染每个预设，之后才会改动你的配置。</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <img class="card-shot" src="../assets/feature-collections.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>14 个精选合集</h3>
             <p>158 多个预设，来自社区最好的合集。Official 和 Studio 可离线使用，其余一键同步。</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+            <img class="card-shot" src="../assets/feature-logos.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>1,330 多个标志与 ASCII 艺术</h3>
             <p>790 多个自定义 PNG/SVG 标志和贴纸，加上 544 个内置发行版标志，都可在 Logo Bank 中筛选。</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+            <img class="card-shot" src="../assets/feature-artwork.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>使用你自己的图片</h3>
             <p>拖入 PNG、SVG 或照片，实时调整大小。SVG 会转换为清晰的 512px 透明 PNG。</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            <img class="card-shot" src="../assets/feature-backups.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>自动备份</h3>
             <p>每次应用前都会先为 <code>config.jsonc</code> 创建带时间戳的备份，一键即可恢复。</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75"/><path d="M12 12v9.5"/></svg>
+            <img class="card-shot" src="../assets/feature-source.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>零依赖</h3>
             <p>后端只用 Python 标准库，前端不用任何框架。无需 pip，也无需 npm。克隆即可运行。</p>
           </article>
@@ -143,7 +152,6 @@
     <section class="section" id="collections">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">内置合集</p>
           <h2>14 个热门合集，一键同步。</h2>
           <p class="section-lede">158 多个预设和 790 多个自定义标志。Official 和 Studio 合集可立即离线使用，13 个 GitHub 合集按一下按钮即可同步。</p>
         </header>
@@ -241,12 +249,12 @@
     <section class="section" id="try">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">试一试</p>
           <h2>改动配置之前，先预览每种布局。</h2>
           <p class="section-lede">在下方切换预设和配色。在应用中，你真正的 <code>fastfetch</code> 会在 PTY 里实时运行。</p>
         </header>
 
-        <div class="playground reveal" style="--delay: 120ms">
+        <div class="glow-frame reveal" style="--delay: 120ms">
+        <div class="playground">
           <div class="pg-side">
             <p class="pg-label">示例预设</p>
             <div class="pg-presets" role="radiogroup" aria-label="示例预设">
@@ -273,6 +281,7 @@
             <pre class="pg-out" id="pgOut" aria-live="polite"></pre>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
@@ -280,7 +289,6 @@
     <section class="section" id="logo">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">自定义图片</p>
           <h2>把发行版标志换成任意 PNG、SVG 或照片。</h2>
           <p class="section-lede">拖放你自己的图片，或从 250 多张贴纸中挑选。SVG 会转换为 512px 透明 PNG，在任何终端中都能显示。</p>
         </header>
@@ -357,7 +365,6 @@
         </figure>
 
         <div class="about-copy">
-          <p class="label reveal">关于</p>
           <h2 class="reveal" style="--delay: 80ms">像精密工具一样打造，而不是又一个 Electron 包。</h2>
           <p class="reveal" style="--delay: 160ms">
             做 Fastfetch Studio，是因为我不想每次看到喜欢的新风格都手动改 JSONC。它在 Linux 上是原生 GTK4 窗口，在 macOS 上是独立桌面应用，在 Windows 上是 Edge 应用窗口，底层都是同一个轻量、无依赖的核心。
@@ -365,12 +372,6 @@
           <p class="reveal" style="--delay: 240ms">
             素材会复制到 <code>studio-assets/</code>，缓存移动时配置也不会失效，而且每次改动都可撤销。
           </p>
-
-          <dl class="stats stagger">
-            <div><dt>158+</dt><dd>个预设</dd></div>
-            <div><dt>14</dt><dd>个合集</dd></div>
-            <div><dt>1,330+</dt><dd>个标志</dd></div>
-          </dl>
         </div>
       </div>
     </section>
@@ -379,7 +380,6 @@
     <section class="section" id="apps">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Danny 的更多作品</p>
           <h2>我做的其他应用。</h2>
           <p class="section-lede">免费开源的 Linux 和 Windows 应用，每个都有自己的网站。</p>
         </header>

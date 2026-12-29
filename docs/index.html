@@ -101,42 +101,51 @@
       </section>
     </div>
 
+    <section class="section facts">
+      <div class="container">
+        <dl class="stats stagger">
+          <div><dt>158+</dt><dd>presets</dd></div>
+          <div><dt>14</dt><dd>collections</dd></div>
+          <div><dt>1,330+</dt><dd>logos</dd></div>
+        </dl>
+      </div>
+    </section>
+
     <!-- ============================ FEATURES ============================ -->
     <section class="section" id="features">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Features</p>
           <h2>Everything you need to make your terminal yours.</h2>
         </header>
 
         <div class="cards stagger">
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+            <img class="card-shot" src="assets/feature-preview.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>Live PTY preview</h3>
             <p>Your real <code>fastfetch</code> binary renders every preset inside a live terminal before anything touches your config.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <img class="card-shot" src="assets/feature-collections.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>14 curated collections</h3>
             <p>158+ presets from the community's best packs. Official and Studio sets work offline; the rest sync in one click.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+            <img class="card-shot" src="assets/feature-logos.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>1,330+ logos &amp; ASCII art</h3>
             <p>790+ custom PNG/SVG logos and stickers plus 544 built-in distro logos, all filterable in the Logo Bank.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+            <img class="card-shot" src="assets/feature-artwork.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>Bring your own artwork</h3>
             <p>Drop in a PNG, SVG or photo and resize it live. SVGs rasterize to crisp 512px transparent PNGs.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            <img class="card-shot" src="assets/feature-backups.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>Automatic backups</h3>
             <p>Every Apply makes a timestamped backup of <code>config.jsonc</code> first, with one-click restore.</p>
           </article>
           <article class="card">
-            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75"/><path d="M12 12v9.5"/></svg>
+            <img class="card-shot" src="assets/feature-source.webp" width="800" height="516" alt="" loading="lazy" />
             <h3>Zero dependencies</h3>
             <p>A pure Python standard-library backend and a vanilla front end. No pip, no npm. Clone it and run it.</p>
           </article>
@@ -148,7 +157,6 @@
     <section class="section" id="collections">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Built-in packs</p>
           <h2>14 top collections, synced in one click.</h2>
           <p class="section-lede">158+ presets and 790+ custom logos. Official and Studio packs work offline straight away; the 13 GitHub packs sync with one button.</p>
         </header>
@@ -246,12 +254,12 @@
     <section class="section" id="try">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Try it</p>
           <h2>Preview every layout before it touches your config.</h2>
           <p class="section-lede">Switch presets and palettes below. In the app, your real <code>fastfetch</code> binary runs live inside a PTY.</p>
         </header>
 
-        <div class="playground reveal" style="--delay: 120ms">
+        <div class="glow-frame reveal" style="--delay: 120ms">
+        <div class="playground">
           <div class="pg-side">
             <p class="pg-label">Sample presets</p>
             <div class="pg-presets" role="radiogroup" aria-label="Sample preset">
@@ -278,6 +286,7 @@
             <pre class="pg-out" id="pgOut" aria-live="polite"></pre>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
@@ -285,7 +294,6 @@
     <section class="section" id="logo">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">Custom artwork</p>
           <h2>Swap your distro logo for any PNG, SVG or photo.</h2>
           <p class="section-lede">Drag and drop your own artwork or pick from 250+ stickers. SVGs rasterize to 512px transparent PNGs that work in any terminal.</p>
         </header>
@@ -362,7 +370,6 @@
         </figure>
 
         <div class="about-copy">
-          <p class="label reveal">About</p>
           <h2 class="reveal" style="--delay: 80ms">Built like a precision tool, not an Electron bundle.</h2>
           <p class="reveal" style="--delay: 160ms">
             Fastfetch Studio started as a way to stop hand-editing JSONC every time a new rice
@@ -373,12 +380,6 @@
             Assets are copied into <code>studio-assets/</code> so configs never break when caches move,
             and every change is reversible.
           </p>
-
-          <dl class="stats stagger">
-            <div><dt>158+</dt><dd>presets</dd></div>
-            <div><dt>14</dt><dd>collections</dd></div>
-            <div><dt>1,330+</dt><dd>logos</dd></div>
-          </dl>
         </div>
       </div>
     </section>
@@ -387,7 +388,6 @@
     <section class="section" id="apps">
       <div class="container">
         <header class="section-head reveal">
-          <p class="label">More by Danny</p>
           <h2>Other apps I've built.</h2>
           <p class="section-lede">Free, open-source Linux and Windows apps, each with its own website.</p>
         </header>
