@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fastfetch Studio — 各种 Fastfetch 配置，一键即得</title>
   <meta name="description" content="Fastfetch Studio — 适用于 Linux、macOS 和 Windows 的桌面应用，可实时预览、定制并应用来自 14 个精选合集的 Fastfetch 预设，附 1,330 多个标志和自动配置备份。" />
-  <meta name="theme-color" content="#08090b" />
+  <meta name="theme-color" content="#12131a" />
   <link rel="icon" type="image/svg+xml" href="../assets/icon.svg" />
   <link rel="canonical" href="https://danny19862025.github.io/fastfetch-studio/zh/">
   <!-- hreflang -->
@@ -55,61 +55,46 @@
 
   <main id="main">
     <!-- ============================== HERO ============================== -->
-    <section class="hero" id="top">
-      <div class="container hero-inner">
-        <p class="kicker reveal" style="--delay: 0ms">
-          <span class="dot" aria-hidden="true"></span> Linux、macOS 和 Windows · 免费开源
-        </p>
+    <div class="hero-track" id="top">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <h1 class="hero-title" data-split>
+              各种 Fastfetch 配置，<em>一键即得。</em>
+            </h1>
 
-        <h1 class="hero-title" data-split>
-          各种 Fastfetch 配置，<em>一键即得。</em>
-        </h1>
+            <p class="hero-sub reveal" style="--delay: 500ms">
+              实时预览来自 14 个精选合集的 158 多个预设，换上 1,330 多个标志中的任意一个，并在自动备份后应用到你的终端。
+            </p>
 
-        <p class="hero-sub reveal" style="--delay: 900ms">
-          实时预览来自 14 个精选合集的 158 多个预设，换上 1,330 多个标志中的任意一个，并在自动备份后应用到你的终端。
-        </p>
+            <div class="hero-cta reveal" style="--delay: 620ms">
+              <a class="btn btn-accent" href="#install">一行命令安装</a>
+              <a class="btn btn-ghost" href="#features">看看它能做什么 <span aria-hidden="true">↓</span></a>
+            </div>
 
-        <div class="hero-cta reveal" style="--delay: 1050ms">
-          <a class="btn btn-accent" href="#install">一行命令安装</a>
-          <a class="btn btn-ghost" href="#features">看看它能做什么 <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-
-      <figure class="container hero-visual wipe" data-wipe="up" style="--delay: 1200ms">
-        <div class="window" role="img" aria-label="Fastfetch Studio 应用窗口，正在实时终端中预览一个预设">
-          <div class="window-bar">
-            <span></span><span></span><span></span>
-            <p>Fastfetch Studio — 预设浏览器</p>
+            <p class="kicker reveal" style="--delay: 740ms">
+              <span class="dot" aria-hidden="true"></span> Linux、macOS 和 Windows · 免费开源
+            </p>
           </div>
-          <div class="window-body" translate="no">
-            <aside class="win-side">
-              <b>Collections</b>
-              <i class="on">Official · 37</i>
-              <i>LierB · 12</i>
-              <i>FastCat · 74</i>
-              <i>HyDE · 9</i>
-              <i>Maheswara · 14</i>
-              <i>Minimal &amp; Clean</i>
-            </aside>
-            <pre class="win-term"><span class="t-logo">   ▄▄▄▄▄▄▄
-  ██▀▀▀▀▀██
-  ██  ▄▄  ██
-  ██▄▄▀▀▄▄██
-   ▀▀▀▀▀▀▀</span><span class="t-info"><span class="a">danny</span>@<span class="a">arch-studio</span>
-──────────────────────
-<span class="k">OS</span>      Arch Linux x86_64
-<span class="k">Kernel</span>  Linux 6.12
-<span class="k">WM</span>      Hyprland (Wayland)
-<span class="k">Shell</span>   zsh 5.9
-<span class="k">Term</span>    kitty
-<span class="k">CPU</span>     Ryzen 7 7800X3D
-<span class="k">Memory</span>  9.1 / 32 GiB
 
-<span class="sw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></pre>
-          </div>
+          <figure class="stage">
+            <div class="shot-frame">
+              <img class="is-shown" id="shot-presets" src="../assets/app-presets.webp" width="2200" height="1289" alt="Fastfetch Studio 正在实时终端中预览一个 ASCII 猫咪预设，旁边是合集列表" />
+              <img id="shot-logos" src="../assets/app-logos.webp" width="2200" height="1289" alt="Fastfetch Studio 的 Logo 面板，带有尺寸控制和可供选择的 Logo 网格" />
+              <img id="shot-source" src="../assets/app-source.webp" width="2200" height="1289" alt="Fastfetch Studio 的源码面板，在实时预览旁显示预设的 JSONC" />
+            </div>
+            <figcaption>
+              <span id="shots-label">点击浏览真实应用</span>
+              <div class="shot-tabs" role="tablist" aria-labelledby="shots-label">
+                <button class="shot-tab" type="button" role="tab" aria-selected="true" aria-controls="shot-presets">预设</button>
+                <button class="shot-tab" type="button" role="tab" aria-selected="false" aria-controls="shot-logos" tabindex="-1">Logo</button>
+                <button class="shot-tab" type="button" role="tab" aria-selected="false" aria-controls="shot-source" tabindex="-1">源码</button>
+              </div>
+            </figcaption>
+          </figure>
         </div>
-      </figure>
-    </section>
+      </section>
+    </div>
 
     <!-- ============================ FEATURES ============================ -->
     <section class="section" id="features">
@@ -121,32 +106,32 @@
 
         <div class="cards stagger">
           <article class="card">
-            <span class="card-num">01</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
             <h3>实时 PTY 预览</h3>
             <p>用你真正的 <code>fastfetch</code> 程序在实时终端里渲染每个预设，之后才会改动你的配置。</p>
           </article>
           <article class="card">
-            <span class="card-num">02</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             <h3>14 个精选合集</h3>
             <p>158 多个预设，来自社区最好的合集。Official 和 Studio 可离线使用，其余一键同步。</p>
           </article>
           <article class="card">
-            <span class="card-num">03</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
             <h3>1,330 多个标志与 ASCII 艺术</h3>
             <p>790 多个自定义 PNG/SVG 标志和贴纸，加上 544 个内置发行版标志，都可在 Logo Bank 中筛选。</p>
           </article>
           <article class="card">
-            <span class="card-num">04</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
             <h3>使用你自己的图片</h3>
             <p>拖入 PNG、SVG 或照片，实时调整大小。SVG 会转换为清晰的 512px 透明 PNG。</p>
           </article>
           <article class="card">
-            <span class="card-num">05</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
             <h3>自动备份</h3>
             <p>每次应用前都会先为 <code>config.jsonc</code> 创建带时间戳的备份，一键即可恢复。</p>
           </article>
           <article class="card">
-            <span class="card-num">06</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75"/><path d="M12 12v9.5"/></svg>
             <h3>零依赖</h3>
             <p>后端只用 Python 标准库，前端不用任何框架。无需 pip，也无需 npm。克隆即可运行。</p>
           </article>
@@ -511,7 +496,7 @@
  "Works on Fedora, Nobara and RHEL-based distros. Install JetBrainsMono Nerd Font if preset icons appear as boxes.": "适用于 Fedora、Nobara 和基于 RHEL 的发行版。如果图标显示为方块，请安装 JetBrainsMono Nerd Font。",
  "Ubuntu 24.04+ / Debian 13+. On Ubuntu 22.04 or Debian 12, install fastfetch from its GitHub releases or PPA, or run ./launch.sh --browser.": "Ubuntu 24.04+ / Debian 13+。在 Ubuntu 22.04 或 Debian 12 上，请从 GitHub 发布页或 PPA 安装 fastfetch，或运行 ./launch.sh --browser。",
  "Tested on openSUSE Tumbleweed and Slowroll.": "已在 openSUSE Tumbleweed 和 Slowroll 上测试。",
- "WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.": "编译 WebKitGTK 可能需要数小时。如需跳过，请从命令中去掉它，并运行 ./launch.sh --browser。如果预设图标显示为方块，请安装 JetBrainsMono Nerd Font。",
+ "PNG and photo logos need fastfetch built with the imagemagick USE flag, which the first command turns on. WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.": "PNG 和照片徽标需要 fastfetch 在编译时启用 imagemagick USE 标志，第一条命令会启用它。编译 WebKitGTK 可能需要数小时。如需跳过，请从命令中去掉它，并运行 ./launch.sh --browser。如果预设图标显示为方块，请安装 JetBrainsMono Nerd Font。",
  "Native GTK4 + WebKit6 setup on Void Linux.": "在 Void Linux 上以原生 GTK4 + WebKit6 运行。",
  "Runs in an isolated nix-shell that provides all the GTK4, WebKit6 and SVG tools.": "在隔离的 nix-shell 中运行，自带所需的 GTK4、WebKit6 和 SVG 工具。",
  "Apple Silicon & Intel macOS (12+). Opens in a dedicated Chrome/Brave/Edge app window (or Safari), supports Kitty, Ghostty, WezTerm, iTerm2 & Terminal, and writes ~/.config/fastfetch/config.jsonc. Tip: brew install --cask font-jetbrains-mono-nerd-font for icons.": "支持 Apple Silicon 和 Intel 的 macOS 12+。在独立的 Chrome/Brave/Edge 应用窗口（或 Safari）中打开，支持 Kitty、Ghostty、WezTerm、iTerm2 和 Terminal，并写入 ~/.config/fastfetch/config.jsonc。提示：运行 brew install --cask font-jetbrains-mono-nerd-font 可显示图标。",

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fastfetch Studio — Toutes les configs Fastfetch, à un clic</title>
   <meta name="description" content="Fastfetch Studio — application de bureau pour Linux, macOS et Windows : prévisualisez en direct, personnalisez et appliquez des préréglages Fastfetch de 14 collections choisies, avec plus de 1 330 logos et des sauvegardes automatiques." />
-  <meta name="theme-color" content="#08090b" />
+  <meta name="theme-color" content="#12131a" />
   <link rel="icon" type="image/svg+xml" href="../assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="canonical" href="https://danny19862025.github.io/fastfetch-studio/fr/">
   <!-- hreflang -->
   <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/fastfetch-studio/">
@@ -58,61 +58,46 @@
 
   <main id="main">
     <!-- ============================== HERO ============================== -->
-    <section class="hero" id="top">
-      <div class="container hero-inner">
-        <p class="kicker reveal" style="--delay: 0ms">
-          <span class="dot" aria-hidden="true"></span> Linux, macOS et Windows · Gratuit et open source
-        </p>
+    <div class="hero-track" id="top">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <h1 class="hero-title" data-split>
+              Toutes les configs Fastfetch. <em>À un clic.</em>
+            </h1>
 
-        <h1 class="hero-title" data-split>
-          Toutes les configs Fastfetch. <em>À un clic.</em>
-        </h1>
+            <p class="hero-sub reveal" style="--delay: 500ms">
+              Prévisualisez en direct plus de 158 préréglages de 14 collections choisies, posez l’un des 1 330 logos et plus, et appliquez le tout à votre terminal avec sauvegarde automatique.
+            </p>
 
-        <p class="hero-sub reveal" style="--delay: 900ms">
-          Prévisualisez en direct plus de 158 préréglages de 14 collections choisies, posez l’un des 1 330 logos et plus, et appliquez le tout à votre terminal avec sauvegarde automatique.
-        </p>
+            <div class="hero-cta reveal" style="--delay: 620ms">
+              <a class="btn btn-accent" href="#install">Installer en une ligne</a>
+              <a class="btn btn-ghost" href="#features">Voir ce qu’il fait <span aria-hidden="true">↓</span></a>
+            </div>
 
-        <div class="hero-cta reveal" style="--delay: 1050ms">
-          <a class="btn btn-accent" href="#install">Installer en une ligne</a>
-          <a class="btn btn-ghost" href="#features">Voir ce qu’il fait <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-
-      <figure class="container hero-visual wipe" data-wipe="up" style="--delay: 1200ms">
-        <div class="window" role="img" aria-label="Fenêtre de Fastfetch Studio prévisualisant un préréglage dans un terminal en direct">
-          <div class="window-bar">
-            <span></span><span></span><span></span>
-            <p>Fastfetch Studio — Explorateur de préréglages</p>
+            <p class="kicker reveal" style="--delay: 740ms">
+              <span class="dot" aria-hidden="true"></span> Linux, macOS et Windows · Gratuit et open source
+            </p>
           </div>
-          <div class="window-body" translate="no">
-            <aside class="win-side">
-              <b>Collections</b>
-              <i class="on">Official · 37</i>
-              <i>LierB · 12</i>
-              <i>FastCat · 74</i>
-              <i>HyDE · 9</i>
-              <i>Maheswara · 14</i>
-              <i>Minimal &amp; Clean</i>
-            </aside>
-            <pre class="win-term"><span class="t-logo">   ▄▄▄▄▄▄▄
-  ██▀▀▀▀▀██
-  ██  ▄▄  ██
-  ██▄▄▀▀▄▄██
-   ▀▀▀▀▀▀▀</span><span class="t-info"><span class="a">danny</span>@<span class="a">arch-studio</span>
-──────────────────────
-<span class="k">OS</span>      Arch Linux x86_64
-<span class="k">Kernel</span>  Linux 6.12
-<span class="k">WM</span>      Hyprland (Wayland)
-<span class="k">Shell</span>   zsh 5.9
-<span class="k">Term</span>    kitty
-<span class="k">CPU</span>     Ryzen 7 7800X3D
-<span class="k">Memory</span>  9.1 / 32 GiB
 
-<span class="sw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></pre>
-          </div>
+          <figure class="stage">
+            <div class="shot-frame">
+              <img class="is-shown" id="shot-presets" src="../assets/app-presets.webp" width="2200" height="1289" alt="Fastfetch Studio prévisualisant un préréglage avec un chat ASCII dans son terminal en direct, à côté de la liste des collections" />
+              <img id="shot-logos" src="../assets/app-logos.webp" width="2200" height="1289" alt="Le panneau des logos de Fastfetch Studio, avec les réglages de taille et une grille de logos au choix" />
+              <img id="shot-source" src="../assets/app-source.webp" width="2200" height="1289" alt="Le panneau source de Fastfetch Studio, avec le JSONC du préréglage à côté de l&#x27;aperçu en direct" />
+            </div>
+            <figcaption>
+              <span id="shots-label">Parcourez la vraie application</span>
+              <div class="shot-tabs" role="tablist" aria-labelledby="shots-label">
+                <button class="shot-tab" type="button" role="tab" aria-selected="true" aria-controls="shot-presets">Préréglages</button>
+                <button class="shot-tab" type="button" role="tab" aria-selected="false" aria-controls="shot-logos" tabindex="-1">Logos</button>
+                <button class="shot-tab" type="button" role="tab" aria-selected="false" aria-controls="shot-source" tabindex="-1">Source</button>
+              </div>
+            </figcaption>
+          </figure>
         </div>
-      </figure>
-    </section>
+      </section>
+    </div>
 
     <!-- ============================ FEATURES ============================ -->
     <section class="section" id="features">
@@ -124,32 +109,32 @@
 
         <div class="cards stagger">
           <article class="card">
-            <span class="card-num">01</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
             <h3>Aperçu PTY en direct</h3>
             <p>Votre vrai <code>fastfetch</code> affiche chaque préréglage dans un terminal en direct avant que votre config ne soit touchée.</p>
           </article>
           <article class="card">
-            <span class="card-num">02</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             <h3>14 collections choisies</h3>
             <p>Plus de 158 préréglages tirés des meilleurs packs de la communauté. Les packs Official et Studio marchent hors ligne ; les autres se synchronisent en un clic.</p>
           </article>
           <article class="card">
-            <span class="card-num">03</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
             <h3>Plus de 1 330 logos et œuvres ASCII</h3>
             <p>Plus de 790 logos et autocollants PNG/SVG, plus 544 logos de distributions intégrés, tous filtrables dans Logo Bank.</p>
           </article>
           <article class="card">
-            <span class="card-num">04</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
             <h3>Apportez vos propres images</h3>
             <p>Déposez un PNG, un SVG ou une photo et redimensionnez en direct. Les SVG deviennent des PNG transparents nets de 512 px.</p>
           </article>
           <article class="card">
-            <span class="card-num">05</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
             <h3>Sauvegardes automatiques</h3>
             <p>Chaque application crée d’abord une sauvegarde datée de <code>config.jsonc</code>, restaurable en un clic.</p>
           </article>
           <article class="card">
-            <span class="card-num">06</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75"/><path d="M12 12v9.5"/></svg>
             <h3>Zéro dépendance</h3>
             <p>Un backend en Python pur avec la bibliothèque standard et une interface sans framework. Ni pip, ni npm. Clonez, lancez.</p>
           </article>
@@ -514,7 +499,7 @@
  "Works on Fedora, Nobara and RHEL-based distros. Install JetBrainsMono Nerd Font if preset icons appear as boxes.": "Fonctionne sur Fedora, Nobara et les distributions basées sur RHEL. Installez JetBrainsMono Nerd Font si les icônes s’affichent en carrés.",
  "Ubuntu 24.04+ / Debian 13+. On Ubuntu 22.04 or Debian 12, install fastfetch from its GitHub releases or PPA, or run ./launch.sh --browser.": "Ubuntu 24.04+ / Debian 13+. Sur Ubuntu 22.04 ou Debian 12, installez fastfetch depuis ses versions GitHub ou un PPA, ou lancez ./launch.sh --browser.",
  "Tested on openSUSE Tumbleweed and Slowroll.": "Testé sur openSUSE Tumbleweed et Slowroll.",
- "WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.": "La compilation de WebKitGTK peut prendre des heures. Pour l’éviter, retirez-le de la commande et lancez ./launch.sh --browser. Installez JetBrainsMono Nerd Font si les icônes des préréglages s’affichent en carrés.",
+ "PNG and photo logos need fastfetch built with the imagemagick USE flag, which the first command turns on. WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.": "Les logos PNG et photo nécessitent fastfetch compilé avec le USE flag imagemagick, activé par la première commande. La compilation de WebKitGTK peut prendre des heures. Pour l’éviter, retirez-le de la commande et lancez ./launch.sh --browser. Installez JetBrainsMono Nerd Font si les icônes des préréglages s’affichent en carrés.",
  "Native GTK4 + WebKit6 setup on Void Linux.": "Installation native GTK4 + WebKit6 sur Void Linux.",
  "Runs in an isolated nix-shell that provides all the GTK4, WebKit6 and SVG tools.": "Tourne dans un nix-shell isolé qui fournit tous les outils GTK4, WebKit6 et SVG.",
  "Apple Silicon & Intel macOS (12+). Opens in a dedicated Chrome/Brave/Edge app window (or Safari), supports Kitty, Ghostty, WezTerm, iTerm2 & Terminal, and writes ~/.config/fastfetch/config.jsonc. Tip: brew install --cask font-jetbrains-mono-nerd-font for icons.": "macOS 12+ sur Apple Silicon et Intel. S’ouvre dans une fenêtre d’application Chrome/Brave/Edge (ou Safari), prend en charge Kitty, Ghostty, WezTerm, iTerm2 et Terminal, et écrit ~/.config/fastfetch/config.jsonc. Astuce : brew install --cask font-jetbrains-mono-nerd-font pour les icônes.",

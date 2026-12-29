@@ -18,8 +18,6 @@
 18 | Live-preview 158+ presets from 14 curated collections, swap in any of 1,330+ logos, and apply to your terminal with automatic backups.
 19 | Install in one line
 20 | See what it does <1>↓</1>
-21 | Fastfetch Studio — Preset Browser
-22 | Fastfetch Studio app window previewing a preset in a live terminal
 23 | Everything you need to make your terminal yours.
 24 | Live PTY preview
 25 | Your real <1>fastfetch</1> binary renders every preset inside a live terminal before anything touches your config.
@@ -182,4 +180,11 @@
 182 | {n} row
 183 | {n} rows
 = | Gentoo
-185 | WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.
+185 | PNG and photo logos need fastfetch built with the imagemagick USE flag, which the first command turns on. WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.
+186 | Fastfetch Studio previewing an ASCII cat preset in its live terminal, next to the list of collections
+187 | The logo panel in Fastfetch Studio, with size controls and a grid of logos to choose from
+188 | The source panel in Fastfetch Studio, showing the preset's JSONC beside the live preview
+189 | Click through the real app
+190 | Presets
+191 | Logos
+192 | Source

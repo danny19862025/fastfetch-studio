@@ -16,8 +16,6 @@
 18 | Veja ao vivo mais de 158 predefinições de 14 coleções selecionadas, use qualquer um dos mais de 1.330 logos e aplique no terminal com backup automático.
 19 | Instale em uma linha
 20 | Veja o que ele faz <1>↓</1>
-21 | Fastfetch Studio — Navegador de predefinições
-22 | Janela do Fastfetch Studio mostrando uma predefinição em um terminal ao vivo
 23 | Tudo para deixar o terminal com a sua cara.
 24 | Prévia PTY ao vivo
 25 | O seu próprio <1>fastfetch</1> mostra cada predefinição em um terminal ao vivo antes de mexer na sua configuração.
@@ -132,4 +130,11 @@
 181 | {n} colunas
 182 | {n} linha
 183 | {n} linhas
-185 | Compilar o WebKitGTK pode levar horas. Para evitar isso, tire-o do comando e rode ./launch.sh --browser. Instale a JetBrainsMono Nerd Font se os ícones aparecerem como quadrados.
+185 | Logos PNG e de fotos precisam do fastfetch compilado com a USE flag imagemagick, ativada pelo primeiro comando. Compilar o WebKitGTK pode levar horas. Para evitar isso, tire-o do comando e rode ./launch.sh --browser. Instale a JetBrainsMono Nerd Font se os ícones aparecerem como quadrados.
+186 | Fastfetch Studio mostrando uma predefinição com um gato ASCII no terminal ao vivo, ao lado da lista de coleções
+187 | O painel de logos do Fastfetch Studio, com controles de tamanho e uma grade de logos para escolher
+188 | O painel de código do Fastfetch Studio, com o JSONC da predefinição ao lado da prévia ao vivo
+189 | Explore o aplicativo real
+190 | Predefinições
+191 | Logos
+192 | Código

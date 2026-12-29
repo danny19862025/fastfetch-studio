@@ -16,8 +16,6 @@
 18 | Prévisualisez en direct plus de 158 préréglages de 14 collections choisies, posez l’un des 1 330 logos et plus, et appliquez le tout à votre terminal avec sauvegarde automatique.
 19 | Installer en une ligne
 20 | Voir ce qu’il fait <1>↓</1>
-21 | Fastfetch Studio — Explorateur de préréglages
-22 | Fenêtre de Fastfetch Studio prévisualisant un préréglage dans un terminal en direct
 23 | Tout ce qu’il faut pour un terminal à votre image.
 24 | Aperçu PTY en direct
 25 | Votre vrai <1>fastfetch</1> affiche chaque préréglage dans un terminal en direct avant que votre config ne soit touchée.
@@ -132,4 +130,11 @@
 181 | {n} colonnes
 182 | {n} ligne
 183 | {n} lignes
-185 | La compilation de WebKitGTK peut prendre des heures. Pour l’éviter, retirez-le de la commande et lancez ./launch.sh --browser. Installez JetBrainsMono Nerd Font si les icônes des préréglages s’affichent en carrés.
+185 | Les logos PNG et photo nécessitent fastfetch compilé avec le USE flag imagemagick, activé par la première commande. La compilation de WebKitGTK peut prendre des heures. Pour l’éviter, retirez-le de la commande et lancez ./launch.sh --browser. Installez JetBrainsMono Nerd Font si les icônes des préréglages s’affichent en carrés.
+186 | Fastfetch Studio prévisualisant un préréglage avec un chat ASCII dans son terminal en direct, à côté de la liste des collections
+187 | Le panneau des logos de Fastfetch Studio, avec les réglages de taille et une grille de logos au choix
+188 | Le panneau source de Fastfetch Studio, avec le JSONC du préréglage à côté de l'aperçu en direct
+189 | Parcourez la vraie application
+190 | Préréglages
+191 | Logos
+192 | Source

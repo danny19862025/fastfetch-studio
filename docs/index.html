@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fastfetch Studio — Every Fastfetch config, one click away</title>
   <meta name="description" content="Fastfetch Studio — a Linux, macOS & Windows desktop app to live-preview, customize and apply Fastfetch presets from 14 curated collections, with 1,330+ logos and automatic config backups." />
-  <meta name="theme-color" content="#08090b" />
+  <meta name="theme-color" content="#12131a" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="canonical" href="https://danny19862025.github.io/fastfetch-studio/">
   <!-- hreflang -->
   <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/fastfetch-studio/">
@@ -58,63 +58,48 @@
 
   <main id="main">
     <!-- ============================== HERO ============================== -->
-    <section class="hero" id="top">
-      <div class="container hero-inner">
-        <p class="kicker reveal" style="--delay: 0ms">
-          <span class="dot" aria-hidden="true"></span>
-          Linux, macOS &amp; Windows · Free &amp; open source
-        </p>
+    <div class="hero-track" id="top">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <h1 class="hero-title" data-split>
+              Every Fastfetch config. <em>One click away.</em>
+            </h1>
 
-        <h1 class="hero-title" data-split>
-          Every Fastfetch config. <em>One click away.</em>
-        </h1>
+            <p class="hero-sub reveal" style="--delay: 500ms">
+              Live-preview 158+ presets from 14 curated collections, swap in any of 1,330+ logos,
+              and apply to your terminal with automatic backups.
+            </p>
 
-        <p class="hero-sub reveal" style="--delay: 900ms">
-          Live-preview 158+ presets from 14 curated collections, swap in any of 1,330+ logos,
-          and apply to your terminal with automatic backups.
-        </p>
+            <div class="hero-cta reveal" style="--delay: 620ms">
+              <a class="btn btn-accent" href="#install">Install in one line</a>
+              <a class="btn btn-ghost" href="#features">See what it does <span aria-hidden="true">↓</span></a>
+            </div>
 
-        <div class="hero-cta reveal" style="--delay: 1050ms">
-          <a class="btn btn-accent" href="#install">Install in one line</a>
-          <a class="btn btn-ghost" href="#features">See what it does <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-
-      <figure class="container hero-visual wipe" data-wipe="up" style="--delay: 1200ms">
-        <div class="window" role="img" aria-label="Fastfetch Studio app window previewing a preset in a live terminal">
-          <div class="window-bar">
-            <span></span><span></span><span></span>
-            <p>Fastfetch Studio — Preset Browser</p>
+            <p class="kicker reveal" style="--delay: 740ms">
+              <span class="dot" aria-hidden="true"></span>
+              Linux, macOS &amp; Windows · Free &amp; open source
+            </p>
           </div>
-          <div class="window-body" translate="no">
-            <aside class="win-side">
-              <b>Collections</b>
-              <i class="on">Official · 37</i>
-              <i>LierB · 12</i>
-              <i>FastCat · 74</i>
-              <i>HyDE · 9</i>
-              <i>Maheswara · 14</i>
-              <i>Minimal &amp; Clean</i>
-            </aside>
-            <pre class="win-term"><span class="t-logo">   ▄▄▄▄▄▄▄
-  ██▀▀▀▀▀██
-  ██  ▄▄  ██
-  ██▄▄▀▀▄▄██
-   ▀▀▀▀▀▀▀</span><span class="t-info"><span class="a">danny</span>@<span class="a">arch-studio</span>
-──────────────────────
-<span class="k">OS</span>      Arch Linux x86_64
-<span class="k">Kernel</span>  Linux 6.12
-<span class="k">WM</span>      Hyprland (Wayland)
-<span class="k">Shell</span>   zsh 5.9
-<span class="k">Term</span>    kitty
-<span class="k">CPU</span>     Ryzen 7 7800X3D
-<span class="k">Memory</span>  9.1 / 32 GiB
 
-<span class="sw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></pre>
-          </div>
+          <figure class="stage">
+            <div class="shot-frame">
+              <img class="is-shown" id="shot-presets" src="assets/app-presets.webp" width="2200" height="1289" alt="Fastfetch Studio previewing an ASCII cat preset in its live terminal, next to the list of collections" />
+              <img id="shot-logos" src="assets/app-logos.webp" width="2200" height="1289" alt="The logo panel in Fastfetch Studio, with size controls and a grid of logos to choose from" />
+              <img id="shot-source" src="assets/app-source.webp" width="2200" height="1289" alt="The source panel in Fastfetch Studio, showing the preset's JSONC beside the live preview" />
+            </div>
+            <figcaption>
+              <span id="shots-label">Click through the real app</span>
+              <div class="shot-tabs" role="tablist" aria-labelledby="shots-label">
+                <button class="shot-tab" type="button" role="tab" aria-selected="true" aria-controls="shot-presets">Presets</button>
+                <button class="shot-tab" type="button" role="tab" aria-selected="false" aria-controls="shot-logos" tabindex="-1">Logos</button>
+                <button class="shot-tab" type="button" role="tab" aria-selected="false" aria-controls="shot-source" tabindex="-1">Source</button>
+              </div>
+            </figcaption>
+          </figure>
         </div>
-      </figure>
-    </section>
+      </section>
+    </div>
 
     <!-- ============================ FEATURES ============================ -->
     <section class="section" id="features">
@@ -126,32 +111,32 @@
 
         <div class="cards stagger">
           <article class="card">
-            <span class="card-num">01</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
             <h3>Live PTY preview</h3>
             <p>Your real <code>fastfetch</code> binary renders every preset inside a live terminal before anything touches your config.</p>
           </article>
           <article class="card">
-            <span class="card-num">02</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             <h3>14 curated collections</h3>
             <p>158+ presets from the community's best packs. Official and Studio sets work offline; the rest sync in one click.</p>
           </article>
           <article class="card">
-            <span class="card-num">03</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
             <h3>1,330+ logos &amp; ASCII art</h3>
             <p>790+ custom PNG/SVG logos and stickers plus 544 built-in distro logos, all filterable in the Logo Bank.</p>
           </article>
           <article class="card">
-            <span class="card-num">04</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
             <h3>Bring your own artwork</h3>
             <p>Drop in a PNG, SVG or photo and resize it live. SVGs rasterize to crisp 512px transparent PNGs.</p>
           </article>
           <article class="card">
-            <span class="card-num">05</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
             <h3>Automatic backups</h3>
             <p>Every Apply makes a timestamped backup of <code>config.jsonc</code> first, with one-click restore.</p>
           </article>
           <article class="card">
-            <span class="card-num">06</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75"/><path d="M12 12v9.5"/></svg>
             <h3>Zero dependencies</h3>
             <p>A pure Python standard-library backend and a vanilla front end. No pip, no npm. Clone it and run it.</p>
           </article>

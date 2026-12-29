@@ -67,6 +67,59 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  /* ---- Pinned hero: scrolling zooms out from the sidebar to the whole window ---- */
+  const track = document.querySelector(".hero-track");
+  const caption = document.querySelector(".stage figcaption");
+  // style.css fades the screenshot tabs in from this point of the zoom.
+  const TABS_VISIBLE_AT = 0.64;
+  const zoomRun = () => track.offsetHeight - hero.offsetHeight;
+  const updateZoom = () => {
+    const run = zoomRun();
+    // No spare height means the hero is not pinned (phones, reduced motion).
+    const zoom = run > 1 ? Math.min(Math.max(-track.getBoundingClientRect().top / run, 0), 1) : 1;
+    hero.style.setProperty("--z", zoom.toFixed(4));
+    caption.style.pointerEvents = zoom < TABS_VISIBLE_AT ? "none" : "";
+  };
+  let zoomQueued = false;
+  const queueZoom = () => {
+    if (zoomQueued) return;
+    zoomQueued = true;
+    requestAnimationFrame(() => {
+      zoomQueued = false;
+      updateZoom();
+    });
+  };
+  window.addEventListener("scroll", queueZoom, { passive: true });
+  window.addEventListener("resize", queueZoom);
+  updateZoom();
+  // Keyboard focus can reach the tabs before scrolling has revealed them.
+  caption.addEventListener("focusin", () => {
+    if (window.scrollY < zoomRun()) window.scrollTo({ top: zoomRun() });
+  });
+
+  /* ---- Hero screenshot tabs ---- */
+  const shotTabs = Array.from(document.querySelectorAll(".shot-tab"));
+  const showShot = (tab) => {
+    shotTabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).classList.toggle("is-shown", on);
+    });
+  };
+  shotTabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => showShot(tab));
+    tab.addEventListener("keydown", (e) => {
+      const forward = document.documentElement.dir === "rtl" ? -1 : 1;
+      const step = { ArrowRight: forward, ArrowLeft: -forward }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = shotTabs[(i + step + shotTabs.length) % shotTabs.length];
+      next.focus();
+      showShot(next);
+    });
+  });
+
   /* ---- Install guides: tabs, notes + copy ---- */
   const clone = "git clone https://github.com/danny19862025/fastfetch-studio.git\ncd fastfetch-studio";
   const guides = {
@@ -87,8 +140,8 @@
       note: tr("Tested on openSUSE Tumbleweed and Slowroll."),
     },
     gentoo: {
-      code: `sudo emerge --ask --noreplace app-misc/fastfetch dev-vcs/git dev-python/pygobject gui-libs/gtk:4 gui-libs/libadwaita net-libs/webkit-gtk:6 gnome-base/librsvg\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
-      note: tr("WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes."),
+      code: `echo 'app-misc/fastfetch imagemagick' | sudo tee -a /etc/portage/package.use/fastfetch\nsudo emerge --ask --noreplace --changed-use app-misc/fastfetch dev-vcs/git dev-python/pygobject gui-libs/gtk:4 gui-libs/libadwaita net-libs/webkit-gtk:6 gnome-base/librsvg\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
+      note: tr("PNG and photo logos need fastfetch built with the imagemagick USE flag, which the first command turns on. WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes."),
     },
     void: {
       code: `sudo xbps-install -S fastfetch git python3 python3-gobject gtk4 libadwaita webkit2gtk60 librsvg-utils\n${clone}\n./launch.sh`,

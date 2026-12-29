@@ -16,8 +16,6 @@
 18 | 实时预览来自 14 个精选合集的 158 多个预设，换上 1,330 多个标志中的任意一个，并在自动备份后应用到你的终端。
 19 | 一行命令安装
 20 | 看看它能做什么 <1>↓</1>
-21 | Fastfetch Studio — 预设浏览器
-22 | Fastfetch Studio 应用窗口，正在实时终端中预览一个预设
 23 | 让终端真正属于你，所需的一切。
 24 | 实时 PTY 预览
 25 | 用你真正的 <1>fastfetch</1> 程序在实时终端里渲染每个预设，之后才会改动你的配置。
@@ -132,4 +130,11 @@
 181 | {n} 列
 182 | {n} 行
 183 | {n} 行
-185 | 编译 WebKitGTK 可能需要数小时。如需跳过，请从命令中去掉它，并运行 ./launch.sh --browser。如果预设图标显示为方块，请安装 JetBrainsMono Nerd Font。
+185 | PNG 和照片徽标需要 fastfetch 在编译时启用 imagemagick USE 标志，第一条命令会启用它。编译 WebKitGTK 可能需要数小时。如需跳过，请从命令中去掉它，并运行 ./launch.sh --browser。如果预设图标显示为方块，请安装 JetBrainsMono Nerd Font。
+186 | Fastfetch Studio 正在实时终端中预览一个 ASCII 猫咪预设，旁边是合集列表
+187 | Fastfetch Studio 的 Logo 面板，带有尺寸控制和可供选择的 Logo 网格
+188 | Fastfetch Studio 的源码面板，在实时预览旁显示预设的 JSONC
+189 | 点击浏览真实应用
+190 | 预设
+191 | Logo
+192 | 源码

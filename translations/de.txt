@@ -16,8 +16,6 @@
 18 | Sieh über 158 Vorlagen aus 14 ausgewählten Sammlungen live an, setz eines von mehr als 1.330 Logos ein und wende alles mit automatischem Backup auf dein Terminal an.
 19 | Mit einer Zeile installieren
 20 | Was es kann <1>↓</1>
-21 | Fastfetch Studio — Vorlagen-Browser
-22 | Fenster von Fastfetch Studio mit der Vorschau einer Vorlage im Live-Terminal
 23 | Alles, um das Terminal zu deinem zu machen.
 24 | Live-PTY-Vorschau
 25 | Dein echtes <1>fastfetch</1> zeigt jede Vorlage in einem Live-Terminal, bevor etwas an deiner Konfiguration geändert wird.
@@ -132,4 +130,11 @@
 181 | {n} Spalten
 182 | {n} Zeile
 183 | {n} Zeilen
-185 | WebKitGTK zu kompilieren kann Stunden dauern. Wer das vermeiden will, lässt es weg und startet ./launch.sh --browser. Installiere JetBrainsMono Nerd Font, falls Preset-Symbole als Kästchen erscheinen.
+185 | PNG- und Foto-Logos brauchen ein fastfetch mit dem USE-Flag imagemagick, das der erste Befehl aktiviert. WebKitGTK zu kompilieren kann Stunden dauern. Wer das vermeiden will, lässt es weg und startet ./launch.sh --browser. Installiere JetBrainsMono Nerd Font, falls Preset-Symbole als Kästchen erscheinen.
+186 | Fastfetch Studio zeigt eine Vorlage mit ASCII-Katze im Live-Terminal, daneben die Liste der Sammlungen
+187 | Der Logo-Bereich in Fastfetch Studio mit Größenreglern und einem Raster aus Logos zur Auswahl
+188 | Der Quelltext-Bereich in Fastfetch Studio zeigt das JSONC der Vorlage neben der Live-Vorschau
+189 | Klick dich durch die echte App
+190 | Vorlagen
+191 | Logos
+192 | Quelltext

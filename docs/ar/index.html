@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fastfetch Studio — كل إعدادات Fastfetch على بُعد نقرة</title>
   <meta name="description" content="Fastfetch Studio — تطبيق لسطح المكتب على لينكس وmacOS وويندوز لمعاينة إعدادات Fastfetch الجاهزة من 14 مجموعة منتقاة وتخصيصها وتطبيقها، مع أكثر من 1,330 شعارًا ونسخ احتياطي تلقائي." />
-  <meta name="theme-color" content="#08090b" />
+  <meta name="theme-color" content="#12131a" />
   <link rel="icon" type="image/svg+xml" href="../assets/icon.svg" />
   <link rel="canonical" href="https://danny19862025.github.io/fastfetch-studio/ar/">
   <!-- hreflang -->
@@ -55,61 +55,46 @@
 
   <main id="main">
     <!-- ============================== HERO ============================== -->
-    <section class="hero" id="top">
-      <div class="container hero-inner">
-        <p class="kicker reveal" style="--delay: 0ms">
-          <span class="dot" aria-hidden="true"></span> لينكس وmacOS وويندوز · مجاني ومفتوح المصدر
-        </p>
+    <div class="hero-track" id="top">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <h1 class="hero-title" data-split>
+              كل إعدادات Fastfetch. <em>على بُعد نقرة.</em>
+            </h1>
 
-        <h1 class="hero-title" data-split>
-          كل إعدادات Fastfetch. <em>على بُعد نقرة.</em>
-        </h1>
+            <p class="hero-sub reveal" style="--delay: 500ms">
+              عاين مباشرة أكثر من 158 إعدادًا جاهزًا من 14 مجموعة منتقاة، وضع أيًّا من أكثر من 1,330 شعارًا، وطبّقه على طرفيتك مع نسخ احتياطي تلقائي.
+            </p>
 
-        <p class="hero-sub reveal" style="--delay: 900ms">
-          عاين مباشرة أكثر من 158 إعدادًا جاهزًا من 14 مجموعة منتقاة، وضع أيًّا من أكثر من 1,330 شعارًا، وطبّقه على طرفيتك مع نسخ احتياطي تلقائي.
-        </p>
+            <div class="hero-cta reveal" style="--delay: 620ms">
+              <a class="btn btn-accent" href="#install">التثبيت بسطر واحد</a>
+              <a class="btn btn-ghost" href="#features">شاهد ما يفعله <span aria-hidden="true">↓</span></a>
+            </div>
 
-        <div class="hero-cta reveal" style="--delay: 1050ms">
-          <a class="btn btn-accent" href="#install">التثبيت بسطر واحد</a>
-          <a class="btn btn-ghost" href="#features">شاهد ما يفعله <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-
-      <figure class="container hero-visual wipe" data-wipe="up" style="--delay: 1200ms">
-        <div class="window" role="img" aria-label="نافذة Fastfetch Studio تعاين إعدادًا جاهزًا في طرفية حية">
-          <div class="window-bar">
-            <span></span><span></span><span></span>
-            <p>Fastfetch Studio — متصفح الإعدادات الجاهزة</p>
+            <p class="kicker reveal" style="--delay: 740ms">
+              <span class="dot" aria-hidden="true"></span> لينكس وmacOS وويندوز · مجاني ومفتوح المصدر
+            </p>
           </div>
-          <div class="window-body" translate="no">
-            <aside class="win-side">
-              <b>Collections</b>
-              <i class="on">Official · 37</i>
-              <i>LierB · 12</i>
-              <i>FastCat · 74</i>
-              <i>HyDE · 9</i>
-              <i>Maheswara · 14</i>
-              <i>Minimal &amp; Clean</i>
-            </aside>
-            <pre class="win-term"><span class="t-logo">   ▄▄▄▄▄▄▄
-  ██▀▀▀▀▀██
-  ██  ▄▄  ██
-  ██▄▄▀▀▄▄██
-   ▀▀▀▀▀▀▀</span><span class="t-info"><span class="a">danny</span>@<span class="a">arch-studio</span>
-──────────────────────
-<span class="k">OS</span>      Arch Linux x86_64
-<span class="k">Kernel</span>  Linux 6.12
-<span class="k">WM</span>      Hyprland (Wayland)
-<span class="k">Shell</span>   zsh 5.9
-<span class="k">Term</span>    kitty
-<span class="k">CPU</span>     Ryzen 7 7800X3D
-<span class="k">Memory</span>  9.1 / 32 GiB
 
-<span class="sw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></pre>
-          </div>
+          <figure class="stage">
+            <div class="shot-frame">
+              <img class="is-shown" id="shot-presets" src="../assets/app-presets.webp" width="2200" height="1289" alt="Fastfetch Studio يعاين إعدادًا جاهزًا فيه قطة ASCII في الطرفية الحية بجانب قائمة المجموعات" />
+              <img id="shot-logos" src="../assets/app-logos.webp" width="2200" height="1289" alt="لوحة الشعارات في Fastfetch Studio مع أدوات ضبط الحجم وشبكة شعارات للاختيار منها" />
+              <img id="shot-source" src="../assets/app-source.webp" width="2200" height="1289" alt="لوحة المصدر في Fastfetch Studio تعرض ملف JSONC للإعداد بجانب المعاينة الحية" />
+            </div>
+            <figcaption>
+              <span id="shots-label">تصفّح التطبيق الحقيقي</span>
+              <div class="shot-tabs" role="tablist" aria-labelledby="shots-label">
+                <button class="shot-tab" type="button" role="tab" aria-selected="true" aria-controls="shot-presets">الإعدادات الجاهزة</button>
+                <button class="shot-tab" type="button" role="tab" aria-selected="false" aria-controls="shot-logos" tabindex="-1">الشعارات</button>
+                <button class="shot-tab" type="button" role="tab" aria-selected="false" aria-controls="shot-source" tabindex="-1">المصدر</button>
+              </div>
+            </figcaption>
+          </figure>
         </div>
-      </figure>
-    </section>
+      </section>
+    </div>
 
     <!-- ============================ FEATURES ============================ -->
     <section class="section" id="features">
@@ -121,32 +106,32 @@
 
         <div class="cards stagger">
           <article class="card">
-            <span class="card-num">01</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
             <h3>معاينة PTY حية</h3>
             <p>برنامج <code>fastfetch</code> الحقيقي لديك يعرض كل إعداد داخل طرفية حية قبل أن يمس شيء ملف إعداداتك.</p>
           </article>
           <article class="card">
-            <span class="card-num">02</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             <h3>14 مجموعة منتقاة</h3>
             <p>أكثر من 158 إعدادًا من أفضل حزم المجتمع. حزمتا Official وStudio تعملان دون اتصال، والبقية تُزامَن بنقرة.</p>
           </article>
           <article class="card">
-            <span class="card-num">03</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
             <h3>أكثر من 1,330 شعارًا وفن ASCII</h3>
             <p>أكثر من 790 شعارًا وملصقًا بصيغة PNG/SVG مع 544 شعارًا مدمجًا للتوزيعات، وكلها قابلة للتصفية في Logo Bank.</p>
           </article>
           <article class="card">
-            <span class="card-num">04</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
             <h3>أحضر رسوماتك</h3>
             <p>أفلِت ملف PNG أو SVG أو صورة وغيّر حجمها مباشرة. تتحول ملفات SVG إلى PNG شفافة وواضحة بحجم 512 بكسل.</p>
           </article>
           <article class="card">
-            <span class="card-num">05</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
             <h3>نسخ احتياطي تلقائي</h3>
             <p>كل تطبيق للإعدادات ينشئ أولًا نسخة مؤرخة من <code>config.jsonc</code> يمكن استعادتها بنقرة.</p>
           </article>
           <article class="card">
-            <span class="card-num">06</span>
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75"/><path d="M12 12v9.5"/></svg>
             <h3>بلا اعتماديات</h3>
             <p>خلفية Python بالمكتبة القياسية فقط وواجهة بلا أطر. لا pip ولا npm. استنسخ وشغّل.</p>
           </article>
@@ -511,7 +496,7 @@
  "Works on Fedora, Nobara and RHEL-based distros. Install JetBrainsMono Nerd Font if preset icons appear as boxes.": "يعمل على Fedora وNobara والتوزيعات المبنية على RHEL. ثبّت JetBrainsMono Nerd Font إذا ظهرت الأيقونات كمربعات.",
  "Ubuntu 24.04+ / Debian 13+. On Ubuntu 22.04 or Debian 12, install fastfetch from its GitHub releases or PPA, or run ./launch.sh --browser.": "Ubuntu 24.04 أو أحدث / Debian 13 أو أحدث. على Ubuntu 22.04 أو Debian 12 ثبّت fastfetch من إصدارات GitHub أو PPA، أو شغّل ‎./launch.sh ‎--browser.",
  "Tested on openSUSE Tumbleweed and Slowroll.": "مُختبَر على openSUSE Tumbleweed وSlowroll.",
- "WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.": "قد يستغرق تصريف WebKitGTK ساعات. لتخطّيه، احذفه من الأمر وشغّل ‎./launch.sh ‎--browser. ثبّت JetBrainsMono Nerd Font إذا ظهرت أيقونات الإعدادات كمربعات.",
+ "PNG and photo logos need fastfetch built with the imagemagick USE flag, which the first command turns on. WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.": "تحتاج شعارات PNG والصور إلى بناء fastfetch مع خيار USE المسمّى imagemagick، والأمر الأول يفعّله. قد يستغرق تصريف WebKitGTK ساعات. لتخطّيه، احذفه من الأمر وشغّل ‎./launch.sh ‎--browser. ثبّت JetBrainsMono Nerd Font إذا ظهرت أيقونات الإعدادات كمربعات.",
  "Native GTK4 + WebKit6 setup on Void Linux.": "تشغيل أصلي بـ GTK4 + WebKit6 على Void Linux.",
  "Runs in an isolated nix-shell that provides all the GTK4, WebKit6 and SVG tools.": "يعمل داخل nix-shell معزول يوفّر كل أدوات GTK4 وWebKit6 وSVG.",
  "Apple Silicon & Intel macOS (12+). Opens in a dedicated Chrome/Brave/Edge app window (or Safari), supports Kitty, Ghostty, WezTerm, iTerm2 & Terminal, and writes ~/.config/fastfetch/config.jsonc. Tip: brew install --cask font-jetbrains-mono-nerd-font for icons.": "macOS 12 أو أحدث على Apple Silicon وIntel. يُفتح في نافذة تطبيق Chrome/Brave/Edge مستقلة (أو Safari)، ويدعم Kitty وGhostty وWezTerm وiTerm2 وTerminal، ويكتب ‎~/.config/fastfetch/config.jsonc. نصيحة: شغّل brew install ‎--cask font-jetbrains-mono-nerd-font للأيقونات.",
