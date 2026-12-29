@@ -353,4 +353,19 @@
   radioGroup("[data-demo-proto]", (btn) => { demo.proto = btn.dataset.demoProto; renderDemo(); });
   renderDemo();
 
+  // The player loads on click, so YouTube sets nothing for visitors who only read the page.
+  document.querySelector(".video-link").addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const link = e.currentTarget;
+    const player = document.createElement("iframe");
+    player.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0`;
+    player.title = link.getAttribute("aria-label");
+    player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    player.allowFullscreen = true;
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+    link.replaceWith(player);
+    player.focus();
+  });
+
 })();

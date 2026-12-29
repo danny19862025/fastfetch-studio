@@ -185,3 +185,7 @@
 192 | Source
 = | Windows
 194 | Linux distro
+195 | Video
+196 | Pick a look. See it live. Click Apply.
+197 | Watch how to change your Fastfetch config without typing any JSON.
+198 | Fastfetch Studio video: choosing a preset, changing the logo and applying the config

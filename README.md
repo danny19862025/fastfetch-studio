@@ -14,6 +14,12 @@
 
 A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for **14 curated Fastfetch collections** (158+ presets, 790+ custom logos/stickers & ASCII art, plus 544 built-in distro logos), an offline **Studio Built-in Logo Pack** (16 PNG badges + 12 custom ASCII art files), custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
 
+## Video
+
+<a href="https://www.youtube.com/watch?v=1XDeeXcI-wo"><img src="docs/assets/fastfetch-studio-video.webp" alt="Plain fastfetch output beside a styled preset, with the text: Fastfetch in one click" width="100%" /></a>
+
+[▶ Watch the video on YouTube](https://www.youtube.com/watch?v=1XDeeXcI-wo): pick a preset, change the logo and apply it, without typing any JSON.
+
 ---
 
 ## Features

@@ -135,3 +135,7 @@
 191 | Logos
 192 | Código
 194 | Distribuição Linux
+195 | Vídeo
+196 | Escolha um visual. Veja ao vivo. Aplique.
+197 | Veja como mudar sua configuração do Fastfetch sem digitar JSON.
+198 | Vídeo do Fastfetch Studio: escolher uma predefinição, trocar o logo e aplicar a configuração
