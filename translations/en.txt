@@ -183,3 +183,16 @@
 183 | {n} rows
 = | Gentoo
 185 | WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes.
+186 | Every Fastfetch config.
+187 | One click away.
+188 | Show studio highlights
+189 | See what it does <1>›</1>
+190 | Linux, macOS & Windows · Free & open source
+191 | Install in one line <1>›</1>
+192 | Supported platforms and distros
+= | Windows
+194 | Linux distro
+195 | View on GitHub <1>›</1>
+196 | Dark
+197 | Light
+198 | Theme

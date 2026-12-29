@@ -133,3 +133,15 @@
 182 | {n} ligne
 183 | {n} lignes
 185 | La compilation de WebKitGTK peut prendre des heures. Pour l’éviter, retirez-le de la commande et lancez ./launch.sh --browser. Installez JetBrainsMono Nerd Font si les icônes des préréglages s’affichent en carrés.
+186 | Chaque configuration Fastfetch.
+187 | En un seul clic.
+188 | Afficher les points forts
+189 | Voir ce qu'il fait <1>›</1>
+190 | Linux, macOS & Windows · Gratuit et open source
+191 | Installer en une ligne <1>›</1>
+192 | Plateformes et distributions prises en charge
+194 | Distribution Linux
+195 | Voir sur GitHub <1>›</1>
+196 | Sombre
+197 | Clair
+198 | Thème

@@ -133,3 +133,15 @@
 182 | {n} Zeile
 183 | {n} Zeilen
 185 | WebKitGTK zu kompilieren kann Stunden dauern. Wer das vermeiden will, lässt es weg und startet ./launch.sh --browser. Installiere JetBrainsMono Nerd Font, falls Preset-Symbole als Kästchen erscheinen.
+186 | Jede Fastfetch-Konfiguration.
+187 | Nur einen Klick entfernt.
+188 | Highlights anzeigen
+189 | Funktionen ansehen <1>›</1>
+190 | Linux, macOS & Windows · Kostenlos & Open Source
+191 | In einer Zeile installieren <1>›</1>
+192 | Unterstützte Plattformen und Distributionen
+194 | Linux-Distribution
+195 | Auf GitHub ansehen <1>›</1>
+196 | Dunkel
+197 | Hell
+198 | Design

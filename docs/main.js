@@ -1,126 +1,244 @@
-/* Fastfetch Studio — one-page reveal controller (no frameworks) */
+/* Fastfetch Studio — Better Stack-inspired animation, reveal & tab controller */
 (() => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
 
-  /* ---- 1. Split the hero headline into words (keeps <em> etc.) ---- */
-  function splitWords(root) {
-    let i = 0;
-    const walk = (node) => {
-      Array.from(node.childNodes).forEach((child) => {
-        if (child.nodeType === Node.TEXT_NODE) {
-          const parts = child.textContent.split(/(\s+)/);
-          const frag = document.createDocumentFragment();
-          parts.forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) {
-              frag.appendChild(document.createTextNode(" "));
-            } else {
-              const span = document.createElement("span");
-              span.className = "word";
-              span.style.setProperty("--i", i++);
-              span.textContent = part;
-              frag.appendChild(span);
-            }
-          });
-          child.replaceWith(frag);
-        } else if (child.nodeType === Node.ELEMENT_NODE) {
-          walk(child);
-        }
-      });
-    };
-    root.setAttribute("aria-label", root.textContent.trim().replace(/\s+/g, " "));
-    walk(root);
-    root.querySelectorAll(".word").forEach((w) => w.setAttribute("aria-hidden", "true"));
-  }
-  document.querySelectorAll("[data-split]").forEach(splitWords);
-
-  /* ---- 3. Give staggered children their index ---- */
+  /* ---- 1. Better Stack Scroll Reveals ([data-reveal] & .stagger) ---- */
   document.querySelectorAll(".stagger").forEach((group) => {
     Array.from(group.children).forEach((el, i) => el.style.setProperty("--i", i));
   });
 
-  /* ---- Trigger the hero on load ---- */
-  const hero = document.querySelector(".hero");
-  requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("is-loaded")));
+  const revealTargets = document.querySelectorAll("[data-reveal]");
+  const staggerTargets = document.querySelectorAll(".stagger");
 
-  /* ---- 2 & 4. Scroll reveals via IntersectionObserver ---- */
-  const targets = document.querySelectorAll(".reveal, .stagger, .wipe");
   if (reduceMotion || !("IntersectionObserver" in window)) {
-    targets.forEach((el) => el.classList.add("is-in"));
+    revealTargets.forEach((el) => el.setAttribute("data-reveal", "in"));
+    staggerTargets.forEach((el) => el.classList.add("is-in"));
   } else {
-    const io = new IntersectionObserver(
+    revealTargets.forEach((el) => el.setAttribute("data-reveal", "pending"));
+    const revealIO = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target); // reveal once
+          if (entry.target.hasAttribute("data-reveal")) {
+            entry.target.setAttribute("data-reveal", "in");
+          } else {
+            entry.target.classList.add("is-in");
+          }
+          revealIO.unobserve(entry.target);
         });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
     );
-    targets.forEach((el) => io.observe(el));
+    revealTargets.forEach((el) => revealIO.observe(el));
+    staggerTargets.forEach((el) => revealIO.observe(el));
   }
 
-  /* ---- Nav background on scroll ---- */
-  const nav = document.getElementById("nav");
-  const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 24);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  /* ---- 2. Offscreen Animation Pausing (Better Stack restOffScreen) ---- */
+  if ("IntersectionObserver" in window) {
+    const restIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.toggleAttribute("data-offscreen", !entry.isIntersecting);
+        });
+      },
+      { rootMargin: "120px 0px" }
+    );
+    document.querySelectorAll("[data-rests]").forEach((el) => restIO.observe(el));
+  }
 
-  /* ---- Install guides: tabs, notes + copy ---- */
+  /* ---- 3. Hero Interactive "*" Footnote Glyph-Scramble (Better Stack agentsNote) ---- */
+  const heroTop = $("heroTop");
+  const agentsTrigger = $("agentsTrigger");
+  const agentsNote = $("agentsNote");
+  if (heroTop && agentsTrigger && agentsNote) {
+    const targetText = "* 158+ presets · 1,330+ logos · zero bloat";
+    const glyphs = "01<>/\\{}[]=+*_#%$";
+    let rafId = 0;
+
+    const startScramble = () => {
+      heroTop.classList.add("is-agents-active");
+      agentsNote.setAttribute("aria-hidden", "false");
+      if (reduceMotion) {
+        agentsNote.innerHTML = `${targetText}<span class="agents-caret" aria-hidden="true"></span>`;
+        return;
+      }
+      cancelAnimationFrame(rafId);
+      const start = performance.now();
+      const charStagger = 28;
+      const scrambleDur = 140;
+
+      const step = (now) => {
+        const elapsed = now - start;
+        let out = "";
+        let done = true;
+        for (let i = 0; i < targetText.length; i++) {
+          const t = elapsed - i * charStagger;
+          if (t < 0) {
+            done = false;
+            break;
+          } else if (t < scrambleDur && targetText[i] !== " ") {
+            done = false;
+            out += glyphs[Math.floor((t / 24 + i * 7) % glyphs.length)];
+          } else {
+            out += targetText[i];
+          }
+        }
+        agentsNote.innerHTML = `${out}<span class="agents-caret" aria-hidden="true"></span>`;
+        if (!done) rafId = requestAnimationFrame(step);
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    const stopScramble = () => {
+      cancelAnimationFrame(rafId);
+      heroTop.classList.remove("is-agents-active");
+      agentsNote.setAttribute("aria-hidden", "true");
+    };
+
+    agentsTrigger.addEventListener("mouseenter", startScramble);
+    agentsTrigger.addEventListener("mouseleave", stopScramble);
+    agentsTrigger.addEventListener("focus", startScramble);
+    agentsTrigger.addEventListener("blur", stopScramble);
+  }
+
+  /* ---- 4. Theme-Adaptive Sticky Header & Dark/Light Theme Switcher ---- */
+  const nav = $("nav");
+  const darkSections = Array.from(document.querySelectorAll("[data-dark-section]"));
+
+  function updateHeaderTheme() {
+    if (!nav) return;
+    if (document.documentElement.getAttribute("data-theme") !== "light") {
+      nav.setAttribute("data-header-dark", "");
+      return;
+    }
+    const navBottom = nav.getBoundingClientRect().bottom;
+    const overDark = darkSections.some((sec) => {
+      const r = sec.getBoundingClientRect();
+      return r.top <= navBottom && r.bottom > navBottom;
+    });
+    nav.toggleAttribute("data-header-dark", overDark);
+  }
+  window.addEventListener("scroll", updateHeaderTheme, { passive: true });
+  window.addEventListener("resize", updateHeaderTheme, { passive: true });
+
+  const themeButtons = document.querySelectorAll("[data-theme-set]");
+  function applyTheme(mode) {
+    document.documentElement.setAttribute("data-theme", mode);
+    themeButtons.forEach((b) => b.classList.toggle("is-active", b.dataset.themeSet === mode));
+    try { localStorage.setItem("ff-studio-theme", mode); } catch {}
+    updateHeaderTheme();
+  }
+  try {
+    const saved = localStorage.getItem("ff-studio-theme");
+    if (saved === "light" || saved === "dark") applyTheme(saved);
+  } catch {}
+  themeButtons.forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.dataset.themeSet)));
+  updateHeaderTheme();
+
+  /* ---- 5. Install Guides: Separate Linux & Windows Primary Tabs + Distro Logos ---- */
   const clone = "git clone https://github.com/danny19862025/fastfetch-studio.git\ncd fastfetch-studio";
   const guides = {
     arch: {
+      title: "Arch · bash",
       code: `sudo pacman -S --needed fastfetch git python python-gobject gtk4 libadwaita webkitgtk-6.0 librsvg ttf-jetbrains-mono-nerd\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
       note: tr("Works on Arch Linux, EndeavourOS, CachyOS and Manjaro. Includes a native Wayland GTK4 window, SVG rasterization and a Nerd Font."),
     },
     fedora: {
+      title: "Fedora · bash",
       code: `sudo dnf install -y fastfetch git python3 python3-gobject gtk4 libadwaita webkitgtk6.0 librsvg2-tools\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
       note: tr("Works on Fedora, Nobara and RHEL-based distros. Install JetBrainsMono Nerd Font if preset icons appear as boxes."),
     },
     ubuntu: {
+      title: "Ubuntu / Debian · bash",
       code: `sudo apt update\nsudo apt install -y fastfetch git python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-webkit-6.0 librsvg2-bin\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
       note: tr("Ubuntu 24.04+ / Debian 13+. On Ubuntu 22.04 or Debian 12, install fastfetch from its GitHub releases or PPA, or run ./launch.sh --browser."),
     },
     opensuse: {
+      title: "openSUSE · bash",
       code: `sudo zypper install fastfetch git python3 python3-gobject python3-gobject-Gdk gtk4 typelib-1_0-Adw-1 typelib-1_0-WebKit-6_0 rsvg-convert\n${clone}\n./launch.sh`,
       note: tr("Tested on openSUSE Tumbleweed and Slowroll."),
     },
     gentoo: {
+      title: "Gentoo · bash",
       code: `sudo emerge --ask --noreplace app-misc/fastfetch dev-vcs/git dev-python/pygobject gui-libs/gtk:4 gui-libs/libadwaita net-libs/webkit-gtk:6 gnome-base/librsvg\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
       note: tr("WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes."),
     },
     void: {
+      title: "Void Linux · bash",
       code: `sudo xbps-install -S fastfetch git python3 python3-gobject gtk4 libadwaita webkit2gtk60 librsvg-utils\n${clone}\n./launch.sh`,
       note: tr("Native GTK4 + WebKit6 setup on Void Linux."),
     },
     nixos: {
+      title: "NixOS · nix-shell",
       code: `${clone}\nnix-shell -p fastfetch git python3 python3Packages.pygobject3 gtk4 libadwaita webkitgtk_6_0 gobject-introspection librsvg --run "./launch.sh"`,
       note: tr("Runs in an isolated nix-shell that provides all the GTK4, WebKit6 and SVG tools."),
     },
     macos: {
+      title: "macOS · zsh",
+      pill: "macOS · Homebrew",
       code: `brew install fastfetch git python3\n${clone}\n./launch-macos.command\n./install-macos.sh  # optional: install Fastfetch Studio.app to Applications`,
       note: tr("Apple Silicon & Intel macOS (12+). Opens in a dedicated Chrome/Brave/Edge app window (or Safari), supports Kitty, Ghostty, WezTerm, iTerm2 & Terminal, and writes ~/.config/fastfetch/config.jsonc. Tip: brew install --cask font-jetbrains-mono-nerd-font for icons."),
     },
     windows: {
+      title: "Windows 10/11 · PowerShell / CMD",
+      pill: "Windows 10/11",
       code: `winget install Fastfetch-cli.Fastfetch Git.Git Python.Python.3.12\n${clone}\n.\\launch.bat\n.\\install-windows.bat  # optional: add Start Menu shortcut`,
       note: tr("Windows 10 & 11, in PowerShell, Command Prompt, or by double-clicking launch.bat (no ExecutionPolicy changes needed). Opens in a native Edge/Chrome app window and writes %USERPROFILE%\\.config\\fastfetch\\config.jsonc."),
     },
     browser: {
+      title: "Browser only · Python 3",
+      pill: tr("Browser only"),
       code: `${clone}\n./launch.sh --browser`,
       note: tr("No GTK4 or WebKit needed: only python3, fastfetch and git. Use --server --port 8765 for headless mode."),
     },
   };
 
-  const cmdText = document.getElementById("cmdText");
-  const cmdNote = document.getElementById("cmdNote");
-  const tabs = document.querySelectorAll(".tab");
+  const cmdText = $("cmdText");
+  const cmdNote = $("cmdNote");
+  const cmdBarLogo = $("cmdBarLogo");
+  const cmdBarTitle = $("cmdBarTitle");
+  const distroPanel = $("distroPanel");
+  const platformPill = $("platformPill");
+  const platformPillIcon = $("platformPillIcon");
+  const platformPillText = $("platformPillText");
+  const platformTabs = document.querySelectorAll("[data-platform]");
+  const distroTabs = document.querySelectorAll("[data-os]");
+
+  let activePlatform = "linux";
+  let activeDistro = "arch";
   let current = "arch";
 
-  const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const escapeHtml = (s) =>
+    s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  function getLogoSvgFor(key) {
+    const btn =
+      document.querySelector(`[data-os="${key}"] svg`) ||
+      document.querySelector(`[data-platform="${key}"] svg`);
+    return btn ? btn.outerHTML : "";
+  }
+
+  function animateStaggerNodes(nodes) {
+    if (reduceMotion || typeof Element.prototype.animate !== "function") return;
+    nodes.forEach((node, idx) => {
+      node.animate(
+        [
+          { opacity: 0, transform: "translateY(6px) scale(0.95)", filter: "blur(3px)" },
+          { opacity: 1, transform: "none", filter: "blur(0px)" },
+        ],
+        {
+          duration: 380,
+          delay: idx * 28,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          fill: "backwards",
+        }
+      );
+    });
+  }
+
   function renderGuide() {
     const g = guides[current];
-    // One span per line so each gets its own "$ " prompt; comments are dimmed
     cmdText.innerHTML = g.code
       .split("\n")
       .map((line) => {
@@ -130,29 +248,67 @@
       .join("");
     cmdNote.textContent = g.note;
     cmdText.dataset.os = current;
+    if (cmdBarTitle) cmdBarTitle.textContent = g.title;
+    if (cmdBarLogo) cmdBarLogo.innerHTML = getLogoSvgFor(current);
   }
-  renderGuide();
 
-  tabs.forEach((tab) => {
+  function swapGuide(nextKey) {
+    current = nextKey;
+    if (reduceMotion) return renderGuide();
+    cmdText.classList.add("is-swapping");
+    cmdNote.classList.add("is-swapping");
+    setTimeout(() => {
+      renderGuide();
+      cmdText.classList.remove("is-swapping");
+      cmdNote.classList.remove("is-swapping");
+    }, 170);
+  }
+
+  function selectPlatform(platform) {
+    activePlatform = platform;
+    platformTabs.forEach((t) => {
+      const on = t.dataset.platform === platform;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", String(on));
+    });
+
+    if (platform === "linux") {
+      distroPanel.hidden = false;
+      platformPill.hidden = true;
+      animateStaggerNodes(Array.from(distroTabs));
+      swapGuide(activeDistro);
+    } else {
+      distroPanel.hidden = true;
+      platformPill.hidden = false;
+      platformPillIcon.innerHTML = getLogoSvgFor(platform);
+      platformPillText.textContent = guides[platform].pill || platform;
+      animateStaggerNodes([platformPill]);
+      swapGuide(platform);
+    }
+  }
+
+  platformTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      current = tab.dataset.os;
-      tabs.forEach((t) => {
+      if (tab.dataset.platform === activePlatform) return;
+      selectPlatform(tab.dataset.platform);
+    });
+  });
+
+  distroTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activeDistro = tab.dataset.os;
+      distroTabs.forEach((t) => {
         const on = t === tab;
         t.classList.toggle("is-active", on);
         t.setAttribute("aria-selected", String(on));
       });
-      if (reduceMotion) return renderGuide();
-      cmdText.classList.add("is-swapping");
-      cmdNote.classList.add("is-swapping");
-      setTimeout(() => {
-        renderGuide();
-        cmdText.classList.remove("is-swapping");
-        cmdNote.classList.remove("is-swapping");
-      }, 200);
+      swapGuide(activeDistro);
     });
   });
 
-  const copyBtn = document.getElementById("copyBtn");
+  renderGuide();
+
+  const copyBtn = $("copyBtn");
   copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(guides[current].code);
@@ -163,7 +319,7 @@
     setTimeout(() => (copyBtn.textContent = tr("Copy")), 1600);
   });
 
-  /* ---- Preset playground ---- */
+  /* ---- 6. Preset Playground (with Play-in-View replay) ---- */
   const pgPresets = {
     official: {
       cmd: "fastfetch --config examples/10.jsonc",
@@ -212,25 +368,25 @@
 <span class="c-dim">│</span>  <span class="c-acc">HYDE // WAYLAND RICE PRESET</span>                <span class="c-dim">│</span>
 <span class="c-dim">├─────────────────────────────────────────────┤</span>
 <span class="c-dim">│</span>  <span class="c-key">󰣇  OS</span>        Arch Linux x86_64             <span class="c-dim">│</span>
-<span class="c-dim">│</span>  <span class="c-key">  Kernel</span>    Linux 6.x                     <span class="c-dim">│</span>
-<span class="c-dim">│</span>  <span class="c-key">  Desktop</span>   Hyprland / KDE (Wayland)      <span class="c-dim">│</span>
-<span class="c-dim">│</span>  <span class="c-key">  Terminal</span>  kitty + JetBrainsMono NF      <span class="c-dim">│</span>
+<span class="c-dim">│</span>  <span class="c-key">  Kernel</span>    Linux 6.x                     <span class="c-dim">│</span>
+<span class="c-dim">│</span>  <span class="c-key">  Desktop</span>   Hyprland / KDE (Wayland)      <span class="c-dim">│</span>
+<span class="c-dim">│</span>  <span class="c-key">  Terminal</span>  kitty + JetBrainsMono NF      <span class="c-dim">│</span>
 <span class="c-dim">│</span>  <span class="c-key">󰍛  CPU</span>       Intel Core Ultra 5            <span class="c-dim">│</span>
 <span class="c-dim">│</span>  <span class="c-key">󰾆  Memory</span>    7.12 GiB / 15.31 GiB          <span class="c-dim">│</span>
 <span class="c-dim">└─────────────────────────────────────────────┘</span>`,
     },
   };
 
-
-  const pgOut = document.getElementById("pgOut");
-  const pgCmd = document.getElementById("pgCmd");
-  const pgTerm = document.getElementById("pgTerm");
+  const pgOut = $("pgOut");
+  const pgCmd = $("pgCmd");
+  const pgTerm = $("pgTerm");
+  let activePreset = "official";
 
   function setPreset(key) {
     const p = pgPresets[key];
     if (!p) return;
+    activePreset = key;
     pgCmd.textContent = p.cmd;
-    // Wrap each output line so it can slide in, staggered
     pgOut.innerHTML = p.html
       .split("\n")
       .map((line, n) => `<span class="ln" style="--n:${n}">${line || " "}</span>`)
@@ -255,9 +411,28 @@
   radioGroup("[data-pg-theme]", (btn) => (pgTerm.dataset.theme = btn.dataset.pgTheme));
   setPreset("official");
 
-  /* ---- Custom logo resize demo ---- */
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    const playTarget = document.querySelector("[data-play-in-view]");
+    if (playTarget) {
+      let played = false;
+      const playIO = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !played) {
+              played = true;
+              setPreset(activePreset);
+              playIO.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.4 }
+      );
+      playIO.observe(playTarget);
+    }
+  }
+
+  /* ---- 7. Custom Logo Resize Demo ---- */
   const demo = { w: 28, pad: 1, proto: "auto" };
-  const $ = (id) => document.getElementById(id);
 
   function renderDemo() {
     $("demoWidthVal").textContent = tr("{n} cols").replace("{n}", demo.w);
@@ -288,5 +463,4 @@
   );
   radioGroup("[data-demo-proto]", (btn) => { demo.proto = btn.dataset.demoProto; renderDemo(); });
   renderDemo();
-
 })();
