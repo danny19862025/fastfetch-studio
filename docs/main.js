@@ -61,12 +61,6 @@
     targets.forEach((el) => io.observe(el));
   }
 
-  /* ---- Nav background on scroll ---- */
-  const nav = document.getElementById("nav");
-  const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 24);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
   /* ---- Pinned hero: scrolling zooms out from the sidebar to the whole window ---- */
   const track = document.querySelector(".hero-track");
   const caption = document.querySelector(".stage figcaption");

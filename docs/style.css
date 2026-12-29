@@ -36,7 +36,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 
 body {
   background: var(--bg);
@@ -109,27 +109,64 @@ main .container, .footer .container { position: relative; border-inline: 1px sol
 .btn-ghost { background: var(--bg-raise); border-color: var(--line-strong); color: var(--text); }
 .btn-ghost:hover { background: var(--bg-raise-2); }
 
-/* ---------- Nav ---------- */
+/* ---------- Nav ----------
+   A floating glass pill. On load it drops in at --nav-start with only the logo
+   and button, then stretches to full width while the links fade in. */
 .nav {
+  --nav-full: min(var(--container), 100% - 2 * var(--rail));
+  --nav-start: min(540px, var(--nav-full));
   position: fixed;
-  inset: 0 0 auto 0;
+  top: 12px;
+  inset-inline: 0;
   z-index: 50;
   display: flex;
   align-items: center;
-  gap: 32px;
-  padding: 13px max(var(--rail), (100% - var(--container)) / 2);
-  transition: background-color 0.4s, border-color 0.4s;
-  border-bottom: 1px solid var(--line);
-}
-.nav.is-scrolled {
-  background: rgba(18, 19, 26, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  width: var(--nav-full);
+  height: 60px;
+  margin-inline: auto;
+  padding-inline: 22px 7px;
+  border-radius: 999px;
+  background: rgba(27, 28, 38, 0.74);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px var(--line), 0 16px 40px -20px rgba(0, 0, 0, 0.7);
+  animation: navDrop 0.6s var(--ease) 0.1s both, navOpen 0.75s var(--ease-io) 0.95s both;
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
-.nav-links { display: flex; gap: 24px; font-size: 14px; color: var(--text-dim); }
-.nav-links a { transition: color 0.2s; }
-.nav-links a:hover { color: var(--text); }
+.nav-links { position: absolute; left: 50%; translate: -50% 0; display: flex; gap: 24px; font-size: 14px; color: var(--text); }
+.nav-links a { transition: color 0.2s; animation: navItem 0.6s ease-out calc(1.35s + var(--n, 0) * 90ms) both; }
+.nav-links a:nth-child(2) { --n: 1; }
+.nav-links a:nth-child(3) { --n: 2; }
+.nav-links a:nth-child(4) { --n: 3; }
+.nav-links a:nth-child(5) { --n: 4; }
+.nav-links a:nth-child(6) { --n: 5; }
+.nav-links a:hover { color: var(--accent-text); }
+.nav .lang, .nav .btn-coffee { animation: navItem 0.6s ease-out 1.5s both; }
+.nav-cta {
+  gap: 14px;
+  height: 46px;
+  padding: 0;
+  padding-inline: 18px 8px;
+  border-color: var(--line-strong);
+  background: var(--bg-raise);
+  box-shadow: inset 0 0 16px rgba(154, 164, 191, 0.16);
+  color: var(--text);
+  font-size: 14px;
+}
+.nav-cta:hover { background: var(--bg-raise-2); }
+.nav-cta::after {
+  content: "";
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312131a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M8 7h9v9'/%3E%3C/svg%3E") center / 15px no-repeat;
+  transition: transform 0.3s var(--ease);
+}
+.nav-cta:hover::after { transform: rotate(45deg); }
+[dir="rtl"] .nav-cta::after { scale: -1 1; }
+@keyframes navDrop { from { opacity: 0; transform: translateY(-72px) scale(0.8); } }
+@keyframes navOpen { from { width: var(--nav-start); } }
+@keyframes navItem { from { opacity: 0; } }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; overflow: clip; }
@@ -162,7 +199,7 @@ main .container, .footer .container { position: relative; border-inline: 1px sol
   grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
   gap: clamp(28px, 3.6vw, 56px);
   align-items: center;
-  padding: 112px var(--pad) var(--section-y);
+  padding: 124px var(--pad) var(--section-y);
 }
 .hero-title {
   font-family: var(--display);
@@ -207,14 +244,14 @@ main .container, .footer .container { position: relative; border-inline: 1px sol
 @media (min-width: 961px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
   .js .hero-track { height: 205vh; }
   .js .hero { position: sticky; top: 0; height: 100vh; }
-  .js .hero-inner { height: 100%; padding-block: 72px 24px; }
+  .js .hero-inner { height: 100%; padding-block: 84px 24px; }
   .js .shot-frame {
     --zoomed: min(var(--z, 1) / 0.8, 1);
     --left: calc(1 - var(--zoomed));
     max-width: 78vh;
     transform-origin: 0 50%;
-    translate: calc(var(--left) * 33%) calc(var(--left) * 5%);
-    scale: calc(1 + var(--left) * 0.9);
+    translate: calc(var(--left) * 33%) calc(var(--left) * 8%);
+    scale: calc(1 + var(--left) * 0.7);
     clip-path: inset(-1px calc(var(--left) * 82.4%) -1px -1px round var(--radius));
   }
   .js .stage figcaption { opacity: calc((var(--z, 1) - 0.64) * 3.4); }
@@ -466,7 +503,6 @@ html, body { overflow-x: clip; }
   .hero::after { display: none; }
 }
 @media (max-width: 640px) {
-  .nav-links { display: none; }
   .cards { grid-template-columns: 1fr; }
   .stats > div { flex-direction: column; gap: 6px; padding: 22px var(--pad); }
   .footer-inner { flex-direction: column; align-items: flex-start; }
@@ -714,13 +750,16 @@ html, body { overflow-x: clip; }
 .js .packs.stagger > * { transition-delay: calc(var(--i, 0) * 55ms); }
 .js .stagger.is-in > .pack:hover, .js .stagger.is-in > .app:hover { transition-delay: 0ms; }
 .nav-links a, .brand, .nav .btn { white-space: nowrap; }
-@media (max-width: 900px) { .nav-links { display: none; } }
-@media (min-width: 901px) and (max-width: 1100px) { .nav-links { gap: 20px; } }
+@media (max-width: 1100px) { .nav-links { display: none; } }
+@media (min-width: 1101px) and (max-width: 1280px) { .nav-links { gap: 12px; } }
+@media (max-width: 360px) { .nav .brand span { display: none; } }
+@media (max-width: 480px) { .nav { padding-inline-start: 14px; } .nav-cta { padding-inline: 16px; } .nav-cta::after { display: none; } }
 
 /* Nav actions: Buy Me a Coffee + primary CTA */
 .nav-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; flex: none; }
 .btn-coffee svg { color: var(--accent-text); flex: none; }
 .btn-coffee:hover svg { transform: rotate(-8deg); }
 .btn-coffee svg { transition: transform 0.3s var(--ease); }
-@media (max-width: 1100px) and (min-width: 901px) { .btn-coffee-label { display: none; } .btn-coffee { padding: 9px 11px; } }
-@media (max-width: 480px) { .btn-coffee-label { display: none; } .btn-coffee { padding: 9px 11px; } }
+/* Icons only: the longer translations need the room */
+.nav .lang-name, .btn-coffee-label { display: none; }
+.btn-coffee { padding: 9px 11px; }
