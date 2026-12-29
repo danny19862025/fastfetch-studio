@@ -161,8 +161,9 @@
 
   const cmdText = document.getElementById("cmdText");
   const cmdNote = document.getElementById("cmdNote");
-  const tabs = document.querySelectorAll(".tab");
-  let current = "arch";
+  const distros = document.getElementById("distros");
+  let distro = "arch";
+  let current = distro;
 
   const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   function renderGuide() {
@@ -180,23 +181,39 @@
   }
   renderGuide();
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      current = tab.dataset.os;
-      tabs.forEach((t) => {
-        const on = t === tab;
-        t.classList.toggle("is-active", on);
-        t.setAttribute("aria-selected", String(on));
+  function showGuide(key) {
+    current = key;
+    if (reduceMotion) return renderGuide();
+    cmdText.classList.add("is-swapping");
+    cmdNote.classList.add("is-swapping");
+    setTimeout(() => {
+      renderGuide();
+      cmdText.classList.remove("is-swapping");
+      cmdNote.classList.remove("is-swapping");
+    }, 200);
+  }
+
+  function tabGroup(selector, onPick) {
+    const tabs = document.querySelectorAll(selector);
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => {
+          t.classList.toggle("is-active", t === tab);
+          t.setAttribute("aria-selected", String(t === tab));
+        });
+        onPick(tab);
       });
-      if (reduceMotion) return renderGuide();
-      cmdText.classList.add("is-swapping");
-      cmdNote.classList.add("is-swapping");
-      setTimeout(() => {
-        renderGuide();
-        cmdText.classList.remove("is-swapping");
-        cmdNote.classList.remove("is-swapping");
-      }, 200);
     });
+  }
+
+  tabGroup("[data-platform]", (tab) => {
+    const { platform } = tab.dataset;
+    distros.hidden = platform !== "linux";
+    showGuide(platform === "linux" ? distro : platform);
+  });
+  tabGroup("[data-os]", (tab) => {
+    distro = tab.dataset.os;
+    showGuide(distro);
   });
 
   const copyBtn = document.getElementById("copyBtn");

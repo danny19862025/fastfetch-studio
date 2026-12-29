@@ -151,7 +151,6 @@
 = | Void
 = | NixOS
 = | macOS
-= | Windows 10/11
 161 | Browser only
 162 | Choose your platform
 163 | Copy
@@ -184,3 +183,5 @@
 190 | Presets
 191 | Logos
 192 | Source
+= | Windows
+194 | Linux distro

@@ -134,3 +134,4 @@
 190 | Predefinições
 191 | Logos
 192 | Código
+194 | Distribuição Linux
