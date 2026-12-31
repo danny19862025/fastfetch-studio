@@ -22,7 +22,7 @@
 26 | 17 ausgewählte Sammlungen
 27 | Über 158 Vorlagen aus den besten Paketen der Community. Official und Studio funktionieren offline, der Rest wird mit einem Klick abgeglichen.
 28 | Über 1.550 Logos und ASCII-Kunst
-29 | Über 1.000 eigene PNG/SVG-Logos und Sticker, 11 freigestellte Touhou-Anime-Figuren und 544 eingebaute Distributionslogos, alle in der Logo Bank filterbar.
+29 | Über 1.000 eigene PNG/SVG-Logos und Sticker, 28 freigestellte Anime-Figuren und 544 eingebaute Distributionslogos, alle in der Logo Bank filterbar.
 30 | Eigene Bilder mitbringen
 31 | Leg ein PNG, SVG oder Foto ab und ändere die Größe live. SVGs werden zu scharfen, transparenten PNGs mit 512 px.
 32 | Automatische Backups
