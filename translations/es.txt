@@ -153,3 +153,7 @@
 212 | Usa un logotipo ASCII o cambia Renderer a Chafa para dibujar la imagen con caracteres de colores.
 213 | 53 logotipos
 215 | 53 pegatinas de anime con fondo transparente: samuráis, caballeros, demonios y programadores.
+216 | ¿Ya lo tienes instalado? Actualiza a la última versión
+217 | Abre una terminal en tu carpeta fastfetch-studio, ejecuta este comando y reinicia la aplicación.
+218 | Si usaste «Descargar el código (.tar.gz)», vuelve a descargarlo y reemplaza la carpeta antigua. Tus ajustes, imágenes subidas y copias de seguridad se guardan en otro lugar.
+219 | Última versión:

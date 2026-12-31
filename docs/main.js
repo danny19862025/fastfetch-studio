@@ -130,7 +130,7 @@
       note: tr("Ubuntu 24.04+ / Debian 13+. On Ubuntu 22.04 or Debian 12, install fastfetch from its GitHub releases or PPA, or run ./launch.sh --browser."),
     },
     opensuse: {
-      code: `sudo zypper install fastfetch git python3 python3-gobject python3-gobject-Gdk gtk4 typelib-1_0-Adw-1 typelib-1_0-WebKit-6_0 rsvg-convert\n${clone}\n./launch.sh`,
+      code: `sudo zypper install fastfetch git python3 python3-gobject python3-gobject-Gdk gtk4 typelib-1_0-Adw-1 typelib-1_0-WebKit-6_0 rsvg-convert\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
       note: tr("Tested on openSUSE Tumbleweed and Slowroll."),
     },
     gentoo: {
@@ -138,7 +138,7 @@
       note: tr("PNG and photo logos need fastfetch built with the imagemagick USE flag, which the first command turns on. WebKitGTK can take hours to compile. To skip it, leave it out and run ./launch.sh --browser. Install JetBrainsMono Nerd Font if preset icons appear as boxes."),
     },
     void: {
-      code: `sudo xbps-install -S fastfetch git python3 python3-gobject gtk4 libadwaita webkit2gtk60 librsvg-utils\n${clone}\n./launch.sh`,
+      code: `sudo xbps-install -S fastfetch git python3 python3-gobject gtk4 libadwaita webkit2gtk60 librsvg-utils\n${clone}\n./launch.sh\n./install-desktop.sh  # optional: add to application menu`,
       note: tr("Native GTK4 + WebKit6 setup on Void Linux."),
     },
     nixos: {

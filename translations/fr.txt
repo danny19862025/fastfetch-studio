@@ -153,3 +153,7 @@
 212 | Utilisez un logo ASCII, ou réglez Renderer sur Chafa pour dessiner l’image avec des caractères colorés.
 213 | 53 logos
 215 | 53 autocollants d’anime sur fond transparent : samouraïs, chevaliers, démons et codeurs.
+216 | Déjà installé ? Passez à la dernière version
+217 | Ouvrez un terminal dans votre dossier fastfetch-studio, lancez cette commande, puis redémarrez l’application.
+218 | Si vous avez utilisé « Télécharger les sources (.tar.gz) », téléchargez-le à nouveau et remplacez l’ancien dossier. Vos réglages, images importées et sauvegardes sont conservés à un autre endroit.
+219 | Dernière version :

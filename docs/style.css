@@ -430,6 +430,9 @@ h3 { font-family: var(--display); font-size: 18px; font-weight: 500; line-height
   color: #dfe1fb;
   transition: opacity 0.25s, transform 0.35s var(--ease);
 }
+.update-box { max-width: 820px; margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line-strong); }
+.update-box p { margin-top: 12px; font-size: 14.5px; color: #dfe1fb; }
+.update-box .latest a { font-weight: 600; text-decoration: underline; }
 .cmd-note.is-swapping { opacity: 0; transform: translateY(6px); }
 .cmd pre.is-swapping { opacity: 0; transform: translateY(6px); }
 .copy {

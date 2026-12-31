@@ -289,6 +289,18 @@ cd fastfetch-studio
 
 ---
 
+## Updating
+
+Open a terminal in your `fastfetch-studio` folder, run this, then restart the app:
+
+```bash
+git pull
+```
+
+If you downloaded the source archive instead, download it again and replace the old folder. Your settings, uploads and backups are kept in a separate place (see [File Locations](#file-locations)).
+
+---
+
 ## Usage & Shortcuts
 
 | Action | How |

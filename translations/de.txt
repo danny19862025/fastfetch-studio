@@ -153,3 +153,7 @@
 212 | Nimm ein ASCII-Logo oder stell Renderer auf Chafa, um das Bild mit farbigen Zeichen darzustellen.
 213 | 53 Logos
 215 | 53 Anime-Sticker mit transparentem Hintergrund: Samurai, Ritter, Dämonen und Coder.
+216 | Schon installiert? Auf die neueste Version aktualisieren
+217 | Öffne ein Terminal in deinem Ordner fastfetch-studio, führe diesen Befehl aus und starte die App neu.
+218 | Wenn du „Quellcode herunterladen (.tar.gz)“ benutzt hast, lade die Datei erneut herunter und ersetze den alten Ordner. Deine Einstellungen, Uploads und Backups liegen an einem anderen Ort.
+219 | Neueste Version:

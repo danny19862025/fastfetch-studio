@@ -206,3 +206,7 @@
 213 | 53 logos
 = | Anime Characters
 215 | 53 anime stickers with transparent backgrounds: samurai, knights, demons and coders.
+216 | Already installed? Update to the latest version
+217 | Open a terminal in your fastfetch-studio folder, run this command, then restart the app.
+218 | If you used Download source instead, download it again and replace the old folder. Your settings, uploads and backups are kept in a separate place.
+219 | Latest version:

@@ -153,3 +153,7 @@
 212 | Use um logo ASCII ou mude Renderer para Chafa para desenhar a imagem com caracteres coloridos.
 213 | 53 logos
 215 | 53 adesivos de anime com fundo transparente: samurais, cavaleiros, demônios e programadores.
+216 | Já instalou? Atualize para a versão mais recente
+217 | Abra um terminal na sua pasta fastfetch-studio, execute este comando e reinicie o aplicativo.
+218 | Se você usou “Baixar o código (.tar.gz)”, baixe o arquivo novamente e substitua a pasta antiga. Suas configurações, imagens enviadas e backups ficam guardados em outro lugar.
+219 | Versão mais recente:
