@@ -62,9 +62,17 @@ A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewin
 | **Microsoft Edge**, **Google Chrome**, or **Brave** | Native chromeless desktop app window + SVG rasterization *(Windows & macOS)* | Optional *(falls back to default browser / Safari)* |
 | `librsvg` (`rsvg-convert`) or `imagemagick` | Rasterizes uploaded `.svg` logos to crisp PNGs for Fastfetch | Recommended *(falls back to GdkPixbuf on Linux, QuickLook `qlmanage` on macOS, or Edge on Windows)* |
 | **Nerd Font** (e.g. `JetBrainsMono Nerd Font`) | Renders icons & glyphs inside presets cleanly | Recommended |
-| `kitty` / `wezterm` / `ghostty` / `iterm2` / `chafa` / **Windows Terminal** | Displays PNG/photo logos directly in your terminal | Optional *(for image logos)* |
+| A terminal that can show images, or `chafa` | Displays PNG/photo logos — see [which terminals can show picture logos](#which-terminals-can-show-picture-logos) | Optional *(for image logos)* |
 
 ---
+
+### Which terminals can show picture logos
+
+| | Terminals | What to do |
+| --- | --- | --- |
+| ✅ **Shows pictures** | Kitty, Ghostty, WezTerm, Konsole, iTerm2, Warp | Leave **Renderer** on **Auto** |
+| 🟡 **Shows pictures with Sixel** | Foot, Windows Terminal 1.22+ | Set **Renderer** to **Sixel** in the **Logo** drawer |
+| ❌ **Can't show pictures** | Alacritty, GNOME Terminal, Ptyxis, Xfce Terminal, macOS Terminal | Use an ASCII logo, or set **Renderer** to **Chafa** to draw the picture with colored characters |
 
 ## Installation by Linux Distro
 
@@ -327,7 +335,7 @@ cd fastfetch-studio
 ## Troubleshooting
 
 - **Icons look like missing squares (`□`):** Install a Nerd Font (such as `JetBrainsMono Nerd Font`) and set it as your terminal's font (in Windows Terminal: *Settings → Profiles → Defaults → Appearance → Font face*).
-- **Custom photo/PNG logo doesn't render in Alacritty, Konsole, or Windows Terminal:** Alacritty doesn't support the Kitty graphics protocol natively. Open the **Logo** drawer and change **Renderer** to **`Chafa`** (or **`Sixel`** for Windows Terminal 1.22+ / WezTerm), or use **Kitty**, **Ghostty**, or **WezTerm**.
+- **Custom photo/PNG logo doesn't render:** Your terminal may not be able to show images. Check [which terminals can show picture logos](#which-terminals-can-show-picture-logos) and set **Renderer** in the **Logo** drawer to match.
 - **Native window fails to open on a headless/minimal setup:** Run `./launch.sh --browser` (Linux), `./launch-macos.command --browser` (macOS), or `.\launch.bat --browser` (Windows) to use your web browser directly.
 - **PowerShell script execution policy blocks `.ps1` scripts:** Use `.\launch.bat` and `.\install-windows.bat` (they work out of the box on default Windows PowerShell without changing ExecutionPolicy).
 

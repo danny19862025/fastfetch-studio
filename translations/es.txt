@@ -69,7 +69,7 @@
 91 | Ajuste de ejemplo
 92 | Paleta ANSI
 99 | Cambia el logotipo de tu distribución por cualquier PNG, SVG o foto.
-100 | Arrastra y suelta tu propia imagen o elige entre más de 250 pegatinas. Los SVG se convierten en PNG transparentes de 512 px que funcionan en cualquier terminal.
+100 | Arrastra y suelta tu propia imagen o elige entre más de 250 pegatinas. Los SVG se convierten en PNG transparentes de 512 px.
 101 | Demo de cambio de tamaño en vivo
 102 | Tamaños predefinidos
 103 | Ancho
@@ -143,3 +143,11 @@
 201 | 107 dibujos 3D brillantes de Microsoft: animales, robots, cohetes y aparatos.
 202 | 60 logotipos
 204 | 60 iconos 3D de arcilla de TamCon con fondo transparente (CC BY 4.0).
+205 | ¿Qué terminales pueden mostrar logotipos con imagen?
+206 | Los logotipos con imagen necesitan una terminal que pueda dibujar imágenes. Los logotipos ASCII funcionan en todas.
+207 | <1/>Muestra imágenes
+208 | Funciona sin ajustes. Deja Renderer en Auto.
+209 | <1/>Muestra imágenes con Sixel
+210 | En el panel Logo, cambia Renderer a Sixel.
+211 | <1/>No puede mostrar imágenes
+212 | Usa un logotipo ASCII o cambia Renderer a Chafa para dibujar la imagen con caracteres de colores.

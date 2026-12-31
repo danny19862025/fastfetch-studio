@@ -69,7 +69,7 @@
 91 | Exemple de préréglage
 92 | Palette ANSI
 99 | Remplacez le logo de votre distribution par un PNG, un SVG ou une photo.
-100 | Glissez-déposez votre image ou choisissez parmi plus de 250 autocollants. Les SVG deviennent des PNG transparents de 512 px qui passent dans tous les terminaux.
+100 | Glissez-déposez votre image ou choisissez parmi plus de 250 autocollants. Les SVG deviennent des PNG transparents de 512 px.
 101 | Démo de redimensionnement en direct
 102 | Tailles prédéfinies
 103 | Largeur
@@ -143,3 +143,11 @@
 201 | 107 dessins 3D brillants de Microsoft : animaux, robots, fusées et gadgets.
 202 | 60 logos
 204 | 60 icônes 3D en pâte à modeler de TamCon, sur fond transparent (CC BY 4.0).
+205 | Quels terminaux affichent les logos en image ?
+206 | Les logos en image demandent un terminal capable d’afficher des images. Les logos ASCII marchent dans tous les terminaux.
+207 | <1/>Affiche les images
+208 | Marche sans réglage. Laissez Renderer sur Auto.
+209 | <1/>Affiche les images avec Sixel
+210 | Dans le panneau Logo, réglez Renderer sur Sixel.
+211 | <1/>N’affiche pas les images
+212 | Utilisez un logo ASCII, ou réglez Renderer sur Chafa pour dessiner l’image avec des caractères colorés.

@@ -69,7 +69,7 @@
 91 | Predefinição de exemplo
 92 | Paleta ANSI
 99 | Troque o logo da sua distribuição por qualquer PNG, SVG ou foto.
-100 | Arraste e solte sua própria arte ou escolha entre mais de 250 adesivos. SVGs viram PNGs transparentes de 512 px que funcionam em qualquer terminal.
+100 | Arraste e solte sua própria arte ou escolha entre mais de 250 adesivos. SVGs viram PNGs transparentes de 512 px.
 101 | Demo de redimensionamento ao vivo
 102 | Tamanhos predefinidos
 103 | Largura
@@ -143,3 +143,11 @@
 201 | 107 desenhos 3D brilhantes da Microsoft: animais, robôs, foguetes e aparelhos.
 202 | 60 logos
 204 | 60 ícones 3D de massinha da TamCon com fundo transparente (CC BY 4.0).
+205 | Quais terminais mostram logos com imagem?
+206 | Logos com imagem precisam de um terminal que consiga exibir imagens. Logos ASCII funcionam em todos os terminais.
+207 | <1/>Mostra imagens
+208 | Funciona sem ajustes. Deixe Renderer em Auto.
+209 | <1/>Mostra imagens com Sixel
+210 | No painel Logo, mude Renderer para Sixel.
+211 | <1/>Não mostra imagens
+212 | Use um logo ASCII ou mude Renderer para Chafa para desenhar a imagem com caracteres coloridos.

@@ -19,7 +19,7 @@
   <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/fastfetch-studio/zh/">
   <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/fastfetch-studio/">
   <!-- /hreflang -->
-  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="../style.css?v=1.1.0" />
   <link rel="stylesheet" href="../lang.css" />
   <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -319,7 +319,7 @@
       <div class="container">
         <header class="section-head reveal">
           <h2>لوگوی توزیع را با هر PNG، SVG یا عکسی عوض کنید.</h2>
-          <p class="section-lede">طرح خودتان را بکشید و رها کنید یا از بیش از 250 استیکر یکی را بردارید. SVG به PNG شفاف 512 پیکسلی تبدیل می‌شود که در هر ترمینالی کار می‌کند.</p>
+          <p class="section-lede">طرح خودتان را بکشید و رها کنید یا از بیش از 250 استیکر یکی را بردارید. SVG به PNG شفاف 512 پیکسلی تبدیل می‌شود.</p>
         </header>
 
         <div class="resize stagger">
@@ -367,6 +367,34 @@
 <span class="k">Shell</span>   zsh + Nerd Fonts
 <span class="k">Logo</span>    custom.png</pre>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== TERMINALS ============================ -->
+    <section class="section" id="terminals">
+      <div class="container">
+        <header class="section-head reveal">
+          <h2>کدام ترمینال‌ها لوگوی تصویری را نشان می‌دهند؟</h2>
+          <p class="section-lede">لوگوی تصویری به ترمینالی نیاز دارد که بتواند تصویر نمایش دهد. لوگوهای ASCII در همهٔ ترمینال‌ها کار می‌کنند.</p>
+        </header>
+
+        <div class="terms stagger">
+          <article class="term-card is-yes">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>تصویر را نشان می‌دهد</h3>
+            <ul translate="no"><li>Kitty</li><li>Ghostty</li><li>WezTerm</li><li>Konsole</li><li>iTerm2</li><li>Warp</li></ul>
+            <p>بدون تنظیم کار می‌کند. Renderer را روی Auto بگذارید.</p>
+          </article>
+          <article class="term-card is-sixel">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v7M12 17.5v.5" /></svg>تصویر را با Sixel نشان می‌دهد</h3>
+            <ul translate="no"><li>Foot</li><li>Windows Terminal 1.22+</li></ul>
+            <p>در پنل Logo، گزینهٔ Renderer را روی Sixel بگذارید.</p>
+          </article>
+          <article class="term-card is-no">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>تصویر را نشان نمی‌دهد</h3>
+            <ul translate="no"><li>Alacritty</li><li>GNOME Terminal</li><li>Ptyxis</li><li>Xfce Terminal</li><li>macOS Terminal</li></ul>
+            <p>از لوگوی ASCII استفاده کنید، یا Renderer را روی Chafa بگذارید تا تصویر با نویسه‌های رنگی کشیده شود.</p>
+          </article>
         </div>
       </div>
     </section>

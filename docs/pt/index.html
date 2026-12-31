@@ -22,7 +22,7 @@
   <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/fastfetch-studio/zh/">
   <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/fastfetch-studio/">
   <!-- /hreflang -->
-  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="../style.css?v=1.1.0" />
   <link rel="stylesheet" href="../lang.css" />
   <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -322,7 +322,7 @@
       <div class="container">
         <header class="section-head reveal">
           <h2>Troque o logo da sua distribuição por qualquer PNG, SVG ou foto.</h2>
-          <p class="section-lede">Arraste e solte sua própria arte ou escolha entre mais de 250 adesivos. SVGs viram PNGs transparentes de 512 px que funcionam em qualquer terminal.</p>
+          <p class="section-lede">Arraste e solte sua própria arte ou escolha entre mais de 250 adesivos. SVGs viram PNGs transparentes de 512 px.</p>
         </header>
 
         <div class="resize stagger">
@@ -370,6 +370,34 @@
 <span class="k">Shell</span>   zsh + Nerd Fonts
 <span class="k">Logo</span>    custom.png</pre>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== TERMINALS ============================ -->
+    <section class="section" id="terminals">
+      <div class="container">
+        <header class="section-head reveal">
+          <h2>Quais terminais mostram logos com imagem?</h2>
+          <p class="section-lede">Logos com imagem precisam de um terminal que consiga exibir imagens. Logos ASCII funcionam em todos os terminais.</p>
+        </header>
+
+        <div class="terms stagger">
+          <article class="term-card is-yes">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Mostra imagens</h3>
+            <ul translate="no"><li>Kitty</li><li>Ghostty</li><li>WezTerm</li><li>Konsole</li><li>iTerm2</li><li>Warp</li></ul>
+            <p>Funciona sem ajustes. Deixe Renderer em Auto.</p>
+          </article>
+          <article class="term-card is-sixel">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v7M12 17.5v.5" /></svg>Mostra imagens com Sixel</h3>
+            <ul translate="no"><li>Foot</li><li>Windows Terminal 1.22+</li></ul>
+            <p>No painel Logo, mude Renderer para Sixel.</p>
+          </article>
+          <article class="term-card is-no">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>Não mostra imagens</h3>
+            <ul translate="no"><li>Alacritty</li><li>GNOME Terminal</li><li>Ptyxis</li><li>Xfce Terminal</li><li>macOS Terminal</li></ul>
+            <p>Use um logo ASCII ou mude Renderer para Chafa para desenhar a imagem com caracteres coloridos.</p>
+          </article>
         </div>
       </div>
     </section>

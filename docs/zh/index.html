@@ -19,7 +19,7 @@
   <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/fastfetch-studio/zh/">
   <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/fastfetch-studio/">
   <!-- /hreflang -->
-  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="../style.css?v=1.1.0" />
   <link rel="stylesheet" href="../lang.css" />
   <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -319,7 +319,7 @@
       <div class="container">
         <header class="section-head reveal">
           <h2>把发行版标志换成任意 PNG、SVG 或照片。</h2>
-          <p class="section-lede">拖放你自己的图片，或从 250 多张贴纸中挑选。SVG 会转换为 512px 透明 PNG，在任何终端中都能显示。</p>
+          <p class="section-lede">拖放你自己的图片，或从 250 多张贴纸中挑选。SVG 会转换为 512px 透明 PNG。</p>
         </header>
 
         <div class="resize stagger">
@@ -367,6 +367,34 @@
 <span class="k">Shell</span>   zsh + Nerd Fonts
 <span class="k">Logo</span>    custom.png</pre>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== TERMINALS ============================ -->
+    <section class="section" id="terminals">
+      <div class="container">
+        <header class="section-head reveal">
+          <h2>哪些终端可以显示图片标志？</h2>
+          <p class="section-lede">图片标志需要能够显示图像的终端。ASCII 标志在所有终端中都能使用。</p>
+        </header>
+
+        <div class="terms stagger">
+          <article class="term-card is-yes">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>可以显示图片</h3>
+            <ul translate="no"><li>Kitty</li><li>Ghostty</li><li>WezTerm</li><li>Konsole</li><li>iTerm2</li><li>Warp</li></ul>
+            <p>开箱即用，Renderer 保持 Auto 即可。</p>
+          </article>
+          <article class="term-card is-sixel">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v7M12 17.5v.5" /></svg>通过 Sixel 显示图片</h3>
+            <ul translate="no"><li>Foot</li><li>Windows Terminal 1.22+</li></ul>
+            <p>在 Logo 面板中将 Renderer 改为 Sixel。</p>
+          </article>
+          <article class="term-card is-no">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>无法显示图片</h3>
+            <ul translate="no"><li>Alacritty</li><li>GNOME Terminal</li><li>Ptyxis</li><li>Xfce Terminal</li><li>macOS Terminal</li></ul>
+            <p>使用 ASCII 标志，或将 Renderer 改为 Chafa，用彩色字符绘制图片。</p>
+          </article>
         </div>
       </div>
     </section>

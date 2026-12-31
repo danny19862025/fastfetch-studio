@@ -93,7 +93,7 @@
 = | Nord
 = | Gruvbox
 99 | Swap your distro logo for any PNG, SVG or photo.
-100 | Drag and drop your own artwork or pick from 250+ stickers. SVGs rasterize to 512px transparent PNGs that work in any terminal.
+100 | Drag and drop your own artwork or pick from 250+ stickers. SVGs rasterize to 512px transparent PNGs.
 101 | Live resize demo
 102 | Size presets
 103 | Width
@@ -195,3 +195,11 @@
 202 | 60 logos
 = | 3D Clay Icons
 204 | 60 soft 3D clay icons by TamCon with transparent backgrounds (CC BY 4.0).
+205 | Which terminals can show picture logos?
+206 | Picture logos need a terminal that can draw images. ASCII logos work in every terminal.
+207 | <1/>Shows pictures
+208 | Works straight away. Leave Renderer on Auto.
+209 | <1/>Shows pictures with Sixel
+210 | In the Logo panel, change Renderer to Sixel.
+211 | <1/>Can't show pictures
+212 | Use an ASCII logo, or change Renderer to Chafa to draw the picture with colored characters.

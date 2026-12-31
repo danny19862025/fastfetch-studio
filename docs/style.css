@@ -558,7 +558,6 @@ html, body { overflow-x: clip; }
 }
 @media (min-width: 1160px) {
   .packs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pack:nth-last-child(-n + 2) { grid-column: span 2; }
 }
 .pack {
   position: relative;
@@ -577,6 +576,23 @@ html, body { overflow-x: clip; }
 .pack > code { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-mute); }
 .pack p { color: var(--text-dim); font-size: 15px; }
 .pack p code { font-size: 0.8em; }
+
+/* ---------- Terminals ---------- */
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; padding: 8px; }
+.term-card {
+  padding: 28px 28px 32px;
+  border: 1px solid color-mix(in srgb, var(--mark) 45%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--mark) 7%, var(--bg-raise));
+}
+.term-card.is-yes { --mark: #7ee787; }
+.term-card.is-sixel { --mark: #facc15; }
+.term-card.is-no { --mark: #ff8a80; }
+.term-card h3 { display: flex; align-items: center; gap: 10px; color: var(--mark); }
+.term-card svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.term-card ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; padding: 0; list-style: none; }
+.term-card li { padding: 5px 12px; border-radius: 99px; background: color-mix(in srgb, var(--mark) 16%, transparent); color: var(--text); font-size: 15px; }
+.term-card p { color: var(--text-dim); font-size: 15px; }
 
 /* ---------- Playground ---------- */
 /* Product window rising out of an indigo-to-lavender glow */

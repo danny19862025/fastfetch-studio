@@ -69,7 +69,7 @@
 91 | Beispielvorlage
 92 | ANSI-Palette
 99 | Tausch das Logo deiner Distribution gegen ein PNG, SVG oder Foto.
-100 | Zieh dein eigenes Bild hinein oder wähle aus über 250 Stickern. SVGs werden zu transparenten PNGs mit 512 px, die in jedem Terminal funktionieren.
+100 | Zieh dein eigenes Bild hinein oder wähle aus über 250 Stickern. SVGs werden zu transparenten PNGs mit 512 px.
 101 | Live-Demo zur Größenänderung
 102 | Vorgegebene Größen
 103 | Breite
@@ -143,3 +143,11 @@
 201 | 107 glänzende 3D-Cartoons von Microsoft: Tiere, Roboter, Raketen und Geräte.
 202 | 60 Logos
 204 | 60 weiche 3D-Knet-Icons von TamCon mit transparentem Hintergrund (CC BY 4.0).
+205 | Welche Terminals können Bildlogos anzeigen?
+206 | Bildlogos brauchen ein Terminal, das Bilder darstellen kann. ASCII-Logos funktionieren in jedem Terminal.
+207 | <1/>Zeigt Bilder
+208 | Funktioniert sofort. Lass Renderer auf Auto.
+209 | <1/>Zeigt Bilder mit Sixel
+210 | Stell im Logo-Bereich Renderer auf Sixel.
+211 | <1/>Kann keine Bilder anzeigen
+212 | Nimm ein ASCII-Logo oder stell Renderer auf Chafa, um das Bild mit farbigen Zeichen darzustellen.
