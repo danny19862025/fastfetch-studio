@@ -558,6 +558,7 @@ html, body { overflow-x: clip; }
 }
 @media (min-width: 1160px) {
   .packs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pack:last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
 }
 .pack {
   position: relative;

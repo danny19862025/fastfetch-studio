@@ -1,5 +1,5 @@
 1 | Fastfetch Studio — Jede Fastfetch-Konfiguration, einen Klick entfernt
-2 | Fastfetch Studio — Desktop-App für Linux, macOS und Windows, um Fastfetch-Vorlagen aus 16 ausgewählten Sammlungen live anzusehen, anzupassen und anzuwenden, mit über 1.490 Logos und automatischen Backups.
+2 | Fastfetch Studio — Desktop-App für Linux, macOS und Windows, um Fastfetch-Vorlagen aus 17 ausgewählten Sammlungen live anzusehen, anzupassen und anzuwenden, mit über 1.550 Logos und automatischen Backups.
 3 | Zum Inhalt springen
 5 | Startseite von Fastfetch Studio
 6 | Funktionen
@@ -13,24 +13,24 @@
 15 | Gratis holen
 16 | <1/> Linux, macOS und Windows · Kostenlos und Open Source
 17 | Jede Fastfetch-Konfiguration. <1>Einen Klick entfernt.</1>
-18 | Sieh über 158 Vorlagen aus 16 ausgewählten Sammlungen live an, setz eines von mehr als 1.490 Logos ein und wende alles mit automatischem Backup auf dein Terminal an.
+18 | Sieh über 158 Vorlagen aus 17 ausgewählten Sammlungen live an, setz eines von mehr als 1.550 Logos ein und wende alles mit automatischem Backup auf dein Terminal an.
 19 | Mit einer Zeile installieren
 20 | Was es kann <1>↓</1>
 23 | Alles, um das Terminal zu deinem zu machen.
 24 | Live-PTY-Vorschau
 25 | Dein echtes <1>fastfetch</1> zeigt jede Vorlage in einem Live-Terminal, bevor etwas an deiner Konfiguration geändert wird.
-26 | 16 ausgewählte Sammlungen
+26 | 17 ausgewählte Sammlungen
 27 | Über 158 Vorlagen aus den besten Paketen der Community. Official und Studio funktionieren offline, der Rest wird mit einem Klick abgeglichen.
-28 | Über 1.490 Logos und ASCII-Kunst
-29 | Über 950 eigene PNG/SVG-Logos und Sticker sowie 544 eingebaute Distributionslogos, alle in der Logo Bank filterbar.
+28 | Über 1.550 Logos und ASCII-Kunst
+29 | Über 1.000 eigene PNG/SVG-Logos und Sticker, 11 freigestellte Touhou-Anime-Figuren und 544 eingebaute Distributionslogos, alle in der Logo Bank filterbar.
 30 | Eigene Bilder mitbringen
 31 | Leg ein PNG, SVG oder Foto ab und ändere die Größe live. SVGs werden zu scharfen, transparenten PNGs mit 512 px.
 32 | Automatische Backups
 33 | Vor jedem Anwenden entsteht ein Backup von <1>config.jsonc</1> mit Zeitstempel, das sich mit einem Klick zurückholen lässt.
 34 | Keine Abhängigkeiten
 35 | Ein Backend nur mit der Python-Standardbibliothek und eine Oberfläche ohne Framework. Kein pip, kein npm. Klonen und starten.
-37 | 16 Top-Sammlungen, mit einem Klick abgeglichen.
-38 | Über 158 Vorlagen und 950 eigene Logos. Official und Studio laufen sofort offline, die 15 GitHub-Pakete gleichst du mit einer Schaltfläche ab.
+37 | 17 Top-Sammlungen, mit einem Klick abgeglichen.
+38 | Über 158 Vorlagen und 1.000 eigene Logos. Official und Studio laufen sofort offline, die 16 GitHub-Pakete gleichst du mit einer Schaltfläche ab.
 39 | Eingebaut · 37 Vorlagen
 40 | Offizielle Vorlagen
 41 | Werden automatisch in deiner lokalen Fastfetch-Installation unter Linux, macOS und Windows gefunden, ganz ohne Download.
@@ -151,3 +151,5 @@
 210 | Stell im Logo-Bereich Renderer auf Sixel.
 211 | <1/>Kann keine Bilder anzeigen
 212 | Nimm ein ASCII-Logo oder stell Renderer auf Chafa, um das Bild mit farbigen Zeichen darzustellen.
+213 | 53 Logos
+215 | 53 Anime-Sticker mit transparentem Hintergrund: Samurai, Ritter, Dämonen und Coder.

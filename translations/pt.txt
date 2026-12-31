@@ -1,5 +1,5 @@
 1 | Fastfetch Studio — Toda configuração do Fastfetch a um clique
-2 | Fastfetch Studio — app de desktop para Linux, macOS e Windows que mostra ao vivo, personaliza e aplica predefinições do Fastfetch de 16 coleções selecionadas, com mais de 1.490 logos e backups automáticos.
+2 | Fastfetch Studio — app de desktop para Linux, macOS e Windows que mostra ao vivo, personaliza e aplica predefinições do Fastfetch de 17 coleções selecionadas, com mais de 1.550 logos e backups automáticos.
 3 | Pular para o conteúdo
 5 | Página inicial do Fastfetch Studio
 6 | Recursos
@@ -13,24 +13,24 @@
 15 | Baixe grátis
 16 | <1/> Linux, macOS e Windows · Grátis e de código aberto
 17 | Toda configuração do Fastfetch. <1>A um clique.</1>
-18 | Veja ao vivo mais de 158 predefinições de 16 coleções selecionadas, use qualquer um dos mais de 1.490 logos e aplique no terminal com backup automático.
+18 | Veja ao vivo mais de 158 predefinições de 17 coleções selecionadas, use qualquer um dos mais de 1.550 logos e aplique no terminal com backup automático.
 19 | Instale em uma linha
 20 | Veja o que ele faz <1>↓</1>
 23 | Tudo para deixar o terminal com a sua cara.
 24 | Prévia PTY ao vivo
 25 | O seu próprio <1>fastfetch</1> mostra cada predefinição em um terminal ao vivo antes de mexer na sua configuração.
-26 | 16 coleções selecionadas
+26 | 17 coleções selecionadas
 27 | Mais de 158 predefinições dos melhores pacotes da comunidade. Official e Studio funcionam offline; o resto sincroniza com um clique.
-28 | Mais de 1.490 logos e arte ASCII
-29 | Mais de 950 logos e adesivos PNG/SVG, além de 544 logos de distribuições já incluídos, todos filtráveis no Logo Bank.
+28 | Mais de 1.550 logos e arte ASCII
+29 | Mais de 1.000 logos e adesivos PNG/SVG, 11 personagens de anime de Touhou recortados e 544 logos de distribuições já incluídos, todos filtráveis no Logo Bank.
 30 | Traga suas próprias imagens
 31 | Solte um PNG, SVG ou foto e redimensione ao vivo. SVGs viram PNGs transparentes e nítidos de 512 px.
 32 | Backups automáticos
 33 | Cada aplicação cria antes um backup com data do <1>config.jsonc</1>, que você restaura com um clique.
 34 | Zero dependências
 35 | Backend em Python puro com a biblioteca padrão e interface sem frameworks. Sem pip, sem npm. Clone e rode.
-37 | 16 grandes coleções, sincronizadas com um clique.
-38 | Mais de 158 predefinições e 950 logos personalizados. Official e Studio funcionam offline na hora; os 15 pacotes do GitHub sincronizam com um botão.
+37 | 17 grandes coleções, sincronizadas com um clique.
+38 | Mais de 158 predefinições e 1.000 logos personalizados. Official e Studio funcionam offline na hora; os 16 pacotes do GitHub sincronizam com um botão.
 39 | Incluído · 37 predefinições
 40 | Predefinições oficiais
 41 | Encontradas automaticamente na sua instalação local do Fastfetch no Linux, macOS e Windows, sem precisar baixar nada.
@@ -151,3 +151,5 @@
 210 | No painel Logo, mude Renderer para Sixel.
 211 | <1/>Não mostra imagens
 212 | Use um logo ASCII ou mude Renderer para Chafa para desenhar a imagem com caracteres coloridos.
+213 | 53 logos
+215 | 53 adesivos de anime com fundo transparente: samurais, cavaleiros, demônios e programadores.

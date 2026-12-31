@@ -1,5 +1,5 @@
 1 | Fastfetch Studio — Toutes les configs Fastfetch, à un clic
-2 | Fastfetch Studio — application de bureau pour Linux, macOS et Windows : prévisualisez en direct, personnalisez et appliquez des préréglages Fastfetch de 16 collections choisies, avec plus de 1 490 logos et des sauvegardes automatiques.
+2 | Fastfetch Studio — application de bureau pour Linux, macOS et Windows : prévisualisez en direct, personnalisez et appliquez des préréglages Fastfetch de 17 collections choisies, avec plus de 1 550 logos et des sauvegardes automatiques.
 3 | Aller au contenu
 5 | Accueil de Fastfetch Studio
 6 | Fonctions
@@ -13,24 +13,24 @@
 15 | Installer
 16 | <1/> Linux, macOS et Windows · Gratuit et open source
 17 | Toutes les configs Fastfetch. <1>À un clic.</1>
-18 | Prévisualisez en direct plus de 158 préréglages de 16 collections choisies, posez l’un des 1 490 logos et plus, et appliquez le tout à votre terminal avec sauvegarde automatique.
+18 | Prévisualisez en direct plus de 158 préréglages de 17 collections choisies, posez l’un des 1 550 logos et plus, et appliquez le tout à votre terminal avec sauvegarde automatique.
 19 | Installer en une ligne
 20 | Voir ce qu’il fait <1>↓</1>
 23 | Tout ce qu’il faut pour un terminal à votre image.
 24 | Aperçu PTY en direct
 25 | Votre vrai <1>fastfetch</1> affiche chaque préréglage dans un terminal en direct avant que votre config ne soit touchée.
-26 | 16 collections choisies
+26 | 17 collections choisies
 27 | Plus de 158 préréglages tirés des meilleurs packs de la communauté. Les packs Official et Studio marchent hors ligne ; les autres se synchronisent en un clic.
-28 | Plus de 1 490 logos et œuvres ASCII
-29 | Plus de 950 logos et autocollants PNG/SVG, plus 544 logos de distributions intégrés, tous filtrables dans Logo Bank.
+28 | Plus de 1 550 logos et œuvres ASCII
+29 | Plus de 1 000 logos et autocollants PNG/SVG, 11 personnages d’anime Touhou détourés et 544 logos de distributions intégrés, tous filtrables dans Logo Bank.
 30 | Apportez vos propres images
 31 | Déposez un PNG, un SVG ou une photo et redimensionnez en direct. Les SVG deviennent des PNG transparents nets de 512 px.
 32 | Sauvegardes automatiques
 33 | Chaque application crée d’abord une sauvegarde datée de <1>config.jsonc</1>, restaurable en un clic.
 34 | Zéro dépendance
 35 | Un backend en Python pur avec la bibliothèque standard et une interface sans framework. Ni pip, ni npm. Clonez, lancez.
-37 | 16 grandes collections, synchronisées en un clic.
-38 | Plus de 158 préréglages et 950 logos personnalisés. Les packs Official et Studio marchent aussitôt hors ligne ; les 15 packs GitHub se synchronisent d’un bouton.
+37 | 17 grandes collections, synchronisées en un clic.
+38 | Plus de 158 préréglages et 1 000 logos personnalisés. Les packs Official et Studio marchent aussitôt hors ligne ; les 16 packs GitHub se synchronisent d’un bouton.
 39 | Intégré · 37 préréglages
 40 | Préréglages officiels
 41 | Détectés automatiquement dans votre installation locale de Fastfetch sous Linux, macOS et Windows, sans téléchargement.
@@ -151,3 +151,5 @@
 210 | Dans le panneau Logo, réglez Renderer sur Sixel.
 211 | <1/>N’affiche pas les images
 212 | Utilisez un logo ASCII, ou réglez Renderer sur Chafa pour dessiner l’image avec des caractères colorés.
+213 | 53 logos
+215 | 53 autocollants d’anime sur fond transparent : samouraïs, chevaliers, démons et codeurs.

@@ -1,5 +1,5 @@
 1 | Fastfetch Studio — Cualquier configuración de Fastfetch, a un clic
-2 | Fastfetch Studio — app de escritorio para Linux, macOS y Windows que previsualiza en vivo, personaliza y aplica ajustes de Fastfetch de 16 colecciones seleccionadas, con más de 1490 logotipos y copias de seguridad automáticas.
+2 | Fastfetch Studio — app de escritorio para Linux, macOS y Windows que previsualiza en vivo, personaliza y aplica ajustes de Fastfetch de 17 colecciones seleccionadas, con más de 1550 logotipos y copias de seguridad automáticas.
 3 | Saltar al contenido
 5 | Inicio de Fastfetch Studio
 6 | Funciones
@@ -13,24 +13,24 @@
 15 | Instalar
 16 | <1/> Linux, macOS y Windows · Gratis y de código abierto
 17 | Cualquier configuración de Fastfetch. <1>A un clic.</1>
-18 | Previsualiza en vivo más de 158 ajustes de 16 colecciones seleccionadas, pon cualquiera de los más de 1490 logotipos y aplícalo a tu terminal con copias de seguridad automáticas.
+18 | Previsualiza en vivo más de 158 ajustes de 17 colecciones seleccionadas, pon cualquiera de los más de 1550 logotipos y aplícalo a tu terminal con copias de seguridad automáticas.
 19 | Instalar en una línea
 20 | Ver qué hace <1>↓</1>
 23 | Todo lo que necesitas para hacer tuya la terminal.
 24 | Vista previa PTY en vivo
 25 | Tu propio <1>fastfetch</1> muestra cada ajuste en una terminal en vivo antes de tocar tu configuración.
-26 | 16 colecciones seleccionadas
+26 | 17 colecciones seleccionadas
 27 | Más de 158 ajustes de los mejores paquetes de la comunidad. Los de Official y Studio funcionan sin conexión; el resto se sincroniza con un clic.
-28 | Más de 1490 logotipos y arte ASCII
-29 | Más de 950 logotipos y pegatinas PNG/SVG, además de 544 logotipos de distribuciones incluidos, todos filtrables en Logo Bank.
+28 | Más de 1550 logotipos y arte ASCII
+29 | Más de 1000 logotipos y pegatinas PNG/SVG, 11 personajes de anime de Touhou recortados y 544 logotipos de distribuciones incluidos, todos filtrables en Logo Bank.
 30 | Trae tus propias imágenes
 31 | Suelta un PNG, SVG o foto y cambia su tamaño en vivo. Los SVG se convierten en PNG transparentes y nítidos de 512 px.
 32 | Copias de seguridad automáticas
 33 | Cada vez que aplicas, primero se guarda una copia con fecha de <1>config.jsonc</1>, que puedes restaurar con un clic.
 34 | Cero dependencias
 35 | Un backend en Python puro con la biblioteca estándar y una interfaz sin frameworks. Sin pip, sin npm. Clona y ejecuta.
-37 | 16 grandes colecciones, sincronizadas con un clic.
-38 | Más de 158 ajustes y 950 logotipos propios. Los paquetes Official y Studio funcionan sin conexión desde el principio; los 15 de GitHub se sincronizan con un botón.
+37 | 17 grandes colecciones, sincronizadas con un clic.
+38 | Más de 158 ajustes y 1000 logotipos propios. Los paquetes Official y Studio funcionan sin conexión desde el principio; los 16 de GitHub se sincronizan con un botón.
 39 | Incluido · 37 ajustes
 40 | Ajustes oficiales
 41 | Se detectan solos en tu instalación local de Fastfetch en Linux, macOS y Windows; no hay que descargar nada.
@@ -151,3 +151,5 @@
 210 | En el panel Logo, cambia Renderer a Sixel.
 211 | <1/>No puede mostrar imágenes
 212 | Usa un logotipo ASCII o cambia Renderer a Chafa para dibujar la imagen con caracteres de colores.
+213 | 53 logotipos
+215 | 53 pegatinas de anime con fondo transparente: samuráis, caballeros, demonios y programadores.
