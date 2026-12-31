@@ -292,7 +292,11 @@ class TestFastfetchRunnerCrossPlatform(unittest.TestCase):
                     runner._find_missing_command('powershell -NoProfile -Command "Write-Output $(Get-Date)"')
                 )
 
-            # Unquoted Windows backslash path must not have backslashes stripped
+    @unittest.skipUnless(os.name == "nt", "needs a real Windows path; POSIX temp paths are filtered by design")
+    def test_find_missing_command_keeps_backslashes_in_unquoted_windows_path(self) -> None:
+        import backend.fastfetch_runner as runner
+
+        with mock.patch("backend.fastfetch_runner.IS_WINDOWS", True):
             with tempfile.TemporaryDirectory() as tmp:
                 exe = Path(tmp) / "mytool.exe"
                 exe.write_bytes(b"")
