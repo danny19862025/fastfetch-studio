@@ -218,9 +218,6 @@ FLUENT_3D_ICONS = (
     "Unicorn", "Video game", "Volcano", "Wolf", "Yarn",
 )
 
-# Matched by name because applied configs point at these files, so they can't move to their own folder.
-ANIME_CUTOUT_PREFIXES = ("airi_", "azure", "long_hair", "nova_", "renpy_", "short_hair", "taisei_", "touhou_")
-
 COLLECTIONS: list[CollectionSpec] = [
     CollectionSpec(
         id="official",
@@ -706,7 +703,8 @@ def discover_logos() -> list[dict[str, Any]]:
                 continue
             if not sniff_image_mime(full):
                 continue
-            is_cutout = lower.startswith(ANIME_CUTOUT_PREFIXES)
+            # The cutouts are the only WebP files here. Applied configs point at them, so they can't move to their own folder.
+            is_cutout = lower.endswith(".webp")
             logos.append(
                 {
                     "id": f"studio:images/{full.name}",

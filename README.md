@@ -12,7 +12,7 @@
   <a href="#windows-10--11">Windows Install</a>
 </p>
 
-A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for **17 curated Fastfetch collections** (158+ presets, 1,000+ custom logos/stickers & ASCII art, plus 544 built-in distro logos), an offline **Studio Built-in Logo Pack** (16 PNG badges, 42 anime character cutouts and 12 custom ASCII art files), custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
+A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for **17 curated Fastfetch collections** (158+ presets, 1,000+ custom logos/stickers & ASCII art, plus 544 built-in distro logos), an offline **Studio Built-in Logo Pack** (16 PNG badges, 64 anime character cutouts and 12 custom ASCII art files), custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
 
 ## Video
 
@@ -25,7 +25,7 @@ A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewin
 ## Features
 
 - **17 Curated Collections + Offline Studio Logo Pack Built In**
-  0. **Studio Built-in Logo Pack** *(Offline)* — 16 crisp 512×512 PNG badges (Arch Carbon/Vermilion, Hyprland, NixOS, CachyOS, Fedora, Ubuntu, Cyber Skull, Katana, Retro CRT, Minimal Cat, Circuit Core, Orbital Planet, Pixel Ghost, Tux) + 42 anime character cutouts, listed as **Anime Cutouts**: Touhou characters such as Reimu, Marisa and Cirno, 12 chibi AIRI expressions, Eileen, Lucy and Sylvie from Ren'Py, and visual novel characters from Nova and PrepPipe (see [credits](assets/builtin-logos/CREDITS.md)) + 12 custom ASCII artworks ready offline out of the box.
+  0. **Studio Built-in Logo Pack** *(Offline)* — 16 crisp 512×512 PNG badges (Arch Carbon/Vermilion, Hyprland, NixOS, CachyOS, Fedora, Ubuntu, Cyber Skull, Katana, Retro CRT, Minimal Cat, Circuit Core, Orbital Planet, Pixel Ghost, Tux) + 64 anime character cutouts, listed as **Anime Cutouts**: Arch-chan, Touhou characters such as Reimu, Marisa and Cirno, 12 chibi AIRI expressions, Eileen, Lucy and Sylvie from Ren'Py, visual novel characters from Nova and PrepPipe, and avatars from Inochi2D, Iki and Keshin2D (see [credits](assets/builtin-logos/CREDITS.md)) + 12 custom ASCII artworks ready offline out of the box.
   1. **[fastfetch-cli/fastfetch](https://github.com/fastfetch-cli/fastfetch/tree/dev/presets/examples)** *(Official Presets)* — Auto-discovered offline directly from `/usr/share/fastfetch/presets/`.
   2. **[LierB/fastfetch](https://github.com/LierB/fastfetch)** — Most starred community collection with rounded borders, Nerd Font icons, custom color accents, and optional image/ASCII logos.
   3. **[Maheswara660/fastfetch](https://github.com/Maheswara660/fastfetch)** — 14 curated layouts + 250+ aesthetic anime, gaming, and tech logos/stickers (with automatic on-demand Git LFS downloading).

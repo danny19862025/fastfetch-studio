@@ -45,6 +45,41 @@ Files: `images/azure*.webp`, `images/long_hair*.webp`, `images/short_hair*.webp`
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), as stated in each character's `config.yml`
 - Changes: layers combined, some cropped to the upper body, made smaller and saved as WebP
 
+## Arch-chan cutouts
+
+Files: `images/arch_chan*.webp`
+
+- Artist: RavioliMavioli
+- Source: [Speykious/arch-chan](https://github.com/Speykious/arch-chan), `resources/Arch Chan Model.psd` at commit `ed43dcf7e88d56f79d2e42fecb084bf6923f44e0`
+- License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- Changes: layers combined, one version cropped to the upper body, made smaller and saved as WebP
+- Unofficial fan art, not made or endorsed by Arch Linux
+
+## Aka and Midori cutouts
+
+Files: `images/aka.webp`, `images/midori.webp`
+
+- Design: [seagetch](https://twitter.com/seagetch)
+- Source: the pictures in the README of [Inochi2D/example-models](https://github.com/Inochi2D/example-models) at commit `cd95dd00ddff63b1f7d2b84a19914c3c70d05945`
+- License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Changes: trimmed, made smaller and saved as WebP
+
+## Iki cutouts
+
+Files: `images/ash.webp`, `bob`, `ember`, `kuro`, `mint`, `silver_hood`, `stella`, `twin_tails`, `viola` and `volt`
+
+- Source: [zeikar/iki](https://github.com/zeikar/iki), `corpus/` at commit `394c9e440ea1a1fd189e9f56284b5c40eb8c50ef`. The project says several of the pictures were made with AI image tools.
+- License: MIT, Copyright (c) 2026 Zeikar (text below)
+- Changes: layers combined, trimmed, made smaller and saved as WebP
+
+## Keshin2D cutouts
+
+Files: `images/chiwa*.webp`, `images/kurage*.webp`
+
+- Source: [rotejin/Keshin2D](https://github.com/rotejin/Keshin2D), `models/` at commit `ff2cfd99816e11b31e4f81f14c95241a310e6765`
+- License: MIT, Copyright (c) 2026 ろてじん (text below)
+- Changes: layers combined, trimmed, made smaller and saved as WebP
+
 ## MIT license text
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
