@@ -1,5 +1,5 @@
 1 | Fastfetch Studio — Every Fastfetch config, one click away
-2 | Fastfetch Studio — a Linux, macOS & Windows desktop app to live-preview, customize and apply Fastfetch presets from 14 curated collections, with 1,330+ logos and automatic config backups.
+2 | Fastfetch Studio — a Linux, macOS & Windows desktop app to live-preview, customize and apply Fastfetch presets from 16 curated collections, with 1,490+ logos and automatic config backups.
 3 | Skip to content
 = | Fastfetch Studio
 5 | Fastfetch Studio home
@@ -15,24 +15,24 @@
 15 | Get it free
 16 | <1/> Linux, macOS & Windows · Free & open source
 17 | Every Fastfetch config. <1>One click away.</1>
-18 | Live-preview 158+ presets from 14 curated collections, swap in any of 1,330+ logos, and apply to your terminal with automatic backups.
+18 | Live-preview 158+ presets from 16 curated collections, swap in any of 1,490+ logos, and apply to your terminal with automatic backups.
 19 | Install in one line
 20 | See what it does <1>↓</1>
 23 | Everything you need to make your terminal yours.
 24 | Live PTY preview
 25 | Your real <1>fastfetch</1> binary renders every preset inside a live terminal before anything touches your config.
-26 | 14 curated collections
+26 | 16 curated collections
 27 | 158+ presets from the community's best packs. Official and Studio sets work offline; the rest sync in one click.
-28 | 1,330+ logos & ASCII art
-29 | 790+ custom PNG/SVG logos and stickers plus 544 built-in distro logos, all filterable in the Logo Bank.
+28 | 1,490+ logos & ASCII art
+29 | 950+ custom PNG/SVG logos and stickers plus 544 built-in distro logos, all filterable in the Logo Bank.
 30 | Bring your own artwork
 31 | Drop in a PNG, SVG or photo and resize it live. SVGs rasterize to crisp 512px transparent PNGs.
 32 | Automatic backups
 33 | Every Apply makes a timestamped backup of <1>config.jsonc</1> first, with one-click restore.
 34 | Zero dependencies
 35 | A pure Python standard-library backend and a vanilla front end. No pip, no npm. Clone it and run it.
-37 | 14 top collections, synced in one click.
-38 | 158+ presets and 790+ custom logos. Official and Studio packs work offline straight away; the 13 GitHub packs sync with one button.
+37 | 16 top collections, synced in one click.
+38 | 158+ presets and 950+ custom logos. Official and Studio packs work offline straight away; the 15 GitHub packs sync with one button.
 39 | Built-in · 37 presets
 40 | Official Presets
 41 | Auto-discovered from your local Fastfetch installation on Linux, macOS & Windows — no download needed.
@@ -189,3 +189,9 @@
 196 | Pick a look. See it live. Click Apply.
 197 | Watch how to change your Fastfetch config without typing any JSON.
 198 | Fastfetch Studio video: choosing a preset, changing the logo and applying the config
+199 | 107 logos
+= | Fluent 3D Cartoons
+201 | 107 glossy 3D cartoon animals, robots, rockets and gadgets from Microsoft.
+202 | 60 logos
+= | 3D Clay Icons
+204 | 60 soft 3D clay icons by TamCon with transparent backgrounds (CC BY 4.0).
