@@ -12,7 +12,7 @@
   <a href="#windows-10--11">Windows Install</a>
 </p>
 
-A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for **14 curated Fastfetch collections** (158+ presets, 790+ custom logos/stickers & ASCII art, plus 544 built-in distro logos), an offline **Studio Built-in Logo Pack** (16 PNG badges + 12 custom ASCII art files), custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
+A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewing, customizing, and applying Fastfetch configurations in one click** — with built-in sync for **16 curated Fastfetch collections** (158+ presets, 950+ custom logos/stickers & ASCII art, plus 544 built-in distro logos), an offline **Studio Built-in Logo Pack** (16 PNG badges + 12 custom ASCII art files), custom photo/PNG/SVG logo upload & live resizing, and automatic config backups.
 
 ## Video
 
@@ -24,7 +24,7 @@ A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewin
 
 ## Features
 
-- **14 Curated Collections + Offline Studio Logo Pack Built In**
+- **16 Curated Collections + Offline Studio Logo Pack Built In**
   0. **Studio Built-in Logo Pack** *(Offline)* — 16 crisp 512×512 PNG badges (Arch Carbon/Vermilion, Hyprland, NixOS, CachyOS, Fedora, Ubuntu, Cyber Skull, Katana, Retro CRT, Minimal Cat, Circuit Core, Orbital Planet, Pixel Ghost, Tux) + 12 custom ASCII artworks ready offline out of the box.
   1. **[fastfetch-cli/fastfetch](https://github.com/fastfetch-cli/fastfetch/tree/dev/presets/examples)** *(Official Presets)* — Auto-discovered offline directly from `/usr/share/fastfetch/presets/`.
   2. **[LierB/fastfetch](https://github.com/LierB/fastfetch)** — Most starred community collection with rounded borders, Nerd Font icons, custom color accents, and optional image/ASCII logos.
@@ -40,7 +40,9 @@ A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewin
   12. **[Botchi24/nixos-assets](https://github.com/Botchi24/nixos-assets)** — 31 crisp NixOS & Linux Fastfetch profile PNG badges (fast sparse-checkout, skips wallpapers).
   13. **[Millennium-Robotics-Lab/blue-archive-halo-fastfetch-logos](https://github.com/Millennium-Robotics-Lab/blue-archive-halo-fastfetch-logos)** — 108 custom halo emblems, PNG/SVG logos, and ASCII/block artworks.
   14. **[sofijacom/dotfiles-fastfetch](https://github.com/sofijacom/dotfiles-fastfetch)** — Popular 46-star Arch/Linux Fastfetch setup with 11 distro PNG logos and 4 custom ASCII artworks.
-- **1,330+ Total Logos & Upgraded Logo Bank** — Switch between **544 built-in distro logos** (with 8 accent color overrides) and **790+ custom PNG/SVG logos, stickers, and ASCII art files** with Pack filtering, miniature live ASCII tile previews, instant search, and Load More browsing.
+  15. **[microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji)** — 107 glossy 3D cartoon logos: animals, robots, rockets, and gadgets (MIT, fast sparse-checkout).
+  16. **[hancontam/3d-icon-lib](https://github.com/hancontam/3d-icon-lib)** — 60 soft 3D clay icons with transparent backgrounds (artwork by TamCon, CC BY 4.0).
+- **1,490+ Total Logos & Upgraded Logo Bank** — Switch between **544 built-in distro logos** (with 8 accent color overrides) and **950+ custom PNG/SVG logos, stickers, and ASCII art files** with Pack filtering, miniature live ASCII tile previews, instant search, and Load More browsing.
 - **Real Live PTY Preview** — Executes your system's actual `fastfetch` binary inside a PTY with full 16 / 256 / TrueColor ANSI rendering, cursor alignment, Nerd Font icons, and 5 switchable terminal palettes (*Carbon*, *Catppuccin Mocha*, *Tokyo Night*, *Nord*, *Gruvbox*).
 - **Custom Photo / PNG / SVG Logo Upload & Live Resize** — Drag-and-drop or upload any PNG, SVG, JPG, WEBP, or GIF to replace your distro logo. Uploaded `.svg` files are automatically rasterized to crisp 512px transparent PNGs for full terminal compatibility. Resize width, height, aspect ratio lock, top padding, and image protocol (`auto`, `kitty`, `kitty-direct`, `chafa`, `sixel`) live before applying.
 - **One-Click Apply & Automatic Snapshots** — Writes `~/.config/fastfetch/config.jsonc`, copies any referenced repo/uploaded artwork to `~/.config/fastfetch/studio-assets/` so paths never break, and saves timestamped backups with one-click restore.
@@ -55,7 +57,7 @@ A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewin
 |---|---|---|
 | `python3` (3.10+) | Runs the local backend & desktop launcher | **Required** |
 | `fastfetch` | Generates live previews and runs your applied config | **Required** |
-| `git` | Clones/updates the 13 GitHub preset & logo collections | **Required** |
+| `git` | Clones/updates the 15 GitHub preset & logo collections | **Required** |
 | `gtk4`, `webkitgtk-6.0`, `python-gobject` (`PyGObject`), `libadwaita` | Native desktop window + frameless startup splash *(Linux)* | Optional *(falls back to `--browser` mode if omitted)* |
 | **Microsoft Edge**, **Google Chrome**, or **Brave** | Native chromeless desktop app window + SVG rasterization *(Windows & macOS)* | Optional *(falls back to default browser / Safari)* |
 | `librsvg` (`rsvg-convert`) or `imagemagick` | Rasterizes uploaded `.svg` logos to crisp PNGs for Fastfetch | Recommended *(falls back to GdkPixbuf on Linux, QuickLook `qlmanage` on macOS, or Edge on Windows)* |

@@ -201,6 +201,23 @@ class CollectionSpec:
     # Optional friendly ordering / subtitles
 
 
+# The full repo has 3,000+ renders, mostly symbols and skin-tone variants, so only these are synced.
+FLUENT_3D_ICONS = (
+    "Alien", "Alien monster", "Astonished face", "Badger", "Bat", "Bear", "Beaver", "Black cat", "Blowfish",
+    "Bomb", "Brain", "Bubble tea", "Butterfly", "Cactus", "Cat", "Cat face", "Cherry blossom", "Clown face",
+    "Comet", "Crab", "Crocodile", "Crown", "Crystal ball", "Cyclone", "Desktop computer", "Dodo",
+    "Dog face", "Dolphin", "Dragon", "Dragon face", "Duck", "Eagle", "Elephant", "Eyes", "Fire",
+    "Floppy disk", "Flamingo", "Flying saucer", "Four leaf clover", "Fox", "Frog", "Gear", "Gem stone",
+    "Ghost", "Glowing star", "Goblin", "Gorilla", "Guitar", "Hamburger", "Hamster", "Headphone", "Hedgehog",
+    "High voltage", "Hot beverage", "Jack-o-lantern", "Jellyfish", "Joystick", "Keyboard", "Koala",
+    "Laptop", "Lion", "Lizard", "Magic wand", "Milky way", "Moai", "Monkey face", "Mushroom", "Octopus",
+    "Ogre", "Otter", "Owl", "Panda", "Parrot", "Peacock", "Penguin", "Phoenix bird", "Pizza", "Polar bear",
+    "Potted plant", "Rabbit face", "Raccoon", "Ringed planet", "Robot", "Rocket", "Rose", "Sauropod",
+    "Shark", "Skull", "Sloth", "Smiling face with sunglasses", "Snake", "Snowman", "Sparkles",
+    "Spouting whale", "Squid", "Star", "Sunflower", "T-rex", "Teddy bear", "Tiger face", "Trophy", "Turtle",
+    "Unicorn", "Video game", "Volcano", "Wolf", "Yarn",
+)
+
 COLLECTIONS: list[CollectionSpec] = [
     CollectionSpec(
         id="official",
@@ -336,6 +353,28 @@ COLLECTIONS: list[CollectionSpec] = [
         badge="46 Stars",
         description="A setup with 11 distro logos and 4 ASCII artworks",
         accent="#34d399",
+    ),
+    CollectionSpec(
+        id="fluent_3d",
+        name="Fluent 3D Cartoons",
+        repo="microsoft/fluentui-emoji",
+        url="https://github.com/microsoft/fluentui-emoji.git",
+        badge="107 Logos",
+        description="107 glossy 3D cartoon animals, robots, rockets and gadgets",
+        accent="#f9a8d4",
+        sparse_paths=tuple(f"assets/{name}/3D" for name in FLUENT_3D_ICONS),
+        logo_only=True,
+    ),
+    CollectionSpec(
+        id="clay_3d",
+        name="3D Clay Icons",
+        repo="hancontam/3d-icon-lib",
+        url="https://github.com/hancontam/3d-icon-lib.git",
+        badge="60 Logos",
+        description="60 soft 3D clay icons by TamCon (CC BY 4.0)",
+        accent="#93c5fd",
+        sparse_paths=("assets/clay-transparent",),
+        logo_only=True,
     ),
 ]
 
