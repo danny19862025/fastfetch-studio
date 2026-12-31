@@ -485,6 +485,16 @@ class TestMacOSSupport(unittest.TestCase):
             self.assertTrue(ok)
             self.assertTrue(png.is_file())
 
+    def test_anime_cutouts_have_their_own_collection(self) -> None:
+        from backend.collections import discover_logos
+
+        by_collection: dict[str, set[str]] = {}
+        for logo in discover_logos():
+            by_collection.setdefault(logo["collection"], set()).add(Path(logo["relPath"]).name)
+        images = REPO_ROOT / "assets" / "builtin-logos" / "images"
+        self.assertEqual(by_collection["anime_cutouts"], {p.name for p in images.glob("*.webp")})
+        self.assertIn("arch_carbon.png", by_collection["studio"])
+
 
 if __name__ == "__main__":
     unittest.main()

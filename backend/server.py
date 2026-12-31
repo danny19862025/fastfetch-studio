@@ -45,7 +45,7 @@ from .fastfetch_runner import (
 
 APP_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = APP_ROOT / "frontend"
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.4.1"
 REPO_URL = "https://github.com/danny19862025/fastfetch-studio"
 RELEASES_API_URL = "https://api.github.com/repos/danny19862025/fastfetch-studio/releases/latest"
 

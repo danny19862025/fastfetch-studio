@@ -218,6 +218,9 @@ FLUENT_3D_ICONS = (
     "Unicorn", "Video game", "Volcano", "Wolf", "Yarn",
 )
 
+# Matched by name because applied configs point at these files, so they can't move to their own folder.
+ANIME_CUTOUT_PREFIXES = ("airi_", "azure", "long_hair", "nova_", "renpy_", "short_hair", "taisei_", "touhou_")
+
 COLLECTIONS: list[CollectionSpec] = [
     CollectionSpec(
         id="official",
@@ -228,6 +231,17 @@ COLLECTIONS: list[CollectionSpec] = [
         description="The example presets that ship with fastfetch",
         accent="#89b4fa",
         builtin=True,
+    ),
+    CollectionSpec(
+        id="anime_cutouts",
+        name="Anime Cutouts",
+        repo="danny19862025/fastfetch-studio",
+        url="https://github.com/danny19862025/fastfetch-studio/blob/main/assets/builtin-logos/CREDITS.md",
+        badge="Built-in",
+        description="Anime characters with no background, ready offline",
+        accent="#f5a3c7",
+        builtin=True,
+        logo_only=True,
     ),
     CollectionSpec(
         id="lierb",
@@ -399,6 +413,8 @@ def get_collection_root(col_id: str) -> Path | None:
     spec = COLLECTIONS_BY_ID.get(col_id)
     if not spec:
         return None
+    if col_id == "anime_cutouts":
+        return BUILTIN_LOGOS_DIR / "images"
     if spec.builtin:
         for candidate in get_system_preset_candidates():
             if candidate.is_dir():
@@ -690,12 +706,13 @@ def discover_logos() -> list[dict[str, Any]]:
                 continue
             if not sniff_image_mime(full):
                 continue
+            is_cutout = lower.startswith(ANIME_CUTOUT_PREFIXES)
             logos.append(
                 {
                     "id": f"studio:images/{full.name}",
                     "kind": "image",
-                    "collection": "studio",
-                    "collectionName": "Studio Built-in",
+                    "collection": "anime_cutouts" if is_cutout else "studio",
+                    "collectionName": "Anime Cutouts" if is_cutout else "Studio Built-in",
                     "name": full.stem.replace("-", " ").replace("_", " ").title(),
                     "category": "Studio Pack",
                     "relPath": f"images/{full.name}",
@@ -814,9 +831,11 @@ def discover_logos() -> list[dict[str, Any]]:
     def _pack_rank(col_id: str) -> int:
         if col_id == "uploads":
             return 0
-        if col_id == "studio":
+        if col_id == "anime_cutouts":
             return 1
-        return 2
+        if col_id == "studio":
+            return 2
+        return 3
 
     logos.sort(
         key=lambda x: (
