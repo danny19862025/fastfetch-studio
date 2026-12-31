@@ -376,6 +376,17 @@ COLLECTIONS: list[CollectionSpec] = [
         sparse_paths=("assets/clay-transparent",),
         logo_only=True,
     ),
+    CollectionSpec(
+        id="anistix",
+        name="Anime Characters",
+        repo="holyarsenic/AniStix",
+        url="https://github.com/holyarsenic/AniStix.git",
+        badge="53 Logos",
+        description="53 anime stickers: samurai, knights, demons and coders",
+        accent="#ff6b81",
+        sparse_paths=("packages/anistix/src/assets",),
+        logo_only=True,
+    ),
 ]
 
 COLLECTIONS_BY_ID = {c.id: c for c in COLLECTIONS}
