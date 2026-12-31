@@ -22,7 +22,7 @@
 26 | 17 colecciones seleccionadas
 27 | Más de 158 ajustes de los mejores paquetes de la comunidad. Los de Official y Studio funcionan sin conexión; el resto se sincroniza con un clic.
 28 | Más de 1550 logotipos y arte ASCII
-29 | Más de 1000 logotipos y pegatinas PNG/SVG, 42 personajes de anime recortados y 544 logotipos de distribuciones incluidos, todos filtrables en Logo Bank.
+29 | Más de 1000 logotipos y pegatinas PNG/SVG, 64 personajes de anime recortados y 544 logotipos de distribuciones incluidos, todos filtrables en Logo Bank.
 30 | Trae tus propias imágenes
 31 | Suelta un PNG, SVG o foto y cambia su tamaño en vivo. Los SVG se convierten en PNG transparentes y nítidos de 512 px.
 32 | Copias de seguridad automáticas

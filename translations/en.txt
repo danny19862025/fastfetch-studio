@@ -24,7 +24,7 @@
 26 | 17 curated collections
 27 | 158+ presets from the community's best packs. Official and Studio sets work offline; the rest sync in one click.
 28 | 1,550+ logos & ASCII art
-29 | 1,000+ custom PNG/SVG logos and stickers, 42 anime character cutouts and 544 built-in distro logos, all filterable in the Logo Bank.
+29 | 1,000+ custom PNG/SVG logos and stickers, 64 anime character cutouts and 544 built-in distro logos, all filterable in the Logo Bank.
 30 | Bring your own artwork
 31 | Drop in a PNG, SVG or photo and resize it live. SVGs rasterize to crisp 512px transparent PNGs.
 32 | Automatic backups

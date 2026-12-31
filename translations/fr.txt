@@ -22,7 +22,7 @@
 26 | 17 collections choisies
 27 | Plus de 158 préréglages tirés des meilleurs packs de la communauté. Les packs Official et Studio marchent hors ligne ; les autres se synchronisent en un clic.
 28 | Plus de 1 550 logos et œuvres ASCII
-29 | Plus de 1 000 logos et autocollants PNG/SVG, 42 personnages d’anime détourés et 544 logos de distributions intégrés, tous filtrables dans Logo Bank.
+29 | Plus de 1 000 logos et autocollants PNG/SVG, 64 personnages d’anime détourés et 544 logos de distributions intégrés, tous filtrables dans Logo Bank.
 30 | Apportez vos propres images
 31 | Déposez un PNG, un SVG ou une photo et redimensionnez en direct. Les SVG deviennent des PNG transparents nets de 512 px.
 32 | Sauvegardes automatiques
