@@ -77,7 +77,7 @@ A sleek, zero-dependency Linux, macOS & Windows desktop app for **live-previewin
 
 ## Installation by Linux Distro
 
-### Arch Linux / EndeavourOS / CachyOS / Manjaro
+### <img src="https://cdn.simpleicons.org/archlinux/1793D1" width="16" height="16" alt="" valign="middle" /> Arch Linux / EndeavourOS / CachyOS / Manjaro
 
 ```bash
 # 1. Install dependencies (native GTK4/WebKit6 desktop window + SVG support + Nerd Font)
@@ -94,7 +94,7 @@ cd fastfetch-studio
 
 ---
 
-### Fedora / Nobara / RHEL-based
+### <img src="https://cdn.simpleicons.org/fedora/51A2DA" width="16" height="16" alt="" valign="middle" /> Fedora / Nobara / RHEL-based
 
 ```bash
 # 1. Install dependencies
@@ -116,7 +116,7 @@ cd fastfetch-studio
 
 ---
 
-### Ubuntu / Debian / Pop!_OS / Linux Mint
+### <img src="https://cdn.simpleicons.org/ubuntu/E95420" width="16" height="16" alt="" valign="middle" /> Ubuntu / Debian / Pop!_OS / Linux Mint
 
 ```bash
 # 1. Install dependencies (Ubuntu 24.04+ / Debian 13+ Trixie)
@@ -142,7 +142,7 @@ cd fastfetch-studio
 
 ---
 
-### openSUSE Tumbleweed / Slowroll
+### <img src="https://cdn.simpleicons.org/opensuse/73BA25" width="16" height="16" alt="" valign="middle" /> openSUSE Tumbleweed / Slowroll
 
 ```bash
 # 1. Install dependencies
@@ -159,7 +159,7 @@ cd fastfetch-studio
 
 ---
 
-### Gentoo
+### <img src="https://cdn.simpleicons.org/gentoo/9F92E8" width="16" height="16" alt="" valign="middle" /> Gentoo
 
 ```bash
 # 1. Turn on image logo support (PNG and photo logos)
@@ -183,7 +183,7 @@ WebKitGTK can take hours to compile. To skip it, leave it out and run `./launch.
 
 ---
 
-### Void Linux
+### <img src="https://cdn.simpleicons.org/voidlinux/5CB88A" width="16" height="16" alt="" valign="middle" /> Void Linux
 
 ```bash
 # 1. Install dependencies
@@ -200,7 +200,7 @@ cd fastfetch-studio
 
 ---
 
-### NixOS
+### <img src="https://cdn.simpleicons.org/nixos/7EBAE4" width="16" height="16" alt="" valign="middle" /> NixOS
 
 Run directly in an isolated shell with all dependencies provided:
 
